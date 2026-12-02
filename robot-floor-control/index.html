@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[자체 제작 데모] 보안관제로봇 평면도 관제</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#14171c;--sub:#5b6472;--line:#e3e6ea;--soft:#f5f7f9;--ac:#0b5fff;--ok:#12805c;--warn:#b86e00;--bad:#c8261d;--bad-bg:#fdecea;--warn-bg:#fff4e0;--ok-bg:#e8f6f0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',sans-serif;font-size:13px;line-height:1.5}
+.mono{font-family:'JetBrains Mono',monospace}
+.demo-bar{background:#14171c;color:#fff;padding:7px 16px;font-size:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.demo-bar b{color:#9db8ff}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap;gap:10px}
+h1{font-size:16px;margin:0;font-weight:700}
+h1 small{font-weight:400;color:var(--sub);margin-left:8px}
+.hd-r{display:flex;gap:14px;align-items:center;color:var(--sub);flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:5px 10px;font:inherit;cursor:pointer;color:var(--sub)}
+.seg button.on{background:var(--ink);color:#fff}
+nav{display:flex;gap:2px;padding:0 16px;border-bottom:1px solid var(--line);overflow-x:auto}
+nav button{border:0;background:none;padding:10px 12px;font:inherit;cursor:pointer;color:var(--sub);border-bottom:2px solid transparent;white-space:nowrap}
+nav button.on{color:var(--ink);border-color:var(--ac);font-weight:700}
+main{padding:14px 16px}
+.tab{display:none}.tab.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:14px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);border-radius:8px;background:#fff}
+.card h2{font-size:13px;margin:0;padding:10px 12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.card .bd{padding:10px 12px}
+svg{display:block;width:100%;height:auto;background:#fafbfc}
+.btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 9px;font:inherit;cursor:pointer}
+.btn:hover{border-color:var(--ac);color:var(--ac)}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+.btn.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:500}
+.p-순찰{background:#e7efff;color:var(--ac)}.p-대기{background:var(--soft);color:var(--sub)}.p-충전{background:var(--ok-bg);color:var(--ok)}.p-출동{background:var(--warn-bg);color:var(--warn)}.p-오류{background:var(--bad-bg);color:var(--bad)}.p-정지{background:var(--bad-bg);color:var(--bad)}.p-일시정지{background:var(--soft);color:var(--sub)}
+.robot{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.robot:last-child{border:0}.robot.sel{background:var(--soft);margin:0 -12px;padding:8px 12px}
+.bat{height:5px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:4px}.bat i{display:block;height:100%;background:var(--ok)}
+.ev{padding:8px 0;border-bottom:1px solid var(--line)}.ev:last-child{border:0}
+.lv{font-weight:700;font-size:11px;padding:1px 6px;border-radius:4px}.lv-상{background:var(--bad-bg);color:var(--bad)}.lv-중{background:var(--warn-bg);color:var(--warn)}.lv-하{background:var(--soft);color:var(--sub)}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.cams{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cams canvas{width:100%;aspect-ratio:4/3;background:#10141a;border-radius:6px}
+.cams span{font-size:11px;color:var(--sub)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);font-size:12.5px}th{color:var(--sub);font-weight:500;background:var(--soft)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:10px 12px}.kpi b{display:block;font-size:22px;font-weight:700}.kpi span{color:var(--sub);font-size:12px}
+textarea{width:100%;min-height:300px;font-family:'JetBrains Mono',monospace;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:8px}
+.log{font-family:'JetBrains Mono',monospace;font-size:11px;color:#3b4350;max-height:150px;overflow:auto;background:var(--soft);border-radius:6px;padding:8px}
+.log div{white-space:nowrap}
+.note{color:var(--sub);font-size:12px}
+.toast{position:fixed;right:16px;bottom:16px;background:var(--ink);color:#fff;padding:9px 14px;border-radius:8px;opacity:0;transition:.2s;pointer-events:none;max-width:320px}
+.toast.on{opacity:1}
+.steps{display:flex;gap:6px;margin:8px 0}.steps span{flex:1;text-align:center;padding:5px;border:1px solid var(--line);border-radius:6px;color:var(--sub)}.steps span.on{background:var(--ac);border-color:var(--ac);color:#fff}
+</style>
+</head>
+<body>
+<div class="demo-bar"><b>자체 제작 데모</b><span>가상 데이터 · 실제 고객사 프로젝트 아님 · 로봇 통신·영상은 모의(시뮬레이션)입니다</span></div>
+<header>
+  <h1>보안관제로봇 통합 관제 <small>가상 데이터센터 A동 · 2F</small></h1>
+  <div class="hd-r">
+    <span class="mono" id="clock">02:10</span>
+    <span>접속 권한</span>
+    <div class="seg" id="roleSeg"><button data-r="viewer">열람자</button><button data-r="op" class="on">운영자</button><button data-r="admin">관리자</button></div>
+  </div>
+</header>
+<nav id="nav">
+  <button data-t="live" class="on">실시간 관제</button><button data-t="patrol">순찰 일정·이력</button><button data-t="floor">도면 구조</button><button data-t="report">운영 리포트</button>
+</nav>
+<main>
+<section class="tab on" id="t-live">
+  <div class="grid">
+    <div>
+      <div class="card"><h2><span>평면도 · 로봇 위치와 순찰 경로</span>
+        <span class="row" style="margin:0"><label><input type="checkbox" id="optHeat" checked> 온도 분포</label><label><input type="checkbox" id="optRoute" checked> 순찰 경로</label><label><input type="checkbox" id="optCov"> 순찰 커버리지</label></span></h2>
+        <svg id="map" viewBox="0 0 900 520"></svg>
+      </div>
+      <div class="card" style="margin-top:14px"><h2><span>선택 로봇 영상 <span class="note" id="camName"></span></span><span class="note">RGB / 열화상 (모의 영상)</span></h2>
+        <div class="bd cams"><div><canvas id="camRGB" width="320" height="240"></canvas><span>RGB</span></div><div><canvas id="camIR" width="320" height="240"></canvas><span>열화상 · 최고 <b id="irMax">-</b>℃</span></div></div>
+      </div>
+    </div>
+    <div>
+      <div class="card"><h2><span>로봇 (<span id="robotCnt"></span>)</span><button class="btn bad" id="estop">비상정지</button></h2>
+        <div class="bd" id="robots"></div>
+        <div class="bd" style="border-top:1px solid var(--line)">
+          <div class="row" style="margin:0"><button class="btn" id="cStart">순찰 시작</button><button class="btn" id="cPause">일시정지</button><button class="btn" id="cStop">순찰 종료</button><button class="btn" id="cHome">복귀</button></div>
+          <p class="note" style="margin:8px 0 0" id="ctrlNote"></p>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px"><h2><span>보안·설비 이벤트</span><button class="btn" id="genEv">이벤트 발생(시뮬)</button></h2>
+        <div class="bd" id="events" style="max-height:330px;overflow:auto"></div>
+      </div>
+      <div class="card" style="margin-top:14px"><h2><span>통신 어댑터 로그 (모의)</span></h2>
+        <div class="bd"><div class="log" id="log"></div><p class="note" style="margin:6px 0 0">실제 프로토콜이 정해지기 전에는 이 메시지 형식(명령·확인·상태) 뒤의 어댑터만 교체하는 구조로 진행합니다.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="tab" id="t-patrol">
+  <div class="card"><h2><span>정기 순찰 일정</span><span class="note">완료율은 아래 이력에서 자동 집계</span></h2>
+    <table><thead><tr><th>일정</th><th>로봇</th><th>경로</th><th>체크포인트</th><th>시각</th><th>이번 주 완료율</th></tr></thead><tbody id="sched"></tbody></table></div>
+  <div class="card" style="margin-top:14px"><h2><span>순찰 이력</span></h2>
+    <table><thead><tr><th>시각</th><th>로봇</th><th>경로</th><th>결과</th><th>통과 체크포인트</th></tr></thead><tbody id="hist"></tbody></table></div>
+</section>
+
+<section class="tab" id="t-floor">
+  <div class="grid">
+    <div class="card"><h2><span>도면 데이터 (JSON)</span><span class="row" style="margin:0"><button class="btn pri" id="applyFloor">적용</button><button class="btn" id="resetFloor">초기화</button></span></h2>
+      <div class="bd"><textarea id="floorJson" spellcheck="false"></textarea><p class="note">서버 랙·순찰 경로·체크포인트·위험구역은 코드가 아니라 이 데이터로 정의합니다. 실제 도면으로 교체할 때 같은 형식의 값만 바꾸면 관제 화면이 그대로 다시 그려집니다.</p><p id="floorMsg" class="note"></p></div></div>
+    <div class="card"><h2><span>미리보기</span></h2><svg id="map2" viewBox="0 0 900 520"></svg></div>
+  </div>
+</section>
+
+<section class="tab" id="t-report">
+  <div class="kpis" id="kpis"></div>
+  <div class="card"><h2><span>운영 보고서</span><button class="btn pri" id="mkReport">주간 보고서 생성</button></h2>
+    <div class="bd"><div class="steps" id="steps"><span class="on">초안</span><span>검토</span><span>승인</span><span>발행</span></div>
+      <pre id="reportBody" class="mono" style="white-space:pre-wrap;margin:8px 0 0;font-size:12px">위 버튼으로 현재 이벤트·순찰 기록을 집계한 보고서를 만듭니다.</pre>
+      <div class="row"><button class="btn" id="rvw" disabled>검토 완료</button><button class="btn" id="apv" disabled>승인</button><button class="btn" id="pub" disabled>발행(텍스트 다운로드)</button></div></div></div>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+var DEFAULT_FLOOR={
+ name:"A동 2F 전산실",
+ size:[900,520],
+ zones:[
+  {id:"Z1",name:"서버홀 A",x:20,y:20,w:640,h:300,type:"normal"},
+  {id:"Z2",name:"서버홀 B",x:20,y:340,w:640,h:160,type:"normal"},
+  {id:"Z3",name:"배터리실",x:690,y:20,w:190,h:150,type:"danger"},
+  {id:"Z4",name:"고전압 설비실",x:690,y:340,w:190,h:160,type:"danger"},
+  {id:"Z5",name:"통제실·충전소",x:690,y:190,w:190,h:130,type:"normal"}
+ ],
+ racks:[],
+ routes:{
+  A:[[60,60],[620,60],[620,150],[60,150],[60,60]],
+  B:[[60,200],[620,200],[620,290],[60,290],[60,200]],
+  C:[[60,380],[620,380],[620,470],[60,470],[60,380]],
+  D:[[40,40],[640,40],[640,310],[40,310],[40,40]]
+ },
+ checkpoints:{A:[[60,60],[340,60],[620,60],[620,150],[340,150],[60,150]],B:[[60,200],[340,200],[620,200],[620,290],[340,290],[60,290]],C:[[60,380],[340,380],[620,380],[620,470],[340,470],[60,470]],D:[[40,40],[640,40],[640,310],[40,310]]},
+ charge:[780,255]
+};
+(function genRacks(){var r=[],i=0;[[100,90,"A"],[100,230,"B"]].forEach(function(row){for(var k=0;k<2;k++){for(var c=0;c<10;c++){r.push({id:"R"+(++i),x:100+c*52,y:(row[1]===90?85:225)+k*24,w:44,h:18,t:26+((i*7)%9)})}}});
+ for(var c=0;c<10;c++){r.push({id:"R"+(++i),x:100+c*52,y:395+0,w:44,h:18,t:25+((i*5)%8)});r.push({id:"R"+(++i),x:100+c*52,y:419,w:44,h:18,t:25+((i*3)%8)})}
+ DEFAULT_FLOOR.racks=r})();
+var floor=JSON.parse(JSON.stringify(DEFAULT_FLOOR));
+var NS="http://www.w3.org/2000/svg";
+function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function $(i){return document.getElementById(i)}
+function pad(n){return (n<10?"0":"")+n}
+var simMin=130; // 02:10
+function clock(){var m=simMin%1440;return pad(Math.floor(m/60))+":"+pad(m%60)}
+var role="op";
+var robots=[
+ {id:"R-01",name:"순찰견 01",route:"A",s:0,speed:2.4,state:"순찰",bat:82,x:60,y:60,target:null,paused:false},
+ {id:"R-02",name:"순찰견 02",route:"B",s:0,speed:2.2,state:"순찰",bat:67,x:60,y:200,target:null,paused:false},
+ {id:"R-03",name:"순찰견 03",route:"C",s:0,speed:2.2,state:"대기",bat:94,x:60,y:380,target:null,paused:false},
+ {id:"R-04",name:"순찰견 04",route:"D",s:0,speed:0,state:"충전",bat:31,x:780,y:255,target:null,paused:false}
+];
+var sel=0,events=[],evSeq=100,hist=[],logs=[],estopped=false,covered={},uptimeTicks=0,totalTicks=0;
+var evTemplates=[
+ {type:"비인가 인원 탐지",lv:"상",zone:"Z1",desc:"출입 기록 없는 인원이 서버홀 A 통로에서 감지되었습니다."},
+ {type:"열 이상",lv:"중",zone:"Z1",desc:"서버 랙 상단 온도가 기준값(45℃)을 넘었습니다.",hot:true},
+ {type:"랙 도어 개방",lv:"중",zone:"Z2",desc:"서버홀 B 랙 도어가 열린 상태로 3분 이상 유지되었습니다."},
+ {type:"누수 감지",lv:"상",zone:"Z2",desc:"바닥 센서에서 수분이 감지되었습니다."},
+ {type:"전력설비 과전류",lv:"상",zone:"Z4",desc:"고전압 설비실 분전반 과전류 신호가 들어왔습니다."},
+ {type:"연기 탐지",lv:"상",zone:"Z3",desc:"배터리실 연기 탐지 센서가 반응했습니다."}
+];
+function zoneOf(id){return floor.zones.filter(function(z){return z.id===id})[0]}
+function zoneAt(x,y){return floor.zones.filter(function(z){return x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h})[0]}
+function log(m){logs.unshift("["+clock()+"] "+m);if(logs.length>60)logs.pop();$("log").innerHTML=logs.slice(0,12).map(function(l){return "<div>"+l+"</div>"}).join("")}
+function toast(m){var t=$("toast");t.textContent=m;t.className="toast on";clearTimeout(toast.h);toast.h=setTimeout(function(){t.className="toast"},2600)}
+
+function routeLen(pts){var l=0;for(var i=1;i<pts.length;i++)l+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);return l}
+function posOn(pts,s){var L=routeLen(pts);s=((s%L)+L)%L;for(var i=1;i<pts.length;i++){var d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);if(s<=d){var f=d?s/d:0;return[pts[i-1][0]+(pts[i][0]-pts[i-1][0])*f,pts[i-1][1]+(pts[i][1]-pts[i-1][1])*f]}s-=d}return pts[0]}
+
+function heatColor(t){var f=Math.max(0,Math.min(1,(t-24)/26));var r=Math.round(60+195*f),g=Math.round(150-110*f),b=Math.round(235-205*f);return "rgb("+r+","+g+","+b+")"}
+
+function drawMap(svg,live){
+ svg.innerHTML="";
+ floor.zones.forEach(function(z){
+  el("rect",{x:z.x,y:z.y,width:z.w,height:z.h,rx:6,fill:z.type==="danger"?"#fdf3f2":"#fff",stroke:z.type==="danger"?"#e9a8a3":"#cfd5dc","stroke-width":1.2,"stroke-dasharray":z.type==="danger"?"5 4":"0"},svg);
+  var t=el("text",{x:z.x+8,y:z.y+14,"font-size":11,fill:z.type==="danger"?"#c8261d":"#5b6472"},svg);t.textContent=z.name+(z.type==="danger"?" · 진입 제한":"")});
+ var showHeat=$("optHeat").checked;
+ floor.racks.forEach(function(r){el("rect",{x:r.x,y:r.y,width:r.w,height:r.h,rx:2,fill:showHeat?heatColor(r.t):"#e8ecf0",stroke:"#aeb6c0","stroke-width":.6,opacity:showHeat?.85:1},svg)});
+ if($("optRoute").checked)Object.keys(floor.routes).forEach(function(k){el("polyline",{points:floor.routes[k].map(function(p){return p.join(",")}).join(" "),fill:"none",stroke:"#0b5fff","stroke-width":1,"stroke-dasharray":"4 4",opacity:.45},svg)});
+ if(live&&$("optCov").checked){Object.keys(covered).forEach(function(k){var p=k.split(",");el("circle",{cx:p[0],cy:p[1],r:14,fill:"#12805c",opacity:.12},svg)})}
+ Object.keys(floor.checkpoints||{}).forEach(function(k){floor.checkpoints[k].forEach(function(p){el("circle",{cx:p[0],cy:p[1],r:3,fill:"#fff",stroke:"#0b5fff","stroke-width":1.2},svg)})});
+ if(floor.charge){el("rect",{x:floor.charge[0]-16,y:floor.charge[1]-10,width:32,height:20,rx:4,fill:"#e8f6f0",stroke:"#12805c"},svg);var ct=el("text",{x:floor.charge[0],y:floor.charge[1]+4,"font-size":10,"text-anchor":"middle",fill:"#12805c"},svg);ct.textContent="충전"}
+ if(!live)return;
+ events.filter(function(e){return e.status!=="해결"}).forEach(function(e){
+  var c=e.lv==="상"?"#c8261d":e.lv==="중"?"#b86e00":"#5b6472";
+  var g=el("g",{style:"cursor:pointer","data-ev":e.id},svg);
+  el("circle",{cx:e.x,cy:e.y,r:11,fill:c,opacity:.18},g);el("circle",{cx:e.x,cy:e.y,r:5,fill:c},g);
+  var t=el("text",{x:e.x+9,y:e.y-8,"font-size":10,fill:c},g);t.textContent=e.type;
+  g.addEventListener("click",function(){focusEvent(e.id)})});
+ robots.forEach(function(r,i){
+  var g=el("g",{style:"cursor:pointer"},svg);
+  var col=r.state==="오류"||estopped?"#c8261d":r.state==="출동"?"#b86e00":r.state==="충전"?"#12805c":"#0b5fff";
+  el("circle",{cx:r.x,cy:r.y,r:i===sel?13:9,fill:col,opacity:.18},g);
+  el("circle",{cx:r.x,cy:r.y,r:6,fill:col,stroke:"#fff","stroke-width":1.5},g);
+  var t=el("text",{x:r.x+10,y:r.y+14,"font-size":10,fill:"#14171c","font-weight":700},g);t.textContent=r.id;
+  g.addEventListener("click",function(){sel=i;renderAll()})})
+}
+
+function can(a){if(role==="viewer")return false;if(a==="admin")return role==="admin";return true}
+function robotHtml(){
+ $("robotCnt").textContent=robots.length+"대";
+ $("robots").innerHTML=robots.map(function(r,i){
+  var st=estopped?"정지":(r.paused?"일시정지":r.state);
+  return '<div class="robot'+(i===sel?" sel":"")+'" data-i="'+i+'"><div class="mono" style="font-weight:500">'+r.id+'</div><div>'+r.name+' <span class="note">· '+(zoneAt(r.x,r.y)?zoneAt(r.x,r.y).name:"이동 중")+'</span><div class="bat"><i style="width:'+Math.round(r.bat)+'%;background:'+(r.bat<25?"#c8261d":"#12805c")+'"></i></div></div><div style="text-align:right"><span class="pill p-'+st+'">'+st+'</span><div class="note mono">'+Math.round(r.bat)+'%</div></div></div>'}).join("");
+ Array.prototype.forEach.call($("robots").querySelectorAll(".robot"),function(d){d.addEventListener("click",function(){sel=+d.getAttribute("data-i");renderAll()})});
+ $("ctrlNote").textContent=role==="viewer"?"열람자는 상태만 볼 수 있고 제어 명령은 보낼 수 없습니다.":(role==="op"?"운영자: 순찰 제어와 이벤트 출동 가능 · 진입 제한구역 출동은 관리자 승인이 필요합니다.":"관리자: 제한구역 출동 승인·비상정지 해제 가능");
+ ["cStart","cPause","cStop","cHome","estop"].forEach(function(i){$(i).disabled=!can()});
+ $("estop").textContent=estopped?"비상정지 해제":"비상정지";
+}
+function evHtml(){
+ var list=events.slice().sort(function(a,b){return (a.status==="해결")-(b.status==="해결")||b.id-a.id});
+ $("events").innerHTML=list.length?list.map(function(e){
+  var z=zoneOf(e.zone);
+  return '<div class="ev" id="ev'+e.id+'"><div><span class="lv lv-'+e.lv+'">'+e.lv+'</span> <b>'+e.type+'</b> <span class="note">· '+(z?z.name:"")+' · '+e.time+'</span> <span class="pill '+(e.status==="해결"?"p-충전":e.status==="대응 중"?"p-출동":"p-오류")+'" style="float:right">'+e.status+'</span></div><div class="note">'+e.desc+(e.dispatched?' · 출동 '+e.dispatched:'')+'</div>'+(e.status==="해결"?'<div class="note">조치: '+e.note+' · 대응시간 '+e.resp+'분</div>':'<div class="row"><button class="btn" data-a="go" data-id="'+e.id+'">가장 가까운 로봇 출동</button>'+(e.status==="대응 중"?'<button class="btn pri" data-a="fix" data-id="'+e.id+'">조치 완료</button>':'')+'</div>')+'</div>'}).join(""):'<p class="note">이벤트가 없습니다.</p>';
+ Array.prototype.forEach.call($("events").querySelectorAll("button"),function(b){b.addEventListener("click",function(){var id=+b.getAttribute("data-id");if(b.getAttribute("data-a")==="go")dispatch(id);else resolve(id)})})
+}
+function focusEvent(id){var d=$("ev"+id);if(d){d.scrollIntoView({block:"nearest"});d.style.background="#f5f7f9";setTimeout(function(){d.style.background=""},900)}}
+function newEvent(t){
+ var tpl=t||evTemplates[Math.floor(Math.random()*evTemplates.length)];
+ var z=zoneOf(tpl.zone)||floor.zones[0];
+ var x=z.x+30+Math.random()*(z.w-60),y=z.y+30+Math.random()*(z.h-60);
+ var e={id:++evSeq,type:tpl.type,lv:tpl.lv,zone:z.id,x:x,y:y,desc:tpl.desc,time:clock(),t0:simMin,status:"신규"};
+ if(tpl.hot){var near=floor.racks.slice().sort(function(a,b){return Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y)})[0];if(near){near.t=47+Math.round(Math.random()*5);e.x=near.x+near.w/2;e.y=near.y+near.h/2;e.rack=near}}
+ events.push(e);log("EVENT "+e.id+" "+e.type+" lv="+e.lv+" zone="+e.zone);toast("새 이벤트: "+e.type);renderAll();return e
+}
+function dispatch(id){
+ var e=events.filter(function(x){return x.id===id})[0];if(!e)return;
+ if(!can()){toast("열람자는 출동 명령을 보낼 수 없습니다");return}
+ if(estopped){toast("비상정지 상태입니다. 해제 후 출동하세요");return}
+ var z=zoneOf(e.zone);
+ if(z&&z.type==="danger"&&!can("admin")){toast("진입 제한구역입니다. 관리자 승인이 필요합니다(권한을 관리자로 바꿔 보세요)");log("DENY GOTO "+e.zone+" role="+role);return}
+ var cand=robots.filter(function(r){return r.state!=="오류"&&r.state!=="출동"&&r.bat>20}).sort(function(a,b){return Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y)})[0];
+ if(!cand){toast("출동 가능한 로봇이 없습니다");return}
+ cand.state="출동";cand.paused=false;cand.target={x:e.x,y:e.y,ev:e.id};e.status="대응 중";e.dispatched=cand.id;e.disp0=simMin;
+ log("CMD "+cand.id+" GOTO x="+Math.round(e.x)+" y="+Math.round(e.y)+" ack=true");toast(cand.id+" 출동");renderAll()
+}
+function resolve(id){
+ var e=events.filter(function(x){return x.id===id})[0];if(!e)return;
+ var r=robots.filter(function(x){return x.id===e.dispatched})[0];
+ if(r&&r.target){toast("로봇이 아직 이동 중입니다");return}
+ e.status="해결";e.resp=Math.max(1,simMin-e.t0);e.note=e.type==="열 이상"?"냉각 점검 요청":"현장 확인 후 정상 처리";
+ if(e.rack)e.rack.t=30;
+ if(r){r.state="대기"}
+ log("EVENT "+e.id+" RESOLVED resp="+e.resp+"min");renderAll()
+}
+function ctrl(a){
+ if(!can())return;var r=robots[sel];
+ if(r.state==="오류"){toast("오류 상태 로봇입니다");return}
+ if(a==="start"){r.state="순찰";r.paused=false;r.speed=2.3;r.target=null;log("CMD "+r.id+" PATROL_START route="+r.route)}
+ if(a==="pause"){r.paused=!r.paused;log("CMD "+r.id+(r.paused?" PAUSE":" RESUME"))}
+ if(a==="stop"){r.state="대기";r.target=null;r.paused=false;hist.unshift({t:clock(),r:r.id,route:r.route,res:"사용자 종료",cp:Math.min(6,Math.floor(r.s/80))+"/6"});log("CMD "+r.id+" PATROL_STOP")}
+ if(a==="home"){r.state="충전";r.target={x:floor.charge[0],y:floor.charge[1],home:true};log("CMD "+r.id+" RETURN_HOME")}
+ renderAll()
+}
+$("cStart").onclick=function(){ctrl("start")};$("cPause").onclick=function(){ctrl("pause")};$("cStop").onclick=function(){ctrl("stop")};$("cHome").onclick=function(){ctrl("home")};
+$("estop").onclick=function(){
+ if(!can())return;
+ if(estopped){if(!can("admin")){toast("비상정지 해제는 관리자만 할 수 있습니다");return}estopped=false;log("CMD ALL E_STOP_RELEASE by admin");toast("비상정지 해제")}
+ else{estopped=true;log("CMD ALL E_STOP");toast("전 로봇 비상정지")}
+ renderAll()
+};
+$("genEv").onclick=function(){newEvent()};
+Array.prototype.forEach.call(document.querySelectorAll("#roleSeg button"),function(b){b.onclick=function(){role=b.getAttribute("data-r");Array.prototype.forEach.call(document.querySelectorAll("#roleSeg button"),function(x){x.className=x===b?"on":""});log("AUTH role="+role);renderAll()}});
+Array.prototype.forEach.call(document.querySelectorAll("#nav button"),function(b){b.onclick=function(){Array.prototype.forEach.call(document.querySelectorAll("#nav button"),function(x){x.className=x===b?"on":""});Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(t){t.className="tab"});$("t-"+b.getAttribute("data-t")).className="tab on";if(b.getAttribute("data-t")==="floor")drawMap($("map2"),false);if(b.getAttribute("data-t")==="report")kpi();if(b.getAttribute("data-t")==="patrol")patrolTables()}});
+["optHeat","optRoute","optCov"].forEach(function(i){$(i).onchange=function(){drawMap($("map"),true)}});
+
+function patrolTables(){
+ var sch=[["야간 정기 순찰 1","R-01","A","6","02:00"],["야간 정기 순찰 2","R-02","B","6","02:30"],["하층 순찰","R-03","C","6","03:00"],["외곽 순찰","R-04","D","4","03:30"]];
+ $("sched").innerHTML=sch.map(function(s){var done=hist.filter(function(h){return h.route===s[2]&&h.res==="완료"}).length,tot=Math.max(done,1)+hist.filter(function(h){return h.route===s[2]&&h.res!=="완료"}).length;var base=[96,92,88,100][sch.indexOf(s)];var pct=hist.filter(function(h){return h.route===s[2]}).length?Math.round(done/tot*100):base;return "<tr><td>"+s[0]+"</td><td class='mono'>"+s[1]+"</td><td>경로 "+s[2]+"</td><td>"+s[3]+"개</td><td class='mono'>"+s[4]+"</td><td>"+pct+"%</td></tr>"}).join("");
+ var seed=[{t:"01:30",r:"R-01",route:"A",res:"완료",cp:"6/6"},{t:"01:00",r:"R-02",route:"B",res:"완료",cp:"6/6"},{t:"00:30",r:"R-03",route:"C",res:"중단(배터리)",cp:"4/6"}];
+ var all=hist.concat(seed);
+ $("hist").innerHTML=all.slice(0,10).map(function(h){return "<tr><td class='mono'>"+h.t+"</td><td class='mono'>"+h.r+"</td><td>경로 "+h.route+"</td><td>"+h.res+"</td><td>"+h.cp+"</td></tr>"}).join("")
+}
+function kpi(){
+ var up=totalTicks?Math.round(uptimeTicks/totalTicks*1000)/10:100;
+ var res=events.filter(function(e){return e.status==="해결"});
+ var avg=res.length?Math.round(res.reduce(function(a,e){return a+e.resp},0)/res.length*10)/10:0;
+ var done=hist.filter(function(h){return h.res==="완료"}).length+2,tot=hist.length+3;
+ $("kpis").innerHTML=[["로봇 가동률",up+"%"],["순찰 수행률",Math.round(done/tot*100)+"%"],["이벤트 발생",events.length+"건"],["해결",res.length+"건"],["평균 대응시간",avg+"분"]].map(function(k){return '<div class="kpi"><b>'+k[1]+'</b><span>'+k[0]+'</span></div>'}).join("")
+}
+var stage=0,rep="";
+function steps(){Array.prototype.forEach.call($("steps").children,function(s,i){s.className=i<=stage?"on":""});$("rvw").disabled=stage!==0||!rep;$("apv").disabled=stage!==1||role!=="admin";$("pub").disabled=stage!==2}
+$("mkReport").onclick=function(){kpi();var k=Array.prototype.map.call($("kpis").children,function(c){return c.querySelector("span").textContent+": "+c.querySelector("b").textContent}).join("\n");
+ rep="[주간 운영 보고서 · 가상 데이터]\n기준 시각 "+clock()+"\n\n"+k+"\n\n[이벤트 대응 결과]\n"+(events.map(function(e){return "- "+e.time+" "+e.type+" (위험 "+e.lv+") "+e.status+(e.resp?" · 대응 "+e.resp+"분 · "+e.note:"")}).join("\n")||"- 없음");
+ $("reportBody").textContent=rep;stage=0;steps();log("REPORT draft")};
+$("rvw").onclick=function(){stage=1;steps()};$("apv").onclick=function(){stage=2;steps()};
+$("pub").onclick=function(){stage=3;steps();var a=document.createElement("a");a.href="data:text/plain;charset=utf-8,"+encodeURIComponent(rep);a.download="weekly-report-demo.txt";a.click()};
+$("t-report").addEventListener("click",function(){steps()});
+
+$("floorJson").value=JSON.stringify(DEFAULT_FLOOR,null,1);
+$("applyFloor").onclick=function(){try{var f=JSON.parse($("floorJson").value);if(!f.zones||!f.racks||!f.routes)throw new Error("zones, racks, routes 필드가 필요합니다");floor=f;robots.forEach(function(r){var p=floor.routes[r.route];if(p){r.x=p[0][0];r.y=p[0][1];r.s=0}});covered={};$("floorMsg").textContent="적용했습니다. 랙 "+floor.racks.length+"개 · 구역 "+floor.zones.length+"개 · 경로 "+Object.keys(floor.routes).length+"개";drawMap($("map2"),false);drawMap($("map"),true)}catch(err){$("floorMsg").textContent="형식 오류: "+err.message}};
+$("resetFloor").onclick=function(){floor=JSON.parse(JSON.stringify(DEFAULT_FLOOR));$("floorJson").value=JSON.stringify(DEFAULT_FLOOR,null,1);$("floorMsg").textContent="초기화했습니다.";drawMap($("map2"),false);drawMap($("map"),true)};
+
+function cams(){
+ var r=robots[sel];$("camName").textContent="· "+r.id;
+ var a=$("camRGB").getContext("2d"),b=$("camIR").getContext("2d");
+ a.fillStyle="#10141a";a.fillRect(0,0,320,240);
+ for(var i=0;i<9;i++){a.fillStyle="rgba(180,190,205,"+(0.10+0.04*(i%3))+")";a.fillRect(10+i*34,40+((i*37)%50),26,150-((i*23)%40))}
+ a.fillStyle="rgba(11,95,255,.35)";a.fillRect(0,196,320,3);
+ a.fillStyle="#9db8ff";a.font="11px monospace";a.fillText(r.id+" "+clock()+" SIM",8,16);
+ b.fillStyle="#1b0f3a";b.fillRect(0,0,320,240);
+ var mx=26;
+ floor.racks.forEach(function(k){var d=Math.hypot(k.x-r.x,k.y-r.y);if(d<150){var cx=160+(k.x-r.x)*1.2,cy=120+(k.y-r.y)*1.2;var gr=b.createRadialGradient(cx,cy,2,cx,cy,34);var f=Math.max(0,Math.min(1,(k.t-24)/26));gr.addColorStop(0,"rgba("+Math.round(255*f+60)+","+Math.round(200*f)+","+Math.round(60*(1-f))+",.9)");gr.addColorStop(1,"rgba(27,15,58,0)");b.fillStyle=gr;b.fillRect(cx-40,cy-40,80,80);if(k.t>mx)mx=k.t}});
+ $("irMax").textContent=mx
+}
+
+var cov=0;
+function tick(){
+
+ robots.forEach(function(r){
+  totalTicks++;
+  if(r.state!=="오류"&&!estopped)uptimeTicks++;
+  if(r.state==="충전"&&!r.target){r.bat=Math.min(100,r.bat+0.15);r.x=floor.charge[0];r.y=floor.charge[1];if(r.bat>=99&&r.id==="R-04"){}return}
+  if(estopped||r.paused||r.state==="오류"||r.state==="대기")return;
+  r.bat-=0.012;
+  if(r.bat<=15&&r.state!=="출동"){r.state="충전";r.target={x:floor.charge[0],y:floor.charge[1],home:true};log("AUTO "+r.id+" LOW_BATTERY -> RETURN_HOME")}
+  if(r.target){
+   var dx=r.target.x-r.x,dy=r.target.y-r.y,d=Math.hypot(dx,dy),sp=3.4;
+   if(d<=sp){r.x=r.target.x;r.y=r.target.y;if(r.target.home){r.target=null;r.state="충전"}else{log("ACK "+r.id+" ARRIVED event="+r.target.ev);r.target=null}}
+   else{r.x+=dx/d*sp;r.y+=dy/d*sp}
+  }else if(r.state==="순찰"){
+   var pts=floor.routes[r.route];if(!pts)return;
+   var before=r.s;r.s+=r.speed;var p=posOn(pts,r.s);r.x=p[0];r.y=p[1];covered[Math.round(r.x/14)*14+","+Math.round(r.y/14)*14]=1;
+   var L=routeLen(pts);if(Math.floor(before/L)<Math.floor(r.s/L)){hist.unshift({t:clock(),r:r.id,route:r.route,res:"완료",cp:"6/6"});log("PATROL "+r.id+" route="+r.route+" COMPLETE")}
+  }
+ });
+ if(Math.random()<0.012&&events.filter(function(e){return e.status!=="해결"}).length<4)newEvent();
+ drawMap($("map"),true);if(tick.n%4===0){cams();robotHtml()}tick.n++
+}
+tick.n=0;
+setInterval(function(){simMin++;$("clock").textContent=clock()},1500);
+function renderAll(){robotHtml();evHtml();drawMap($("map"),true);cams();steps()}
+newEvent({type:"랙 도어 개방",lv:"중",zone:"Z2",desc:"서버홀 B 랙 도어가 열린 상태로 3분 이상 유지되었습니다."});
+newEvent({type:"열 이상",lv:"중",zone:"Z1",desc:"서버 랙 상단 온도가 기준값(45℃)을 넘었습니다.",hot:true});
+robots[3].bat=31;
+log("SYS adapter=mock-v0 robots="+robots.length+" floor="+floor.name);
+renderAll();patrolTables();
+setInterval(tick,100);
+})();
+</script>
+</body>
+</html>
