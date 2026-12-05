@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>사진 아카이브 데모 — 분류·키워드 검색, 촬영 요청 취합, 저장 비용</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Gowun+Batang:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#16181d;--sub:#6b7280;--line:#e6e8ec;--bg:#fff;--soft:#f6f7f9;--pt:#0f5fd7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 'IBM Plex Sans KR',sans-serif}
+.note{background:#111;color:#fff;font-size:12px;text-align:center;padding:6px 12px}
+header{display:flex;align-items:center;gap:20px;padding:14px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{font:700 20px 'Gowun Batang',serif;letter-spacing:-.5px}
+.logo small{font:400 11px 'IBM Plex Sans KR';color:var(--sub);margin-left:8px}
+nav{display:flex;gap:4px;margin-left:auto}
+nav button{border:0;background:none;padding:8px 12px;font:inherit;color:var(--sub);cursor:pointer;border-bottom:2px solid transparent}
+nav button.on{color:var(--ink);border-color:var(--pt);font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:18px 20px 60px}
+section{display:none}section.on{display:block}
+.bar{display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+input,select,textarea{font:inherit;border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid #cfe0fb;border-color:var(--pt)}
+#q{flex:1;min-width:180px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:8px 14px;font:inherit;cursor:pointer}
+.btn.p{background:var(--pt);border-color:var(--pt);color:#fff;font-weight:500}
+.btn:disabled{opacity:.4;cursor:default}
+.wrap{display:grid;grid-template-columns:150px 1fr;gap:20px}
+.cats button{display:flex;justify-content:space-between;width:100%;border:0;background:none;padding:7px 8px;font:inherit;cursor:pointer;border-radius:6px;text-align:left}
+.cats button.on{background:var(--soft);font-weight:600}
+.cats span{color:var(--sub);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ph{border:1px solid var(--line);border-radius:8px;overflow:hidden;cursor:pointer;position:relative;background:#fff}
+.ph.sel{outline:2px solid var(--pt)}
+.ph i{display:block;aspect-ratio:4/3}
+.ph b{display:block;font-weight:500;font-size:12.5px;padding:7px 9px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph em{display:block;font-style:normal;color:var(--sub);font-size:11px;padding:0 9px 8px}
+.ph u{position:absolute;top:7px;left:7px;width:18px;height:18px;border-radius:4px;background:#fff;border:1px solid #c9ced6;text-decoration:none;color:#fff;font-size:12px;line-height:16px;text-align:center}
+.ph.sel u{background:var(--pt);border-color:var(--pt)}
+.cnt{color:var(--sub);font-size:12.5px;margin-left:auto}
+h2{font:700 18px 'Gowun Batang',serif;margin:4px 0 4px}
+p.d{color:var(--sub);margin:0 0 16px;font-size:13px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:640px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--sub)}
+.form .w{grid-column:1/3}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}
+th{font-weight:500;color:var(--sub);font-size:12px;background:var(--soft)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:99px;background:var(--soft);border:1px solid var(--line)}
+.tag.a{background:#eaf2ff;border-color:#cfe0fb;color:var(--pt)}
+.tag.g{background:#eaf7ef;border-color:#cdebd8;color:#17804a}
+.cost{display:grid;grid-template-columns:300px 1fr;gap:28px}
+.cost label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px;font-size:13px}
+.cost input{width:110px;text-align:right}
+.big{font:700 26px 'Gowun Batang',serif}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.card{border:1px solid var(--line);border-radius:8px;padding:14px}
+.card.hl{border-color:var(--pt);background:#f7faff}
+.card small{color:var(--sub)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:9px 16px;border-radius:8px;font-size:13px;opacity:0;transition:.2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(max-width:700px){.wrap,.cost{grid-template-columns:1fr}.cats{display:flex;flex-wrap:wrap}.cats button{width:auto;gap:6px}nav{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="note">자체 제작 데모 — 가상 데이터, 실제 고객사 프로젝트 아님 · 사진은 브라우저에서 생성한 샘플 이미지입니다</div>
+<header><div class="logo">온빛 아카이브<small>사진 자료실</small></div>
+<nav><button data-t="a" class="on">사진 아카이브</button><button data-t="r">촬영 요청</button><button data-t="m">관리자 취합</button><button data-t="c">저장 비용</button></nav></header>
+<main>
+<section id="a" class="on">
+<div class="bar"><input id="q" placeholder="키워드 검색 — 예: 개관식, 야경, 인터뷰"><select id="yr"><option value="">전체 연도</option></select><button class="btn" id="all">전체 선택</button><button class="btn p" id="dl" disabled>선택 다운로드</button></div>
+<div class="wrap"><div class="cats" id="cats"></div><div><div class="bar"><span id="info"></span><span class="cnt" id="selinfo"></span></div><div class="grid" id="grid"></div></div></div>
+</section>
+<section id="r"><h2>사진촬영 요청서</h2><p class="d">부서에서 요청서를 내면 관리자 화면에 바로 쌓입니다. 제출 후 '관리자 취합' 탭에서 확인해 보세요.</p>
+<div class="form"><label>요청 부서<input id="f1" value="홍보팀"></label><label>담당자<input id="f2" value="담당자 A"></label><label>촬영 희망일<input id="f3" type="date" value="2026-12-18"></label><label>분류<select id="f4"></select></label><label class="w">촬영 장소<input id="f5" value="본관 1층 로비"></label><label class="w">요청 내용<textarea id="f6" rows="3">연말 행사 전경과 수상자 단체 사진 촬영을 요청합니다.</textarea></label><div class="w"><button class="btn p" id="send">요청서 제출</button></div></div></section>
+<section id="m"><h2>촬영 요청 일괄 취합</h2><p class="d">접수된 요청을 한 표에서 보고 상태를 바꾸거나, 엑셀에서 열리는 CSV로 한 번에 내려받습니다.</p>
+<div class="bar"><select id="mf"><option value="">전체 상태</option><option>접수</option><option>일정 확정</option><option>촬영 완료</option></select><span class="cnt" id="minfo"></span><button class="btn" id="csv">CSV 내려받기</button></div>
+<table><thead><tr><th>접수일</th><th>부서·담당</th><th>희망일</th><th>분류</th><th>장소·내용</th><th>상태</th></tr></thead><tbody id="mt"></tbody></table></section>
+<section id="c"><h2>저장 비용 계산</h2><p class="d">자주 여는 사진과 보관용 원본을 나눠 저장하면 월 비용이 어떻게 달라지는지 보여 줍니다. 단가는 예시 값이며 실제 클라우드 요금표에 맞춰 직접 고칠 수 있습니다.</p>
+<div class="cost"><div>
+<label>총 저장 용량(TB)<input id="c1" type="number" value="50"></label>
+<label>자주 여는 사진 비율(%)<input id="c2" type="number" value="15"></label>
+<label>월 다운로드(TB)<input id="c3" type="number" value="1"></label>
+<label>일반 저장 단가(원/GB·월)<input id="c4" type="number" value="33"></label>
+<label>보관 저장 단가(원/GB·월)<input id="c5" type="number" value="6"></label>
+<label>전송 단가(원/GB)<input id="c6" type="number" value="0"></label>
+</div><div><div class="cards"><div class="card"><small>전량 일반 저장</small><div class="big" id="o1"></div></div><div class="card hl"><small>일반 + 보관 분리 저장</small><div class="big" id="o2"></div></div></div>
+<table><thead><tr><th>항목</th><th class="n">용량</th><th class="n">월 비용</th></tr></thead><tbody id="ct"></tbody></table><p class="d" id="o3" style="margin-top:12px"></p></div></div></section>
+</main><div class="toast" id="toast"></div>
+<script>
+var C=['행사','인물','시설','보도자료','제품'],W={'행사':['개관식','기념식','세미나','연말 시상식','체험 행사','협약식'],'인물':['대표 프로필','임직원 단체','인터뷰','수상자','강연자','신입 연수'],'시설':['본관 야경','로비 전경','회의실','전시홀','옥상 정원','주차동'],'보도자료':['기자 간담회','현장 스케치','브리핑','방문단 접견','캠페인','공모전'],'제품':['신제품 연출','패키지','사용 장면','디테일 컷','라인업','스튜디오 컷']};
+var P=[],i,k,n=0;for(k=0;k<C.length;k++)for(i=0;i<6;i++){for(var v=1;v<=2;v++){n++;var y=2023+(n%4);P.push({id:n,c:C[k],t:W[C[k]][i]+' '+v,y:y,d:y+'.'+('0'+(1+n%12)).slice(-2)+'.'+('0'+(1+n*7%27)).slice(-2),mb:18+(n*13%40),h:(k*68+i*17+v*9)%360})}}
+var cat='',sel={},R=[{d:'2026.12.01',a:'총무팀 · 담당자 B',w:'2026-12-10',c:'시설',s:'신관 회의실 리모델링 전후 비교 촬영',st:'일정 확정'},{d:'2026.12.02',a:'홍보팀 · 담당자 A',w:'2026-12-12',c:'보도자료',s:'대강당 · 기자 간담회 현장 스케치',st:'접수'},{d:'2026.11.27',a:'인사팀 · 담당자 C',w:'2026-12-03',c:'인물',s:'스튜디오 · 신규 입사자 프로필 12명',st:'촬영 완료'}];
+function $(x){return document.getElementById(x)}
+function bg(p){return 'linear-gradient(135deg,hsl('+p.h+' 55% 72%),hsl('+((p.h+50)%360)+' 60% 46%))'}
+function toast(m){var t=$('toast');t.textContent=m;t.className='toast on';setTimeout(function(){t.className='toast'},1800)}
+function list(){var q=$('q').value.trim(),y=$('yr').value;return P.filter(function(p){return(!cat||p.c===cat)&&(!y||p.y==y)&&(!q||(p.t+p.c+p.y).indexOf(q)>-1)})}
+function draw(){var L=list(),h='',s=Object.keys(sel).length,mb=0;L.forEach(function(p){h+='<div class="ph'+(sel[p.id]?' sel':'')+'" data-id="'+p.id+'"><u>✓</u><i style="background:'+bg(p)+'"></i><b>'+p.t+'</b><em>'+p.c+' · '+p.d+' · '+p.mb+'MB</em></div>'});$('grid').innerHTML=h||'<p class="d">조건에 맞는 사진이 없습니다.</p>';P.forEach(function(p){if(sel[p.id])mb+=p.mb});$('info').textContent=(cat||'전체')+' '+L.length+'장';$('selinfo').textContent=s?s+'장 선택 · '+mb+'MB':'';$('dl').disabled=!s;var c='<button data-c=""'+(cat?'':' class="on"')+'>전체<span>'+P.length+'</span></button>';C.forEach(function(x){c+='<button data-c="'+x+'"'+(cat===x?' class="on"':'')+'>'+x+'<span>'+P.filter(function(p){return p.c===x}).length+'</span></button>'});$('cats').innerHTML=c}
+function save(p){var cv=document.createElement('canvas');cv.width=1200;cv.height=900;var x=cv.getContext('2d'),g=x.createLinearGradient(0,0,1200,900);g.addColorStop(0,'hsl('+p.h+',55%,72%)');g.addColorStop(1,'hsl('+((p.h+50)%360)+',60%,46%)');x.fillStyle=g;x.fillRect(0,0,1200,900);x.fillStyle='#fff';x.font='600 44px sans-serif';x.fillText(p.t,60,820);x.font='24px sans-serif';x.fillText(p.c+' · '+p.d+' · sample',60,860);var a=document.createElement('a');a.download='archive_'+p.c+'_'+p.id+'.png';a.href=cv.toDataURL('image/png');a.click()}
+function mdraw(){var f=$('mf').value,h='',L=R.filter(function(r){return!f||r.st===f});L.forEach(function(r){var j=R.indexOf(r);h+='<tr><td>'+r.d+'</td><td>'+r.a+'</td><td>'+r.w+'</td><td><span class="tag">'+r.c+'</span></td><td>'+r.s+'</td><td><select data-j="'+j+'">'+['접수','일정 확정','촬영 완료'].map(function(s){return'<option'+(s===r.st?' selected':'')+'>'+s+'</option>'}).join('')+'</select></td></tr>'});$('mt').innerHTML=h;$('minfo').textContent='총 '+R.length+'건 · 접수 '+R.filter(function(r){return r.st==='접수'}).length+'건 대기'}
+function won(v){return Math.round(v).toLocaleString('ko-KR')+'원'}
+function cost(){var tb=+$('c1').value||0,hot=Math.min(100,Math.max(0,+$('c2').value||0))/100,dl=+$('c3').value||0,a=+$('c4').value||0,b=+$('c5').value||0,e=+$('c6').value||0,gb=tb*1024,tr=dl*1024*e,all=gb*a+tr,hg=gb*hot,cg=gb-hg,sp=hg*a+cg*b+tr;$('o1').textContent='월 '+won(all);$('o2').textContent='월 '+won(sp);$('ct').innerHTML='<tr><td>일반 저장 <span class="tag a">자주 여는 사진·미리보기</span></td><td class="n">'+(tb*hot).toFixed(1)+' TB</td><td class="n">'+won(hg*a)+'</td></tr><tr><td>보관 저장 <span class="tag g">원본 장기 보관</span></td><td class="n">'+(tb*(1-hot)).toFixed(1)+' TB</td><td class="n">'+won(cg*b)+'</td></tr><tr><td>다운로드 전송</td><td class="n">'+dl+' TB</td><td class="n">'+won(tr)+'</td></tr>';$('o3').textContent='분리 저장 시 월 '+won(all-sp)+' 절감 (전량 일반 저장 대비 '+(all?Math.round((all-sp)/all*100):0)+'%). 연 환산 '+won((all-sp)*12)+'.'}
+document.querySelector('nav').onclick=function(e){var t=e.target.getAttribute('data-t');if(!t)return;[].forEach.call(document.querySelectorAll('nav button'),function(b){b.className=b===e.target?'on':''});[].forEach.call(document.querySelectorAll('section'),function(s){s.className=s.id===t?'on':''})};
+$('cats').onclick=function(e){var b=e.target.closest('button');if(b){cat=b.getAttribute('data-c');draw()}};
+$('grid').onclick=function(e){var d=e.target.closest('.ph');if(!d)return;var id=d.getAttribute('data-id');if(sel[id])delete sel[id];else sel[id]=1;draw()};
+$('q').oninput=draw;$('yr').onchange=draw;
+$('all').onclick=function(){list().forEach(function(p){sel[p.id]=1});draw()};
+$('dl').onclick=function(){var L=P.filter(function(p){return sel[p.id]});L.slice(0,5).forEach(function(p,j){setTimeout(function(){save(p)},j*250)});toast(L.length+'장 다운로드 시작'+(L.length>5?' (데모에서는 5장까지 저장)':''));sel={};draw()};
+$('send').onclick=function(){R.unshift({d:'2026.12.04',a:$('f1').value+' · '+$('f2').value,w:$('f3').value,c:$('f4').value,s:$('f5').value+' · '+$('f6').value,st:'접수'});mdraw();toast('요청서가 접수되었습니다 — 관리자 취합 탭에 추가됨')};
+$('mf').onchange=mdraw;$('mt').onchange=function(e){var j=e.target.getAttribute('data-j');if(j!==null){R[j].st=e.target.value;mdraw();toast('상태를 변경했습니다')}};
+$('csv').onclick=function(){var t='﻿접수일,부서·담당,희망일,분류,장소·내용,상태\n'+R.map(function(r){return[r.d,r.a,r.w,r.c,'"'+r.s+'"',r.st].join(',')}).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='촬영요청_취합.csv';a.click()};
+[].forEach.call(document.querySelectorAll('#c input'),function(x){x.oninput=cost});
+[2026,2025,2024,2023].forEach(function(y){$('yr').innerHTML+='<option>'+y+'</option>'});C.forEach(function(x){$('f4').innerHTML+='<option>'+x+'</option>'});
+draw();mdraw();cost();
+</script>
+</body>
+</html>
