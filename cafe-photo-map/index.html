@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>카페 사진 지도 커뮤니티 데모 — 지도에 사진 남기기, 나만의 지도, 좋아요·댓글</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Gaegu:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1c1917;--sub:#78716c;--line:#e7e5e4;--soft:#faf9f7;--pt:#b4541a}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#fff;font:14px/1.55 'Noto Sans KR',sans-serif}
+.note{background:#1c1917;color:#fff;font-size:12px;text-align:center;padding:6px 12px}
+header{display:flex;align-items:center;gap:16px;padding:12px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{font:700 24px 'Gaegu',cursive;color:var(--pt)}
+nav{display:flex;gap:2px;margin-left:auto}
+nav button{border:0;background:none;font:inherit;padding:7px 12px;border-radius:99px;color:var(--sub);cursor:pointer}
+nav button.on{background:var(--ink);color:#fff}
+.me{font-size:12.5px;color:var(--sub)}
+main{display:grid;grid-template-columns:1fr 340px;height:calc(100vh - 92px);min-height:520px}
+#mapbox{position:relative;overflow:hidden;background:#f3efe6;border-right:1px solid var(--line)}
+svg{width:100%;height:100%;display:block}
+.pin{cursor:pointer}
+.pin circle{fill:#fff;stroke:var(--pt);stroke-width:2.5}
+.pin.mine circle{fill:var(--pt)}
+.pin.mine text{fill:#fff}
+.pin .lbl,.pin.mine .lbl{fill:#57534e}
+.pin.on circle{stroke:#1c1917;stroke-width:4}
+.pin text{font:700 11px 'Noto Sans KR';fill:var(--pt);text-anchor:middle}
+.lbl{font:500 10.5px 'Noto Sans KR';fill:#57534e;text-anchor:middle;paint-order:stroke;stroke:#f3efe6;stroke-width:3}
+.hint{position:absolute;left:12px;top:12px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 11px;font-size:12.5px}
+.hint b{color:var(--pt)}
+aside{overflow:auto;padding:16px}
+h2{margin:0;font-size:17px}
+.addr{color:var(--sub);font-size:12.5px;margin:2px 0 12px}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.shot{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.shot i{display:block;aspect-ratio:1;background-size:cover;background-position:center}
+.shot div{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;font-size:12px;color:var(--sub)}
+.like{border:0;background:none;font:inherit;cursor:pointer;color:var(--sub);padding:0}
+.like.on{color:#dc2626;font-weight:700}
+.btn{display:block;width:100%;border:1px dashed var(--pt);color:var(--pt);background:#fff7f1;border-radius:10px;padding:10px;font:inherit;font-weight:500;cursor:pointer;margin:12px 0;text-align:center}
+.cm{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+.cm p{margin:0 0 6px;font-size:13px}.cm p b{font-weight:500;margin-right:6px}
+.cm form{display:flex;gap:6px;margin-top:8px}
+.cm input{flex:1;font:inherit;border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+.cm button{border:0;background:var(--ink);color:#fff;border-radius:8px;padding:0 12px;font:inherit;cursor:pointer}
+.empty{color:var(--sub);font-size:13px;padding:30px 0;text-align:center}
+.feed .shot{margin-bottom:10px}.feed .shot i{aspect-ratio:4/3}
+.feed h3{font-size:13px;margin:0;padding:7px 9px 0;cursor:pointer}
+.stat{display:flex;gap:8px;margin-bottom:12px}.stat div{flex:1;background:var(--soft);border-radius:10px;padding:9px;text-align:center;font-size:12px;color:var(--sub)}.stat b{display:block;font-size:19px;color:var(--ink)}
+@media(max-width:720px){main{grid-template-columns:1fr;height:auto}#mapbox{height:56vh;border-right:0;border-bottom:1px solid var(--line)}nav{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="note">자체 제작 데모 — 가상 데이터, 실제 고객사 프로젝트 아님 · 지도는 직접 그린 가상 동네이며 실제 서비스에서는 지도 API와 카페 위치 데이터로 대체합니다</div>
+<header><div class="logo">한잔지도</div><span class="me">로그인: 나(가상 사용자)</span>
+<nav><button data-v="all" class="on">전체 지도</button><button data-v="mine">나만의 지도</button><button data-v="feed">사진 피드</button></nav></header>
+<main><div id="mapbox"><svg id="map" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet"></svg><div class="hint" id="hint"></div></div><aside id="side"></aside></main>
+<input type="file" id="file" accept="image/*" style="display:none">
+<script>
+var N=['온기 로스터스','달빛 다방','느린 오후','골목 끝 커피','초록 문','서쪽 창가','이층 작업실','모퉁이 에스프레소','하루 한 잔','볕 드는 집','파란 지붕','종이컵 연구소','여름 서재','작은 숲'],R=['은행나무로','물결길','언덕길','정원로'],XY=[[130,120],[250,95],[385,150],[530,105],[670,140],[110,270],[300,285],[450,250],[610,300],[720,250],[170,455],[330,480],[505,440],[660,480]];
+var U=['라떼','도토리','산책자','비 오는 날','모카'],T=['창가 자리 최고','시그니처 라떼 추천해요','조용해서 작업하기 좋아요','디저트가 맛있어요','사진 잘 나오는 곳'];
+var cafes=N.map(function(n,i){var ph=[],k,c=(i*3)%4;for(k=0;k<c;k++)ph.push({id:i+'-'+k,u:U[(i+k)%5],h:(i*47+k*83)%360,l:(i*5+k*7)%23+1,me:false,liked:false});return{id:i,n:n,a:'가상시 '+R[i%4]+' '+(i*7+12),x:XY[i][0],y:XY[i][1],ph:ph,cm:c?[{u:U[(i+2)%5],t:T[i%5]}]:[]}});
+[2,7,11].forEach(function(i,j){cafes[i].ph.unshift({id:'m'+i,u:'나',h:20+j*30,l:3+j*4,me:true,liked:false})});
+var view='all',cur=7;
+function $(x){return document.getElementById(x)}
+function grad(p){return p.src?'url('+p.src+')':'linear-gradient(140deg,hsl('+p.h+' 60% 78%),hsl('+((p.h+40)%360)+' 55% 48%))'}
+function mine(c){return c.ph.some(function(p){return p.me})}
+function map(){var s='<path d="M0 200 Q200 170 400 205 T800 190" stroke="#fff" stroke-width="26" fill="none"/><path d="M0 380 Q250 400 420 365 T800 395" stroke="#fff" stroke-width="20" fill="none"/><path d="M215 0 Q200 300 240 600" stroke="#fff" stroke-width="20" fill="none"/><path d="M575 0 Q600 300 565 600" stroke="#fff" stroke-width="16" fill="none"/><path d="M395 0 L405 600" stroke="#fff" stroke-width="10" fill="none"/><path d="M0 545 Q300 500 520 560 T800 530 L800 600 L0 600Z" fill="#cfe3ec"/><rect x="430" y="290" width="110" height="60" rx="14" fill="#d9e8c9"/><rect x="40" y="40" width="60" height="40" rx="10" fill="#d9e8c9"/><rect x="690" y="330" width="80" height="45" rx="12" fill="#d9e8c9"/>';
+cafes.forEach(function(c){if(view==='mine'&&!mine(c))return;s+='<g class="pin'+(mine(c)?' mine':'')+(c.id===cur?' on':'')+'" data-id="'+c.id+'"><circle cx="'+c.x+'" cy="'+c.y+'" r="15"/><text x="'+c.x+'" y="'+(c.y+4)+'">'+c.ph.length+'</text><text class="lbl" x="'+c.x+'" y="'+(c.y+31)+'">'+c.n+'</text></g>'});
+$('map').innerHTML=s;var m=cafes.filter(mine);$('hint').innerHTML=view==='mine'?'내가 사진을 남긴 카페 <b>'+m.length+'곳</b>':'카페 <b>'+cafes.length+'곳</b> · 핀 숫자는 사진 수, 채워진 핀은 내가 다녀온 곳'}
+function shot(p,c){return'<div class="shot"><i style="background-image:'+grad(p)+'"></i><div><span>'+p.u+'</span><button class="like'+(p.liked?' on':'')+'" data-c="'+c.id+'" data-p="'+p.id+'">♥ '+p.l+'</button></div></div>'}
+function side(){var h='';if(view==='feed'){var all=[];cafes.forEach(function(c){c.ph.forEach(function(p){all.push([p,c])})});all.sort(function(a,b){return(b[0].me-a[0].me)||(b[0].l-a[0].l)});h='<h2>사진 피드</h2><p class="addr">다른 사람들이 남긴 카페 사진 '+all.length+'장</p><div class="feed">';all.slice(0,12).forEach(function(x){h+='<div class="shot"><h3 data-go="'+x[1].id+'">'+x[1].n+' ›</h3><i style="background-image:'+grad(x[0])+'"></i><div><span>'+x[0].u+' · 댓글 '+x[1].cm.length+'</span><button class="like'+(x[0].liked?' on':'')+'" data-c="'+x[1].id+'" data-p="'+x[0].id+'">♥ '+x[0].l+'</button></div></div>'});h+='</div>'}
+else{var c=cafes[cur];if(view==='mine'){var m=cafes.filter(mine),n=0;m.forEach(function(x){x.ph.forEach(function(p){if(p.me)n++})});h+='<div class="stat"><div><b>'+m.length+'</b>다녀온 카페</div><div><b>'+n+'</b>남긴 사진</div></div>'}
+h+='<h2>'+c.n+'</h2><p class="addr">'+c.a+' · 사진 '+c.ph.length+'장</p>';h+=c.ph.length?'<div class="shots">'+c.ph.map(function(p){return shot(p,c)}).join('')+'</div>':'<div class="empty">아직 사진이 없어요. 첫 사진을 남겨 보세요.</div>';h+='<button class="btn" id="up">+ 이 카페에 사진 남기기</button><div class="cm">'+c.cm.map(function(m){return'<p><b>'+m.u+'</b>'+m.t+'</p>'}).join('')+'<form id="cf"><input id="ct" placeholder="댓글 남기기" maxlength="60"><button>등록</button></form></div>'}
+$('side').innerHTML=h}
+function all(){map();side()}
+function esc(s){return s.replace(/[<>&]/g,'')}
+$('map').onclick=function(e){var g=e.target.closest('.pin');if(g){cur=+g.getAttribute('data-id');if(view==='feed'){view='all';tabs()}all()}};
+function tabs(){[].forEach.call(document.querySelectorAll('nav button'),function(b){b.className=b.getAttribute('data-v')===view?'on':''})}
+document.querySelector('nav').onclick=function(e){var v=e.target.getAttribute('data-v');if(!v)return;view=v;if(v==='mine'&&!mine(cafes[cur]))cur=cafes.filter(mine)[0].id;tabs();all()};
+$('side').onclick=function(e){var t=e.target;if(t.id==='up'){$('file').click();return}var go=t.getAttribute('data-go');if(go!==null){cur=+go;view='all';tabs();all();return}if(t.className.indexOf('like')===0){var c=cafes[+t.getAttribute('data-c')],p=c.ph.filter(function(x){return x.id===t.getAttribute('data-p')})[0];p.liked=!p.liked;p.l+=p.liked?1:-1;side()}};
+$('side').addEventListener('submit',function(e){e.preventDefault();var v=esc($('ct').value.trim());if(v){cafes[cur].cm.push({u:'나',t:v});side()}});
+$('file').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){cafes[cur].ph.unshift({id:'u'+Date.now(),u:'나',h:30,l:0,me:true,liked:false,src:r.result});all()};r.readAsDataURL(f);this.value=''};
+all();
+</script>
+</body>
+</html>
