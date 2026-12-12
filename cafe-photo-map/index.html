@@ -63,7 +63,7 @@ h2{margin:0;font-size:22px;line-height:1.3}
 </style>
 </head>
 <body>
-<div class="note">지도는 직접 그린 가상 동네(실제 구축 시 지도 API로 대체), 사진은 <a href="https://unsplash.com" rel="noopener">Unsplash</a> 제공 이미지입니다.</div>
+<div class="note">지도는 직접 그린 동네 지도(실제 구축 시 지도 API로 대체), 사진은 <a href="https://unsplash.com" rel="noopener">Unsplash</a> 제공 이미지입니다.</div>
 <header><div class="logo">한잔지도</div>
 <nav><button data-v="all" class="on">모두의 지도</button><button data-v="mine">나만의 지도</button><button data-v="feed">사진 피드</button></nav></header>
 <main><div id="map"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 84 Q30 76 55 86 T100 80 V100 H0Z" fill="#b9d6e2"/><rect x="44" y="40" width="13" height="12" rx="1.5" fill="#cfe3c4"/><rect x="4" y="6" width="9" height="8" rx="1.5" fill="#cfe3c4"/><rect x="82" y="56" width="12" height="9" rx="1.5" fill="#cfe3c4"/><g stroke="#fff" fill="none" stroke-linecap="round"><path d="M0 31 Q30 26 52 32 T100 29" stroke-width="3.2"/><path d="M0 61 Q28 65 50 59 T100 63" stroke-width="2.6"/><path d="M27 0 Q24 50 30 100" stroke-width="2.2"/><path d="M71 0 Q75 45 69 100" stroke-width="2.2"/><path d="M49 0 L51 82" stroke-width="1.2"/><path d="M0 46 L27 47 M71 44 L100 46 M12 31 L14 61 M88 29 L86 63 M27 16 L71 15 M30 74 L69 73" stroke-width=".9"/></g></svg><div id="pins"></div><div class="hint" id="hint"></div></div><aside id="side"></aside></main>
@@ -72,7 +72,7 @@ h2{margin:0;font-size:22px;line-height:1.3}
 var U='https://images.unsplash.com/photo-',I=['1567880905822-56f8e06fe630','1511081692775-05d0f180a065','1613274554329-70f997f5789f','1648462908676-8305f0eff8e0','1612192527395-06b72da6b35a','1545418314-7ce0b9b53901','1770739538932-433941c1267e','1583354608715-177553a4035e','1538333581680-29dd4752ddf2','1770739539412-d9e1021429cf','1565650839149-2c48a094196c'],L=['1593443320739-77f74939d0da','1529892485617-25f63cd7b1e9','1760175445000-0e01e193d1cd','1690609561635-f63c587b3aba','1787501883022-2d3ad1c8c6a3','1775203291807-c086b69cba1a','1760163178873-7644a924519e'],S=['1776797142667-dcee509ff200','1624878359580-4d79cfc1e6b2','1601204158346-f747ed4fc92d','1685280778004-f9fcf807e30f','1714682965615-c50eed404a33'];
 var N=['온기 로스터스','달빛 다방','느린 오후','골목 끝 커피','초록 문','서쪽 창가','이층 작업실','모퉁이 에스프레소','하루 한 잔','볕 드는 집','파란 지붕','종이컵 연구소','여름 서재','작은 숲'],RD=['은행나무로','물결길','언덕길','정원로'],XY=[[13,20],[38,12],[60,22],[83,17],[92,40],[9,52],[36,44],[62,48],[80,74],[19,39],[17,73],[41,70],[59,66],[93,22]];
 var W=['라떼','도토리','산책자','비 오는 날','모카'],T=['창가 자리가 제일 좋아요','시그니처 라떼 꼭 드세요','조용해서 작업하기 좋았어요','디저트가 금방 품절돼요','오후 햇빛이 예쁘게 들어와요'];
-var cafes=N.map(function(n,i){var ph=[],c=[2,3,0,2,1,3,2,3,1,0,2,3,1,2][i],k;for(k=0;k<c;k++){var set=k===0?I:(k===1?L:S);ph.push({id:i+'-'+k,u:W[(i+k)%5],k:set[(i+k*2)%set.length],l:(i*5+k*7)%23+2,me:false,liked:false})}return{id:i,n:n,a:'가상시 '+RD[i%4]+' '+(i*7+12),x:XY[i][0],y:XY[i][1],ph:ph,cm:c?[{u:W[(i+2)%5],t:T[i%5]}]:[]}});
+var cafes=N.map(function(n,i){var ph=[],c=[2,3,0,2,1,3,2,3,1,0,2,3,1,2][i],k;for(k=0;k<c;k++){var set=k===0?I:(k===1?L:S);ph.push({id:i+'-'+k,u:W[(i+k)%5],k:set[(i+k*2)%set.length],l:(i*5+k*7)%23+2,me:false,liked:false})}return{id:i,n:n,a:'누리시 '+RD[i%4]+' '+(i*7+12),x:XY[i][0],y:XY[i][1],ph:ph,cm:c?[{u:W[(i+2)%5],t:T[i%5]}]:[]}});
 [[1,L[4]],[7,S[3]],[11,I[9]]].forEach(function(m,j){cafes[m[0]].ph.unshift({id:'m'+j,u:'나',k:m[1],l:4+j*5,me:true,liked:false})});
 var view='all',cur=7;
 function $(x){return document.getElementById(x)}
