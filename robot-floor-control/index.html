@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>[자체 제작 데모] 보안관제로봇 평면도 관제</title>
+<title>보안관제로봇 평면도 관제</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -60,7 +60,7 @@ textarea{width:100%;min-height:300px;font-family:'JetBrains Mono',monospace;font
 </style>
 </head>
 <body>
-<div class="demo-bar"><b>자체 제작 데모</b><span>가상 데이터 · 실제 고객사 프로젝트 아님 · 로봇 통신·영상은 모의(시뮬레이션)입니다</span></div>
+<div class="demo-bar"><span>로봇 통신·영상은 모의(시뮬레이션)입니다</span></div>
 <header>
   <h1>보안관제로봇 통합 관제 <small>가상 데이터센터 A동 · 2F</small></h1>
   <div class="hd-r">
@@ -297,7 +297,7 @@ function kpi(){
 var stage=0,rep="";
 function steps(){Array.prototype.forEach.call($("steps").children,function(s,i){s.className=i<=stage?"on":""});$("rvw").disabled=stage!==0||!rep;$("apv").disabled=stage!==1||role!=="admin";$("pub").disabled=stage!==2}
 $("mkReport").onclick=function(){kpi();var k=Array.prototype.map.call($("kpis").children,function(c){return c.querySelector("span").textContent+": "+c.querySelector("b").textContent}).join("\n");
- rep="[주간 운영 보고서 · 가상 데이터]\n기준 시각 "+clock()+"\n\n"+k+"\n\n[이벤트 대응 결과]\n"+(events.map(function(e){return "- "+e.time+" "+e.type+" (위험 "+e.lv+") "+e.status+(e.resp?" · 대응 "+e.resp+"분 · "+e.note:"")}).join("\n")||"- 없음");
+ rep="[주간 운영 보고서]\n기준 시각 "+clock()+"\n\n"+k+"\n\n[이벤트 대응 결과]\n"+(events.map(function(e){return "- "+e.time+" "+e.type+" (위험 "+e.lv+") "+e.status+(e.resp?" · 대응 "+e.resp+"분 · "+e.note:"")}).join("\n")||"- 없음");
  $("reportBody").textContent=rep;stage=0;steps();log("REPORT draft")};
 $("rvw").onclick=function(){stage=1;steps()};$("apv").onclick=function(){stage=2;steps()};
 $("pub").onclick=function(){stage=3;steps();var a=document.createElement("a");a.href="data:text/plain;charset=utf-8,"+encodeURIComponent(rep);a.download="weekly-report-demo.txt";a.click()};
