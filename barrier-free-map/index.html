@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>무장애 편의시설 안내 앱 화면 개편 데모</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fs:1;
+  --ink:#16202c; --ink2:#4a5664; --line:#dfe4ea; --bg:#f5f7f9; --card:#fff;
+  --brand:#1456d8; --brand-soft:#e8f0ff;
+  --ok:#11795a; --ok-bg:#e3f4ec;
+  --warn:#8a5a00; --warn-bg:#fff2d6;
+  --bad:#b4232c; --bad-bg:#fde6e7;
+  --na:#5b6672; --na-bg:#eceff2;
+  --tap:48px;
+}
+body.hc{
+  --ink:#000; --ink2:#111; --line:#000; --bg:#fff; --card:#fff;
+  --brand:#0033a0; --brand-soft:#dbe6ff;
+  --ok:#00543b; --ok-bg:#fff; --warn:#5c3a00; --warn-bg:#fff; --bad:#8c0010; --bad-bg:#fff; --na:#222222; --na-bg:#fff;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"IBM Plex Sans KR",sans-serif;color:var(--ink);background:#eef1f4;-webkit-font-smoothing:antialiased}
+.banner{background:#16202c;color:#fff;font-size:13px;padding:9px 20px;text-align:center;letter-spacing:-.1px}
+.banner b{color:#ffd36b;font-weight:600}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 48px;display:grid;grid-template-columns:400px 1fr;gap:36px;align-items:start}
+header.top{max-width:1180px;margin:0 auto;padding:26px 20px 0}
+header.top h1{font-size:24px;margin:0 0 6px;letter-spacing:-.5px}
+header.top p{margin:0;color:#4a5664;font-size:14.5px;line-height:1.6}
+/* phone */
+.phone{width:390px;height:800px;background:var(--bg);border-radius:38px;border:10px solid #121820;box-shadow:0 24px 60px rgba(18,24,32,.22);overflow:hidden;display:flex;flex-direction:column;position:relative}
+.status{height:34px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-size:12px;font-weight:600;background:var(--card)}
+.appbar{flex:none;background:var(--card);padding:6px 16px 12px;border-bottom:1px solid var(--line)}
+.appbar .row{display:flex;align-items:center;gap:10px}
+.appbar h2{font-size:calc(19px*var(--fs));margin:0;flex:1;letter-spacing:-.4px}
+.search{margin-top:10px;display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;min-height:var(--tap);background:var(--bg);font-size:calc(15px*var(--fs));color:var(--ink2)}
+.chips{display:flex;gap:8px;margin-top:10px;overflow-x:auto;padding-bottom:2px}
+.chip{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);font:inherit;font-size:calc(14px*var(--fs));color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:6px}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.screen{flex:1;overflow-y:auto;position:relative}
+.tabbar{flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding:4px 4px 14px}
+.tabbar button{background:none;border:0;font:inherit;font-size:calc(12px*var(--fs));color:var(--ink2);min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;border-radius:12px}
+.tabbar button.on{color:var(--brand);font-weight:700;background:var(--brand-soft)}
+.tabbar svg{width:22px;height:22px}
+/* map */
+.map{height:300px;position:relative;background:#e9eef2;border-bottom:1px solid var(--line)}
+body.hc .map{background:#fff}
+.map svg.base{position:absolute;inset:0;width:100%;height:100%}
+.pin{position:absolute;transform:translate(-50%,-100%);border:0;background:none;cursor:pointer;padding:0}
+.pin .bubble{display:flex;align-items:center;gap:4px;background:var(--card);border:2px solid currentColor;border-radius:14px;padding:4px 8px;font:600 calc(12px*var(--fs)) "IBM Plex Sans KR";white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.12)}
+.pin .tail{width:10px;height:10px;background:currentColor;margin:-5px auto 0;transform:rotate(45deg);border-radius:2px}
+.pin.sel .bubble{background:currentColor}
+.pin.sel .bubble span{color:#fff}
+.dot{width:10px;height:10px;border-radius:50%;background:currentColor;flex:none}
+.c-ok{color:var(--ok)} .c-warn{color:var(--warn)} .c-bad{color:var(--bad)}
+.me{position:absolute;left:52%;top:62%;width:18px;height:18px;border-radius:50%;background:var(--brand);border:3px solid #fff;box-shadow:0 0 0 8px rgba(20,86,216,.18)}
+.sheet{padding:14px 16px 20px}
+.sheet h3{margin:4px 0 10px;font-size:calc(15px*var(--fs));color:var(--ink2);font-weight:600}
+.place{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;cursor:pointer;display:block;width:100%;text-align:left;font:inherit;color:inherit}
+.place.sel{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-soft)}
+.place .t{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.place .nm{font-size:calc(16.5px*var(--fs));font-weight:700;letter-spacing:-.3px}
+.place .addr{font-size:calc(13px*var(--fs));color:var(--ink2);margin-top:3px}
+.grade{flex:none;display:inline-flex;align-items:center;gap:5px;font-size:calc(12.5px*var(--fs));font-weight:700;padding:4px 9px;border-radius:9px}
+.grade.ok{background:var(--ok-bg);color:var(--ok)} .grade.warn{background:var(--warn-bg);color:var(--warn)} .grade.bad{background:var(--bad-bg);color:var(--bad)}
+body.hc .grade{border:2px solid currentColor}
+.icons{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+/* facility pictogram */
+.fac{display:inline-flex;align-items:center;gap:6px;border-radius:10px;padding:5px 8px 5px 5px;font-size:calc(12.5px*var(--fs));font-weight:600;border:1.5px solid transparent}
+.fac .ic{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;color:#fff;flex:none}
+.fac .ic svg{width:18px;height:18px}
+.fac.ok{background:var(--ok-bg);color:var(--ok)} .fac.ok .ic{background:var(--ok)}
+.fac.bad{background:var(--bad-bg);color:var(--bad)} .fac.bad .ic{background:var(--bad)}
+.fac.na{background:var(--na-bg);color:var(--na)} .fac.na .ic{background:var(--na)}
+body.hc .fac{border-color:currentColor}
+.mark{font-weight:700}
+/* detail */
+.hero{height:170px;background:linear-gradient(135deg,#cdd9e6,#e9eef3);position:relative;display:flex;align-items:flex-end;padding:12px}
+.hero .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#7b8794;font-size:13px}
+.hero .count{position:relative;background:rgba(0,0,0,.62);color:#fff;font-size:12px;border-radius:12px;padding:4px 9px;margin-left:auto}
+.dhead{background:var(--card);padding:14px 16px;border-bottom:1px solid var(--line)}
+.dhead .nm{font-size:calc(20px*var(--fs));font-weight:700;letter-spacing:-.5px;margin:0}
+.dhead .addr{font-size:calc(13.5px*var(--fs));color:var(--ink2);margin-top:4px}
+.btnrow{display:flex;gap:8px;margin-top:12px}
+.btn{flex:1;min-height:var(--tap);border-radius:12px;border:1.5px solid var(--line);background:var(--card);font:inherit;font-size:calc(14.5px*var(--fs));font-weight:600;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.wing{background:var(--card);margin:10px 12px;border:1.5px solid var(--line);border-radius:16px;overflow:hidden}
+.wing .wh{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);font-weight:700;font-size:calc(15px*var(--fs))}
+.wing .wh small{font-weight:500;color:var(--ink2);font-size:calc(12.5px*var(--fs))}
+.frow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);min-height:var(--tap)}
+.frow:last-child{border-bottom:0}
+.frow .ic{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:#fff}
+.frow .ic svg{width:22px;height:22px}
+.frow .lb{font-size:calc(15px*var(--fs));font-weight:600}
+.frow .sub{font-size:calc(12.5px*var(--fs));color:var(--ink2);margin-top:2px}
+.st{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:calc(13px*var(--fs));padding:5px 9px;border-radius:9px}
+.st.ok{background:var(--ok-bg);color:var(--ok)} .st.bad{background:var(--bad-bg);color:var(--bad)} .st.na{background:var(--na-bg);color:var(--na)}
+body.hc .st{border:2px solid currentColor}
+.bg-ok{background:var(--ok)} .bg-bad{background:var(--bad)} .bg-na{background:var(--na)}
+.note{margin:6px 16px 18px;font-size:calc(12.5px*var(--fs));color:var(--ink2);line-height:1.55}
+/* survey */
+.steps{display:flex;gap:6px;padding:14px 16px 4px}
+.steps div{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.steps div.on{background:var(--brand)}
+.fs{padding:8px 16px 18px}
+.fs label.l{display:block;font-size:calc(14px*var(--fs));font-weight:700;margin:14px 0 6px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{min-height:var(--tap);border-radius:12px;border:1.5px solid var(--line);background:var(--card);font:inherit;font-size:calc(14px*var(--fs));font-weight:600;color:var(--ink);cursor:pointer}
+.seg button.on.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.seg button.on.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.seg button.on.na{background:var(--na);border-color:var(--na);color:#fff}
+.seg button.on.p{background:var(--brand);border-color:var(--brand);color:#fff}
+.inp{width:100%;min-height:var(--tap);border-radius:12px;border:1.5px solid var(--line);padding:0 12px;font:inherit;font-size:calc(15px*var(--fs));background:var(--card);color:var(--ink)}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.photo{aspect-ratio:1;border-radius:12px;background:linear-gradient(135deg,#d4dde7,#eef2f6);position:relative;overflow:hidden;font-size:11px;color:#56606b;display:flex;align-items:flex-end;padding:6px}
+.photo.add{background:var(--card);border:1.5px dashed var(--ink2);align-items:center;justify-content:center;font-size:calc(13px*var(--fs));font-weight:600;cursor:pointer;color:var(--ink)}
+.toast{position:absolute;left:16px;right:16px;bottom:86px;background:#16202c;color:#fff;border-radius:14px;padding:12px 14px;font-size:14px;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+.queue{margin-top:14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card)}
+.queue div{display:flex;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--line);font-size:calc(13.5px*var(--fs))}
+.queue div:last-child{border-bottom:0}
+/* side panel */
+.side h2{font-size:18px;margin:0 0 4px;letter-spacing:-.4px}
+.side .lead{color:#4a5664;font-size:14px;line-height:1.6;margin:0 0 18px}
+.panel{background:#fff;border:1px solid #dfe4ea;border-radius:16px;padding:18px 20px;margin-bottom:16px}
+.panel h3{font-size:15px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.panel h3 .n{width:22px;height:22px;border-radius:50%;background:#1456d8;color:#fff;font-size:12px;display:grid;place-items:center}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap}
+.ctrl button{min-height:40px;padding:0 14px;border-radius:10px;border:1.5px solid #dfe4ea;background:#fff;font:inherit;font-size:14px;cursor:pointer}
+.ctrl button.on{border-color:#1456d8;background:#e8f0ff;color:#1456d8;font-weight:700}
+table.tok{width:100%;border-collapse:collapse;font-size:13.5px}
+table.tok th{text-align:left;font-weight:600;color:#4a5664;padding:8px 6px;border-bottom:1px solid #dfe4ea;font-size:12.5px}
+table.tok td{padding:9px 6px;border-bottom:1px solid #eef1f4;vertical-align:middle}
+.sw{display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:-3px;margin-right:6px;border:1px solid rgba(0,0,0,.1)}
+.pass{color:#11795a;font-weight:700} .fail{color:#b4232c;font-weight:700}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:8px 12px;font-size:13.5px;line-height:1.55}
+.kv div:nth-child(odd){color:#4a5664}
+code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:#f1f4f7;padding:1px 5px;border-radius:5px}
+@media (max-width:980px){.wrap{grid-template-columns:1fr}.phone{margin:0 auto}}
+</style>
+</head>
+<body>
+<div class="banner"><b>자체 제작 데모</b> — 가상 데이터, 실제 고객사 프로젝트 아님 · 서비스명·건물·주소는 모두 가상입니다</div>
+<header class="top">
+  <h1>무장애 편의시설 안내 앱 — 화면 개편 동작 데모</h1>
+  <p>건물별로 묶은 편의시설 상태를 픽토그램·색상·상태 문구로 함께 보여 주고, 글자 크기·고대비를 바꿔도 화면이 가리거나 잘리지 않는지 직접 확인할 수 있게 만든 데모입니다. 오른쪽에서 접근성 설정을 바꿔 보세요.</p>
+</header>
+<div class="wrap">
+  <div class="phone" id="phone">
+    <div class="status"><span>9:41</span><span>LTE ▮▮▮</span></div>
+    <div id="appbar" class="appbar"></div>
+    <div class="screen" id="screen"></div>
+    <div class="toast" id="toast"></div>
+    <nav class="tabbar" id="tabbar" aria-label="하단 메뉴"></nav>
+  </div>
+
+  <aside class="side">
+    <h2>접근성 설정과 디자인 규칙</h2>
+    <p class="lead">같은 화면을 이용자 설정에 맞춰 바꿔 봅니다. 상태는 색상만으로 구분하지 않고, 아이콘 모양과 상태 문구를 항상 함께 표시합니다.</p>
+
+    <div class="panel">
+      <h3><span class="n">1</span>글자 크기</h3>
+      <div class="ctrl" id="fsCtrl">
+        <button data-v="1" class="on">기본 100%</button>
+        <button data-v="1.2">크게 120%</button>
+        <button data-v="1.4">아주 크게 140%</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3><span class="n">2</span>명도 대비</h3>
+      <div class="ctrl" id="hcCtrl">
+        <button data-v="0" class="on">기본</button>
+        <button data-v="1">고대비 모드</button>
+      </div>
+      <p style="font-size:13px;color:#4a5664;margin:12px 0 0;line-height:1.6">아래 표는 현재 모드의 상태 색상을 흰 배경 기준으로 실시간 계산한 명도 대비입니다. 일반 글자 기준 4.5:1 이상이면 통과입니다.</p>
+      <table class="tok" id="tok"></table>
+    </div>
+
+    <div class="panel">
+      <h3><span class="n">3</span>상태 표시 규칙 (디자인 시스템 토큰)</h3>
+      <div class="kv">
+        <div>적합</div><div>초록 · 체크 아이콘 · "적합" 문구</div>
+        <div>부적합</div><div>빨강 · 엑스 아이콘 · "부적합" 문구 + 사유 한 줄</div>
+        <div>비해당</div><div>회색 · 가로줄 아이콘 · "비해당" 문구</div>
+        <div>건물 이용 편의</div><div>좋음(초록) · 보통(노랑) · 어려움(빨강), 항상 문구 병기</div>
+        <div>터치 영역</div><div>최소 48px, 버튼 간격 6px 이상</div>
+        <div>글자 크기</div><div>기본 15px 기준, 이용자 설정 배율을 모든 화면에 일괄 적용</div>
+      </div>
+      <p style="font-size:13px;color:#4a5664;margin:12px 0 0;line-height:1.6">같은 토큰 이름(<code>status.ok</code>, <code>status.bad</code>, <code>status.na</code>, <code>tap.min</code>)을 디자인 파일과 iOS·안드로이드 코드에서 함께 쓰는 구조를 전제로 했습니다.</p>
+    </div>
+
+    <div class="panel">
+      <h3><span class="n">4</span>이 데모에서 확인할 수 있는 흐름</h3>
+      <div class="kv">
+        <div>지도 / 목록</div><div>주변 건물 핀과 목록, 시설 조건 필터(장애인 화장실·주차·승강기)</div>
+        <div>건물 상세</div><div>같은 건물의 시설을 동별로 묶어 픽토그램·상태 문구로 표시, 중복 없이 한 번만</div>
+        <div>조사원 입력</div><div>항목별 적합·부적합·비해당 판정, 층수·위치, 사진 추가, 저장 대기열</div>
+      </div>
+      <p style="font-size:13px;color:#4a5664;margin:12px 0 0;line-height:1.6">지도와 사진은 이미지 없이 그린 목업이며, 서버 저장·길찾기 연결은 시뮬레이션입니다.</p>
+    </div>
+  </aside>
+</div>
+
+<script>
+var ICON = {
+  wc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="5" r="2"/><path d="M8 8v5M6 21l2-8 2 8M16 3v18M13 7h6"/></svg>',
+  park:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8 20V4h5a4 4 0 010 8H8"/></svg>',
+  door:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 21V3h10v18M15 5h4v16M12 12h.01M3 21h18"/></svg>',
+  elev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 9l3-3 3 3M9 15l3 3 3-3"/></svg>',
+  ramp:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 19h18L3 9z"/><circle cx="15" cy="7" r="2"/></svg>',
+  ok:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg>',
+  bad:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  na:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 12h12"/></svg>',
+  map:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>',
+  list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
+  survey:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>',
+  me:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>',
+  mic:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>',
+  search:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>'
+};
+var FAC = {wc:'장애인 화장실', park:'장애인 주차구역', door:'주출입구', elev:'승강기', ramp:'경사로'};
+var STL = {ok:'적합', bad:'부적합', na:'비해당'};
+var GRADE = {ok:'이용 편의 좋음', warn:'이용 편의 보통', bad:'이용 편의 어려움'};
+
+var places = [
+  {id:1, name:'하늘누리 복합문화관', addr:'가상시 중앙로 120 · 320m', grade:'ok', x:30, y:38, photos:12,
+   wings:[
+    {name:'본관 (A동)', floors:'지하 1층 ~ 지상 5층', items:[['door','ok','자동문, 단차 없음'],['ramp','na','단차가 없어 경사로 불필요'],['elev','ok','점자·음성 안내, 1~5층'],['wc','ok','1층·3층, 남녀 구분'],['park','ok','지하 1층 3면']]},
+    {name:'별관 (B동)', floors:'지상 1층 ~ 2층', items:[['door','ok','여닫이, 유효폭 90cm'],['elev','bad','승강기 없음 — 2층 이용 어려움'],['wc','ok','1층']]}
+   ]},
+  {id:2, name:'푸른길 주민센터', addr:'가상시 은행로 14 · 540m', grade:'warn', x:66, y:30, photos:7,
+   wings:[
+    {name:'청사', floors:'지상 1층 ~ 3층', items:[['door','ok','경사로 연결'],['ramp','ok','기울기 1/12'],['elev','ok','1~3층'],['wc','bad','출입문 유효폭 부족(75cm)'],['park','ok','지상 2면']]}
+   ]},
+  {id:3, name:'별빛 시장 상가', addr:'가상시 시장길 3 · 780m', grade:'bad', x:44, y:78, photos:4,
+   wings:[
+    {name:'상가동', floors:'지상 1층 ~ 2층', items:[['door','bad','출입구 단차 15cm'],['ramp','bad','경사로 없음'],['elev','bad','승강기 없음'],['wc','bad','장애인 화장실 없음'],['park','na','부설 주차장 없음']]}
+   ]},
+  {id:4, name:'솔내 도서관', addr:'가상시 숲길 77 · 910m', grade:'ok', x:82, y:64, photos:9,
+   wings:[
+    {name:'도서관', floors:'지상 1층 ~ 4층', items:[['door','ok','자동문'],['ramp','ok','주차장 연결 경사로'],['elev','ok','1~4층, 음성 안내'],['wc','ok','층마다'],['park','ok','지상 4면']]}
+   ]}
+];
+var state = {tab:'map', sel:1, filter:[], survey:{door:'ok', ramp:null, elev:null, wc:null, park:null}, floor:'1', queue:[]};
+
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function facChip(k, s){return '<span class="fac '+s+'" role="img" aria-label="'+FAC[k]+' '+STL[s]+'"><span class="ic">'+ICON[k]+'</span><span class="mark">'+ICON[s]+'</span>'+FAC[k].replace('장애인 ','')+' '+STL[s]+'</span>';}
+function summary(p){
+  var seen={}, out=[];
+  p.wings.forEach(function(w){w.items.forEach(function(it){
+    var k=it[0], s=it[1];
+    if(!seen[k]) seen[k]=s; else if(seen[k]!=='ok' && s==='ok') seen[k]='ok';
+  });});
+  Object.keys(FAC).forEach(function(k){ if(seen[k]) out.push([k,seen[k]]); });
+  return out;
+}
+function gradeBadge(g){ var ic = g==='ok'?ICON.ok:(g==='bad'?ICON.bad:ICON.na); return '<span class="grade '+g+'">'+ic+GRADE[g]+'</span>'; }
+function visible(){
+  return places.filter(function(p){
+    return state.filter.every(function(k){ var s=summary(p); return s.some(function(x){return x[0]===k && x[1]==='ok';}); });
+  });
+}
+function appbar(){
+  var a=document.getElementById('appbar');
+  if(state.tab==='detail'){
+    var p=places.filter(function(x){return x.id===state.sel;})[0];
+    a.innerHTML='<div class="row"><button class="chip" onclick="go(\'map\')" aria-label="뒤로">← 뒤로</button><h2 style="font-size:calc(16px*var(--fs))">건물 상세</h2></div>';
+    return;
+  }
+  if(state.tab==='survey'){
+    a.innerHTML='<div class="row"><h2>조사 입력</h2><span class="grade ok">조사원 모드</span></div>';
+    return;
+  }
+  var title = '무장애 지도';
+  var html='<div class="row"><h2>'+title+'</h2><span style="font-size:calc(13px*var(--fs));color:var(--ink2)">가상시 중앙동</span></div>';
+  html+='<div class="search">'+ICON.search+'<span style="flex:1">건물·장소 이름으로 찾기</span>'+ICON.mic+'</div>';
+  html+='<div class="chips">';
+  [['wc','장애인 화장실'],['park','장애인 주차'],['elev','승강기']].forEach(function(f){
+    var on=state.filter.indexOf(f[0])>=0;
+    html+='<button class="chip'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="toggleF(\''+f[0]+'\')">'+(on?'✓ ':'')+f[1]+'</button>';
+  });
+  html+='</div>';
+  a.innerHTML=html;
+}
+function placeCard(p){
+  var html='<button class="place'+(p.id===state.sel?' sel':'')+'" onclick="openP('+p.id+')"><div class="t"><div><div class="nm">'+esc(p.name)+'</div><div class="addr">'+esc(p.addr)+'</div></div>'+gradeBadge(p.grade)+'</div><div class="icons">';
+  summary(p).forEach(function(x){ html+=facChip(x[0],x[1]); });
+  html+='</div></button>';
+  return html;
+}
+function renderMap(){
+  var v=visible();
+  var html='<div class="map" aria-label="지도"><svg class="base" viewBox="0 0 370 300" preserveAspectRatio="none">'+
+   '<rect width="370" height="300" fill="none"/>'+
+   '<path d="M0 120 L370 95" stroke="#fff" stroke-width="16"/><path d="M0 120 L370 95" stroke="#cfd8e1" stroke-width="1"/>'+
+   '<path d="M150 0 L185 300" stroke="#fff" stroke-width="14"/><path d="M0 230 Q200 200 370 250" stroke="#fff" stroke-width="10" fill="none"/>'+
+   '<rect x="20" y="20" width="90" height="70" rx="6" fill="#dbe3ea"/><rect x="210" y="20" width="130" height="55" rx="6" fill="#dbe3ea"/>'+
+   '<rect x="30" y="140" width="100" height="70" rx="6" fill="#d5e6d7"/><rect x="215" y="135" width="120" height="80" rx="6" fill="#dbe3ea"/>'+
+   '<rect x="60" y="250" width="80" height="45" rx="6" fill="#dbe3ea"/></svg><div class="me" aria-label="현재 위치"></div>';
+  v.forEach(function(p){
+    html+='<button class="pin c-'+p.grade+(p.id===state.sel?' sel':'')+'" style="left:'+p.x+'%;top:'+p.y+'%" onclick="state.sel='+p.id+';render()" aria-label="'+esc(p.name)+' '+GRADE[p.grade]+'"><div class="bubble"><span class="dot"></span><span>'+esc(p.name.split(' ')[0])+'</span></div><div class="tail"></div></button>';
+  });
+  html+='</div><div class="sheet"><h3>주변 '+v.length+'곳 · 가까운 순</h3>';
+  if(!v.length) html+='<p class="note">선택한 조건을 모두 갖춘 건물이 없습니다. 조건을 하나 줄여 보세요.</p>';
+  v.forEach(function(p){ html+=placeCard(p); });
+  html+='</div>';
+  return html;
+}
+function renderList(){
+  var v=visible(); var html='<div class="sheet"><h3>목록 '+v.length+'곳</h3>';
+  v.forEach(function(p){ html+=placeCard(p); }); return html+'</div>';
+}
+function renderDetail(){
+  var p=places.filter(function(x){return x.id===state.sel;})[0];
+  var html='<div class="hero"><div class="ph">대표 사진 (목업)</div><span class="count">사진 1 / '+p.photos+'</span></div>';
+  html+='<div class="dhead"><p class="nm">'+esc(p.name)+'</p><div class="addr">'+esc(p.addr)+'</div><div style="margin-top:10px">'+gradeBadge(p.grade)+'</div>';
+  html+='<div class="btnrow"><button class="btn pri" onclick="toast(\'길찾기 앱으로 연결합니다 (시뮬레이션)\')">길찾기</button><button class="btn" onclick="toast(\'전화 연결 (시뮬레이션)\')">전화</button><button class="btn" onclick="toast(\'즐겨찾기에 담았습니다\')">저장</button></div></div>';
+  p.wings.forEach(function(w){
+    html+='<section class="wing"><div class="wh"><span>'+esc(w.name)+'</span><small>'+esc(w.floors)+'</small></div>';
+    w.items.forEach(function(it){
+      var k=it[0], s=it[1];
+      html+='<div class="frow"><span class="ic bg-'+s+'" aria-hidden="true">'+ICON[k]+'</span><div><div class="lb">'+FAC[k]+'</div><div class="sub">'+esc(it[2])+'</div></div><span class="st '+s+'">'+ICON[s]+STL[s]+'</span></div>';
+    });
+    html+='</section>';
+  });
+  html+='<p class="note">같은 건물 안 시설은 동별로 한 번씩만 보여 주고, 상세 사진과 조사 내용은 항목을 눌렀을 때 단계적으로 펼치는 구조입니다. 최종 조사일: 2026.10.14 (가상)</p>';
+  return html;
+}
+function renderSurvey(){
+  var sv=state.survey;
+  var done=Object.keys(sv).filter(function(k){return sv[k];}).length;
+  var html='<div class="steps">';
+  for(var i=0;i<5;i++) html+='<div class="'+(i<done?'on':'')+'"></div>';
+  html+='</div><div class="fs"><div style="font-size:calc(13px*var(--fs));color:var(--ink2)">조사 대상</div><div style="font-size:calc(17px*var(--fs));font-weight:700;margin-top:2px">푸른길 주민센터 · 청사</div>';
+  html+='<label class="l">층수</label><div class="seg">';
+  ['B1','1','2'].forEach(function(f){ html+='<button class="'+(state.floor===f?'on p':'')+'" onclick="state.floor=\''+f+'\';render()">'+(f==='B1'?'지하 1층':f+'층')+'</button>'; });
+  html+='</div>';
+  Object.keys(FAC).forEach(function(k){
+    html+='<label class="l">'+FAC[k]+'</label><div class="seg">';
+    ['ok','bad','na'].forEach(function(s){ html+='<button class="'+(sv[k]===s?'on '+s:'')+'" aria-pressed="'+(sv[k]===s)+'" onclick="setS(\''+k+'\',\''+s+'\')">'+STL[s]+'</button>'; });
+    html+='</div>';
+  });
+  html+='<label class="l">현장 사진</label><div class="photos"><div class="photo">출입구 · 1층</div><div class="photo">경사로 · 1층</div><button class="photo add" onclick="toast(\'카메라를 엽니다 (시뮬레이션) — 촬영일·위치·층수 자동 기록\')">+ 사진 추가</button></div>';
+  html+='<label class="l">메모</label><input class="inp" placeholder="예: 화장실 출입문 유효폭 75cm">';
+  html+='<div class="btnrow" style="margin-top:16px"><button class="btn pri" onclick="saveS()">'+(done<5?'남은 항목 '+(5-done)+'개':'조사 저장')+'</button></div>';
+  if(state.queue.length){
+    html+='<div class="queue">';
+    state.queue.forEach(function(q){ html+='<div><span>'+q.t+'</span><b style="color:var(--ok)">'+q.s+'</b></div>'; });
+    html+='</div>';
+  }
+  html+='</div>';
+  return html;
+}
+function tabbar(){
+  var t=document.getElementById('tabbar');
+  var cur = state.tab==='detail'?'map':state.tab;
+  t.innerHTML=[['map','지도',ICON.map],['list','목록',ICON.list],['survey','조사',ICON.survey],['me','내 정보',ICON.me]].map(function(b){
+    return '<button class="'+(cur===b[0]?'on':'')+'" aria-current="'+(cur===b[0])+'" onclick="go(\''+b[0]+'\')">'+b[2]+'<span>'+b[1]+'</span></button>';
+  }).join('');
+}
+function render(){
+  appbar(); tabbar();
+  var s=document.getElementById('screen');
+  if(state.tab==='map') s.innerHTML=renderMap();
+  else if(state.tab==='list') s.innerHTML=renderList();
+  else if(state.tab==='detail') s.innerHTML=renderDetail();
+  else if(state.tab==='survey') s.innerHTML=renderSurvey();
+  else s.innerHTML='<div class="sheet"><h3>내 정보</h3><p class="note">데모에서는 지도·건물 상세·조사 입력 화면을 확인할 수 있습니다.</p></div>';
+}
+function go(t){ state.tab=t; document.getElementById('screen').scrollTop=0; render(); }
+function openP(id){ state.sel=id; go('detail'); }
+function toggleF(k){ var i=state.filter.indexOf(k); if(i>=0) state.filter.splice(i,1); else state.filter.push(k); render(); }
+function setS(k,s){ state.survey[k]=s; render(); }
+function saveS(){
+  var sv=state.survey; var left=Object.keys(sv).filter(function(k){return !sv[k];});
+  if(left.length){ toast(FAC[left[0]]+' 판정을 먼저 선택해 주세요'); return; }
+  var d=new Date(); var hh=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+  state.queue.unshift({t:hh+' 청사 '+(state.floor==='B1'?'지하 1층':state.floor+'층')+' 조사', s:'저장 완료'});
+  state.survey={door:null,ramp:null,elev:null,wc:null,park:null};
+  toast('저장했습니다. 수정 이력에 기록됩니다 (시뮬레이션)'); render();
+}
+var tt; function toast(m){ var e=document.getElementById('toast'); e.textContent=m; e.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){e.classList.remove('show');},2200); }
+
+function lum(hex){ var c=hex.replace('#',''); var r=[0,2,4].map(function(i){ var v=parseInt(c.substr(i,2),16)/255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4); }); return 0.2126*r[0]+0.7152*r[1]+0.0722*r[2]; }
+function ratio(a,b){ var x=lum(a), y=lum(b); var hi=Math.max(x,y), lo=Math.min(x,y); return (hi+0.05)/(lo+0.05); }
+function tokens(){
+  var cs=getComputedStyle(document.body);
+  var rows=[['status.ok','적합','--ok'],['status.bad','부적합','--bad'],['status.na','비해당','--na'],['grade.warn','이용 편의 보통','--warn'],['brand','버튼·선택','--brand']];
+  var html='<tr><th>토큰</th><th>쓰임</th><th>색상</th><th>대비</th></tr>';
+  rows.forEach(function(r){
+    var v=cs.getPropertyValue(r[2]).trim(); var q=ratio(v,'#ffffff');
+    html+='<tr><td><code>'+r[0]+'</code></td><td>'+r[1]+'</td><td><span class="sw" style="background:'+v+'"></span>'+v+'</td><td class="'+(q>=4.5?'pass':'fail')+'">'+q.toFixed(1)+':1 '+(q>=4.5?'통과':'미달')+'</td></tr>';
+  });
+  document.getElementById('tok').innerHTML=html;
+}
+document.getElementById('fsCtrl').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; document.documentElement.style.setProperty('--fs',b.dataset.v); document.body.style.setProperty('--fs',b.dataset.v); [].forEach.call(this.children,function(x){x.classList.toggle('on',x===b);}); });
+document.getElementById('hcCtrl').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; document.body.classList.toggle('hc',b.dataset.v==='1'); [].forEach.call(this.children,function(x){x.classList.toggle('on',x===b);}); tokens(); });
+render(); tokens();
+</script>
+</body>
+</html>
