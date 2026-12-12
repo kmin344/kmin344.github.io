@@ -160,12 +160,12 @@ dl.kv dt{color:var(--mut)}dl.kv dd{margin:0;font-family:var(--mono);font-size:13
 <div id="app"></div>
 
 <script>
-/* ---------- 가상 데이터 ---------- */
+/* ---------- 시드 데이터 ---------- */
 var APPS=[
-{id:'R-0001',name:'가상 신청자 1 (예시)',project:'소리의 지층',type:'5일',dates:['03-10','03-24','04-07'],art:1,cap:'도판 1. 채집한 골목 소리를 층위로 시각화한 스케치 (가상)',
+{id:'R-0001',name:'신청자 1',project:'소리의 지층',type:'5일',dates:['03-10','03-24','04-07'],art:1,cap:'도판 1. 채집한 골목 소리를 층위로 시각화한 스케치',
  contact:{email:'applicant1@example.test',phone:'010-0000-0001'},
  text:[['프로젝트 소개','본 프로젝트는 도시 재개발로 사라지는 골목의 소리를 채집해 공간 전체를 하나의 청음 장치로 바꾸는 설치 작업입니다. 관객은 헤드폰 없이 벽면의 진동으로 소리를 듣습니다.'],['공간 활용 계획','1층 전시장은 청음 구간으로, 지하는 채집 영상 상영 구간으로 사용합니다. 벽체 고정 장치는 설치 후 원상 복구하며, 소음 허용 범위는 운영 규정을 따릅니다.'],['운영 계획','대관 기간 중 하루 두 번 작가와의 대화를 진행하고, 마지막 날에는 채집 음원을 공개 아카이브에 올립니다. 관람은 무료입니다.']]},
-{id:'R-0002',name:'가상 신청자 2 (예시)',project:'느린 편지 우체국',type:'5주',dates:['05-01','05-15','06-01'],art:2,cap:'도판 1. 5주 뒤 배달될 편지의 분류대 배치도 (가상)',
+{id:'R-0002',name:'신청자 2',project:'느린 편지 우체국',type:'5주',dates:['05-01','05-15','06-01'],art:2,cap:'도판 1. 5주 뒤 배달될 편지의 분류대 배치도',
  contact:{email:'applicant2@example.test',phone:'010-0000-0002'},
  text:[['프로젝트 소개','관객이 쓴 편지를 5주 뒤에 다른 관객에게 전달하는 참여형 우체국입니다. 편지는 개봉하지 않고 지정된 날짜에 배달됩니다.'],['공간 활용 계획','공간 전체를 우체국 창구와 분류대로 구성하며, 5주 동안 매주 한 번 분류 워크숍을 엽니다.'],['운영 계획','자원 활동가 6명이 교대로 창구를 운영합니다. 편지 내용은 보관하지 않고 배달 후 폐기합니다.']]}];
 var USERS={A:'리뷰어 A',B:'리뷰어 B',admin:'운영진',app:'신청자'};
@@ -191,7 +191,7 @@ function getApp(id){return APPS.filter(function(a){return a.id===id})[0]}
 function scoresOf(id){var s=db.score[id]||{};return Object.keys(s).map(function(k){return s[k]})}
 function stats(a){var n=a.length;if(!n)return null;var sum=a.reduce(function(x,y){return x+y},0),m=sum/n;var v=a.reduce(function(x,y){return x+(y-m)*(y-m)},0)/n;return{n:n,sum:sum,avg:m,sd:Math.sqrt(v)}}
 var LOCK='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" style="flex:none;margin-top:2px" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg>';
-/* ---------- 도판(가상 이미지) ---------- */
+/* ---------- 도판(일러스트) ---------- */
 function art(kind,w,h){
   var s='<svg viewBox="0 0 '+w+' '+h+'" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" aria-hidden="true">',i,j;
   if(kind===1){
@@ -296,7 +296,7 @@ function bindApplicant(){
     var ok=$('#ac').checked&&$('#an').value&&$('#ap').value,o=$('#aout');
     if(!ok){o.innerHTML='<div class="receipt bad">'+I18[st.lang].err+'</div>';return}
     var id='R-'+('000'+(APPS.length+1)).slice(-4);rcpt=I18[st.lang].ok+id;
-    APPS.push({id:id,name:$('#an').value,project:$('#ap').value,type:$('#aty').value,dates:[$('#ad1').value||'-',$('#ad2').value||'-',$('#ad3').value||'-'],art:APPS.length%2+1,cap:'도판 1. 신청자 제출 이미지 (가상)',contact:{email:'(입력값)',phone:'-'},text:[['프로젝트 소개','업로드된 PDF의 텍스트가 이 자리에 표시됩니다. 데모에서는 파일을 서버로 보내지 않습니다.']]});
+    APPS.push({id:id,name:$('#an').value,project:$('#ap').value,type:$('#aty').value,dates:[$('#ad1').value||'-',$('#ad2').value||'-',$('#ad3').value||'-'],art:APPS.length%2+1,cap:'도판 1. 신청자 제출 이미지',contact:{email:'(입력값)',phone:'-'},text:[['프로젝트 소개','업로드된 PDF의 텍스트가 이 자리에 표시됩니다. 데모에서는 파일을 서버로 보내지 않습니다.']]});
     render();
   };
 }
