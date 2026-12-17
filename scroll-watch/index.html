@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Caldre mechanical watch</title>
+<meta name="description" content="A scroll-driven site for a fictional mechanical watch, with a live configurator.">
+<meta property="og:title" content="Caldre mechanical watch"><meta property="og:description" content="A scroll-driven site for a fictional mechanical watch, with a live configurator."><meta property="og:type" content="website"><meta property="og:url" content="https://thegrid-labs.com/scroll-watch/"><meta property="og:image" content="https://thegrid-labs.com/demos-thumbs/scroll-watch.jpg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Change these five lines to re-brand the whole page */
+:root{color-scheme:light;--ink:#1d0c10;--ruby:#a5142b;--deep:#2a070e;--paper:#fff;--tile:#f3f0ef;--mute:#6d5d60;
+--line:#ddd5d5;--sans:Jost,"Century Gothic",Futura,"Helvetica Neue",sans-serif;--g:clamp(16px,3.65vw,70px)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}html.lenis{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.5 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,figure,blockquote{margin:0}h1,h2,h3{font-weight:400;text-wrap:balance}
+h2{font-size:clamp(38px,4.7vw,90px);line-height:1.04;letter-spacing:-.025em}
+a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+img,video,canvas{display:block;max-width:100%}
+:focus-visible{outline:3px solid #2f55c9;outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 22px;border:0;border-radius:99px;background:#e7e0e0;color:var(--ink);font:500 16px/1.2 var(--sans);text-align:center;transition:background .25s,color .25s}
+.btn:hover{background:var(--ink);color:#fff}.btn.lime{background:var(--ruby);color:#fff}.btn.white{background:#fff}.btn.lime:hover{background:#c71d38}.btn.white:hover{background:var(--ink);color:#fff}
+.lab{font:500 16px/1.3 var(--sans);color:var(--mute)}
+.over{font-size:19px;color:#7d6c6f;margin-bottom:22px}
+.intro{text-align:center;max-width:1120px;margin:auto;padding:0 var(--g)}
+.intro p:last-child:not(.over){max-width:46em;margin:34px auto 0;font-size:19px}
+.note{font-size:16px;color:var(--mute)}
+.edge{position:absolute;left:0;width:100%;height:clamp(12px,1.5vw,28px);display:block;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:fixed;z-index:50;top:clamp(12px,2.4vw,46px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:14px 18px 14px 22px;border-radius:99px;background:rgba(44,24,29,.72);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);color:#fff;width:max-content;max-width:calc(100vw - 24px)}
+.brand{display:flex;align-items:center;gap:9px;font-size:24px;font-weight:500;letter-spacing:.01em;margin-right:20px}.brand svg{width:26px;height:26px}
+.nav nav{display:flex;align-items:center}.nav nav>div{position:relative}
+.nav nav button,.nav nav a{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 13px;background:none;border:0;border-radius:6px;font-size:17px;font-weight:400;color:#fff;white-space:nowrap}
+.nav nav button:hover,.nav nav a:hover{background:rgba(255,255,255,.14)}
+.nav nav button svg{width:9px;transition:transform .25s}.nav [aria-expanded=true] svg{transform:rotate(180deg)}
+.drop{position:absolute;top:calc(100% + 22px);left:0;display:none;min-width:200px;padding:8px;border-radius:18px;background:var(--deep)}
+[aria-expanded=true]+.drop{display:grid}
+.cta{display:flex;gap:8px;margin-left:14px}.cta .btn{padding:7px 18px}
+#burger{display:none;width:44px;height:44px;margin-left:auto;background:none;border:0;color:#fff;padding:10px}
+@media(max-width:1080px){.nav{width:calc(100vw - 24px);padding:8px 8px 8px 16px}#burger{display:block}.cta{margin-left:auto}.cta .btn:not(.lime){display:none}#burger{margin-left:0}
+.nav nav{display:none;position:absolute;top:calc(100% + 8px);left:0;right:0;flex-direction:column;align-items:stretch;background:var(--deep);border-radius:24px;padding:12px;max-height:70vh;overflow:auto}.nav.open nav{display:flex}
+.drop{position:static;background:none;padding:0 0 8px 12px}.nav nav button{width:100%;justify-content:space-between}}
+@media(max-width:420px){.brand{margin-right:6px;font-size:22px}.cta .btn{padding:7px 16px;font-size:15px}}
+</style>
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="Caldre home"><svg viewBox="0 0 26 26" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M22 6.4A11.2 11.2 0 1 0 22 19.600"/><circle cx="13" cy="18" r="3.1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13V6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Caldre</a>
+  <nav id="menu" aria-label="Main">
+    <div><button type="button" aria-expanded="false">Watches<svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><div class="drop"><a href="#build" data-dial="oxblood">Oxblood</a><a href="#build" data-dial="graphite">Graphite</a><a href="#build" data-dial="silver">Silver</a></div></div>
+    <a href="#why">Movement</a><a href="#platform">Details</a><a href="#faq">Questions</a>
+  </nav>
+  <div class="cta"><a class="btn lime" href="#build">Build yours</a><a class="btn white" href="#contact">Reserve</a></div>
+  <button id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h18M3 16h18"/></svg></button>
+</header>
+
+<main id="top">
+<style>
+.hero{position:relative;height:460vh;height:460svh;background:#000;color:#fff}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#080204 url(frames/0001.webp) 50% 50%/cover}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.say{position:absolute;left:0;right:0;bottom:clamp(70px,9vh,110px);padding:0 var(--g);text-align:center;font-size:clamp(38px,5vw,96px);line-height:1;letter-spacing:-.025em;font-weight:400;z-index:1;visibility:hidden;text-wrap:balance}
+.stage::after{content:"";position:absolute;inset:58% 0 0;background:linear-gradient(transparent,rgba(8,2,4,.84) 70%);pointer-events:none}.hint,.bar{z-index:1}
+.w{display:inline-block;white-space:nowrap}.c{display:inline-block}
+.hint{position:absolute;bottom:34px;left:0;right:0;text-align:center;font-size:17px;color:#eadcde}
+.bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#e0334c;transform:scaleX(0);transform-origin:0 0;transition:opacity .5s}
+.hero .edge{bottom:-1px;z-index:2}
+</style>
+<section class="hero" id="hero">
+  <div class="stage"><canvas id="cv" role="img" aria-label="A mechanical watch comes apart in mid-air, the camera passes between its gears and out through the dial, and the watch closes again"></canvas>
+    <h1 class="say">See what a second is made of.</h1>
+    <p class="say">Every part comes out, is cleaned, and goes back</p>
+    <p class="say">to beat behind a window at six.</p>
+    <p class="hint" id="hint">Scroll to open the watch</p><div class="bar" id="bar"></div>
+  </div>
+  <svg class="edge" viewBox="0 0 1440 28" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M0 4H226C250 4 258 22 284 22H1156C1182 22 1190 4 1214 4H1440V29H0z"/></svg>
+</section>
+
+<style>
+.logos{padding:clamp(80px,8vw,150px) 0 clamp(70px,6vw,110px)}
+.grid{--n:6;position:relative;margin:clamp(40px,4vw,74px) auto 0;width:min(1560px,100% - 2*var(--g));display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));list-style:none;padding:0}
+.grid li{position:relative;border-left:1px solid #eae3e3;border-top:1px solid #eae3e3;padding:18px 16px 26px;text-align:center}
+.grid li::before{content:"";position:absolute;left:-6px;top:-6px;width:11px;height:11px;background:linear-gradient(#94797f,#94797f) 50%/1px 100% no-repeat,linear-gradient(#94797f,#94797f) 50%/100% 1px no-repeat}
+.grid img{width:100%;max-width:210px;aspect-ratio:1;margin:0 auto 10px;transition:transform .6s cubic-bezier(.2,.7,.2,1)}.grid li:hover img{transform:rotate(14deg) scale(1.05)}
+.grid b{display:block;font-weight:500;font-size:20px}.grid span{display:block;font-size:16px;line-height:1.35;color:var(--mute)}
+@media(max-width:1100px){.grid{--n:4}}@media(max-width:760px){.grid{--n:2}}
+</style>
+<section class="logos">
+  <div class="intro"><h2>Twelve parts worth knowing by name</h2></div>
+  <ul class="grid" id="parts"></ul>
+</section>
+
+<style>
+.paths{padding:0 var(--g) clamp(90px,9vw,170px)}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:clamp(40px,5vw,88px)}
+.card{background:var(--tile);border-radius:24px;overflow:hidden;padding:clamp(22px,2.1vw,40px);display:flex;flex-direction:column}
+.card h3{font-size:clamp(24px,1.56vw,30px);line-height:1.2;letter-spacing:-.015em;margin:12px 0}
+.card p{color:#4b3a3d;max-width:32em}.card img{width:calc(100% + 2*clamp(22px,2.1vw,40px));max-width:none;aspect-ratio:1.2;object-fit:cover;margin:calc(-1*clamp(22px,2.1vw,40px)) calc(-1*clamp(22px,2.1vw,40px)) 18px}
+.card p:last-of-type{margin-bottom:28px}.card .btn{margin-top:auto;background:var(--ink);color:#fff}.card .btn:hover{background:var(--ruby)}.card .btn{min-height:56px}
+@media(max-width:900px){.three{grid-template-columns:1fr}}
+</style>
+<section class="paths" id="paths">
+  <div class="intro"><h2>One watch, three dials</h2><p>The case, movement and window are the same on each. Only the light on the dial changes.</p></div>
+  <div class="three">
+    <article class="card"><img src="img/card_oxblood.webp" alt="Watch with a deep red dial on a chestnut strap" loading="lazy"><h3>Oxblood</h3><p>Nearly black indoors, deep red in the sun. The brushing runs out from the centre, so the bright band turns as your wrist does.</p><a class="btn" href="#build" data-dial="oxblood">Build in oxblood</a></article>
+    <article class="card"><img src="img/card_graphite.webp" alt="Watch with a dark grey dial on a black strap" loading="lazy"><h3>Graphite</h3><p>The quiet one. Cool grey with a soft shine, which lets the gold balance wheel at six do the talking.</p><a class="btn" href="#build" data-dial="graphite">Build in graphite</a></article>
+    <article class="card"><img src="img/card_silver.webp" alt="Watch with a silver dial on a stone strap" loading="lazy"><h3>Silver</h3><p>Bright and easy to read. The blued seconds hand stands out most against this dial.</p><a class="btn" href="#build" data-dial="silver">Build in silver</a></article>
+  </div>
+</section>
+
+<style>
+#qimg{object-position:16% 50%}
+.calc{padding:0 var(--g) clamp(100px,10vw,190px)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,2.6vw,50px);margin-top:clamp(50px,5vw,90px);align-items:stretch}
+fieldset{border:0;margin:0 0 34px;padding:0}legend{font-size:clamp(24px,1.7vw,32px);letter-spacing:-.01em;padding:0;margin-bottom:14px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.opts label{position:relative;display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 16px;border:1px solid #cfc3c4;border-radius:99px;cursor:pointer;transition:border-color .2s,background .2s}
+.opts input{position:absolute;inset:0;opacity:0;cursor:pointer}.opts i{flex:none;width:34px;height:34px;border-radius:50%}
+.opts label:has(:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:var(--tile)}.opts label:has(:focus-visible){outline:3px solid #2f55c9;outline-offset:3px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:20px 36px}.full{grid-column:1/-1}
+.f label{display:block;font-size:17px}.f input,.f select,.f textarea{width:100%;min-height:46px;padding:6px 0;border:0;border-bottom:1px solid #b9a9ab;border-radius:0;background:none;font-size:19px}
+.f input:focus,.f select:focus,.f textarea:focus{outline:0;border-color:var(--ink);box-shadow:0 1px 0 var(--ink)}
+input[type=range]{-webkit-appearance:none;appearance:none;--p:44%;width:100%;min-height:46px;margin:0;background:linear-gradient(var(--ink),var(--ink)) 0 50%/var(--p) 3px no-repeat,linear-gradient(#cfc3c4,#cfc3c4) 0 50%/100% 3px no-repeat}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:radial-gradient(var(--ruby) 34%,#fff 38%);border:2px solid var(--ink)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:radial-gradient(var(--ruby) 34%,#fff 38%);border:2px solid var(--ink)}
+#fit{margin-top:4px;max-width:32em}
+.panel{position:relative;background:radial-gradient(58% 46% at 50% 42%,#6e1526,transparent),var(--deep);color:#fff;border-radius:9px;min-height:640px;display:flex;flex-direction:column;overflow:hidden}
+.view{position:relative;flex:1;min-height:420px}.view>div{position:absolute;left:50%;top:50%;height:165%;aspect-ratio:.8;transform:translate(-50%,-50%)}
+.view img{position:absolute;inset:0;width:100%;height:100%;max-width:none}.view .sh{filter:drop-shadow(0 5px 3px rgba(0,0,0,.4))}
+.sum{position:relative;display:flex;justify-content:space-between;align-items:flex-end;gap:18px 24px;flex-wrap:wrap;padding:90px clamp(24px,2.8vw,54px) clamp(26px,2.4vw,44px) clamp(44px,3.6vw,68px);margin-top:-70px;background:linear-gradient(transparent,rgba(29,4,9,.94) 46%)}
+.sum strong{display:block;font-weight:400;font-size:clamp(26px,2vw,38px);line-height:1.15;letter-spacing:-.01em}.sum span{color:#e2cdd1}
+@media(max-width:900px){.two{grid-template-columns:1fr}.panel{min-height:600px;order:-1}}
+@media(max-width:520px){.fields{gap:18px 20px}.opts{grid-template-columns:1fr 1fr}}
+</style>
+<section class="calc" id="build">
+  <div class="intro"><h2>Build yours</h2><p>The preview keeps your own local time.</p></div>
+  <div class="two">
+    <form id="cf" onsubmit="return false">
+      <fieldset><legend>Dial</legend><div class="opts">
+        <label><input type="radio" name="dial" id="d1" value="oxblood" checked><i style="background:conic-gradient(#5d0d1b,#2a050b,#7d1427,#2a050b,#5d0d1b)"></i>Oxblood</label>
+        <label><input type="radio" name="dial" id="d2" value="graphite"><i style="background:conic-gradient(#5c6066,#26282c,#7b8087,#26282c,#5c6066)"></i>Graphite</label>
+        <label><input type="radio" name="dial" id="d3" value="silver"><i style="background:conic-gradient(#e8e8e6,#a9a9a7,#fafaf8,#a9a9a7,#e8e8e6)"></i>Silver</label></div></fieldset>
+      <fieldset><legend>Case</legend><div class="opts">
+        <label><input type="radio" name="case" id="c1" value="steel" checked><i style="background:linear-gradient(135deg,#f2f2f2,#8f9194)"></i>Steel</label>
+        <label><input type="radio" name="case" id="c2" value="gold"><i style="background:linear-gradient(135deg,#f6cdb0,#a86a48)"></i>Rose gold tone</label></div></fieldset>
+      <fieldset><legend>Strap</legend><div class="opts">
+        <label><input type="radio" name="strap" id="s1" value="chestnut" checked><i style="background:#8a4b2b"></i>Chestnut</label>
+        <label><input type="radio" name="strap" id="s2" value="black"><i style="background:#1b1a1b"></i>Black</label>
+        <label><input type="radio" name="strap" id="s3" value="stone"><i style="background:#a89f92"></i>Stone</label></div></fieldset>
+      <fieldset style="margin:0"><legend><label for="wrist">Your wrist: <span id="wv">17</span> cm around</label></legend><input id="wrist" type="range" min="14" max="21" step="0.5" value="17"><p id="fit" role="status"></p></fieldset>
+    </form>
+    <div class="panel"><div class="view"><div id="view" role="img" aria-label="Preview of your watch">
+        <img id="vs" src="img/strap_chestnut.webp" alt=""><img id="vh" src="img/head_oxblood_steel.webp" alt=""><img class="sh" id="hh" src="img/hand_h.webp" alt=""><img class="sh" id="hm" src="img/hand_m.webp" alt=""><img class="sh" id="hs" src="img/hand_s.webp" alt=""></div></div>
+      <div class="sum"><div><strong id="sn"></strong><span>Price announced when orders open</span></div><a class="btn white" href="#contact" id="take">Reserve this one</a></div></div>
+  </div>
+</section>
+
+<style>
+.why{padding-bottom:clamp(90px,9vw,170px)}
+.steps{display:grid;grid-template-columns:1fr 1fr;margin-top:clamp(60px,6vw,120px);padding-right:calc(var(--g)/2)}
+.step{min-height:86vh;display:flex;flex-direction:column;justify-content:center;padding:0 clamp(24px,7vw,150px) 0 calc(var(--g) + clamp(0px,7.8vw,150px));position:relative}
+.step h3{font-size:clamp(26px,2.5vw,48px);font-weight:500;line-height:1.14;letter-spacing:-.015em;margin-bottom:.8em}
+.step p{font-size:clamp(24px,2.45vw,47px);line-height:1.22;letter-spacing:-.012em}
+.pin{position:sticky;top:3.5vh;height:93vh}
+.pin .frame{position:absolute;inset:0;background:#0a0705;border-radius:9px;overflow:hidden}
+.pin video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}.pin video.on{opacity:1}
+@media(max-width:800px){.steps{display:flex;flex-direction:column;padding:0}.steps>div:last-child{display:contents}.pin{order:-1;top:82px;height:42vh;margin:0 16px;z-index:2}.step{min-height:58vh;padding:0 var(--g)}.pin::before{content:"";position:absolute;inset:-84px -16px -14px;background:#fff}}
+</style>
+<section class="why" id="why">
+  <div class="intro"><h2>No battery, only a spring</h2><p>An automatic movement stores the motion of your wrist and spends it one small step at a time. Here is how it does that.</p></div>
+  <div class="steps" id="steps">
+    <div>
+      <article class="step"><h3>It winds while you move</h3><p>A weighted rotor swings with your wrist and tightens the mainspring. Wear it daily and it keeps itself wound.</p></article>
+      <article class="step"><h3>The force runs through the gears</h3><p>Each wheel turns faster than the one before it, until hours of stored tension become seconds.</p></article>
+      <article class="step"><h3>Then it is let go, eight times a second</h3><p>A steel fork tipped with ruby catches and frees the last wheel. That is the tick you hear, slowed down here.</p></article>
+      <article class="step"><h3>It stays readable in the dark</h3><p>The hands and markers soak up light during the day and glow green once the lamps are out.</p></article>
+    </div>
+    <div><div class="pin"><div class="frame" id="frame">
+      <video muted loop playsinline preload="metadata" src="clips/1.mp4" aria-label="The winding rotor swinging behind the glass case back"></video>
+      <video muted loop playsinline preload="metadata" src="clips/2.mp4" aria-label="Gold gears turning together"></video>
+      <video muted loop playsinline preload="metadata" src="clips/3.mp4" aria-label="The escapement ticking beside the swinging balance wheel"></video>
+      <video muted loop playsinline preload="metadata" src="clips/4.mp4" aria-label="The dial fading to dark while the hands and markers glow green"></video>
+    </div></div></div>
+  </div>
+</section>
+
+<style>
+.plat{padding-bottom:clamp(90px,10vw,190px)}
+.ctl{display:flex;gap:12px;flex-wrap:wrap;padding:0 var(--g);margin:clamp(44px,5vw,90px) 0 clamp(26px,2.5vw,48px);align-items:center}
+.tab{background:none;border:1px solid #bfb1b3;color:#5c4b4e}.tab:hover{background:var(--tile);color:var(--ink)}.tab[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.arrows{margin-left:auto;display:flex;gap:10px}.arrows .btn{width:58px;min-height:56px;padding:0}.arrows svg{width:10px}.arrows .btn:disabled{opacity:.4;pointer-events:none}
+.rail{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:var(--g);padding:0 var(--g);scrollbar-width:none}.rail::-webkit-scrollbar{display:none}
+.mod{flex:0 0 min(30.2vw,580px);height:clamp(520px,42vw,760px);scroll-snap-align:start;border-radius:20px;overflow:hidden;position:relative;padding:clamp(26px,3.1vw,60px);display:flex;flex-direction:column;transition:flex-basis .7s cubic-bezier(.6,0,.1,1);cursor:pointer;background:#d9cfcf}
+.mod:nth-child(2n+1){background:var(--deep);color:#fff}
+.mod.on{flex-basis:min(46.4vw,900px);color:#fff;cursor:auto}
+.mod img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}.mod.on img{opacity:1}
+.mod::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(20,5,9,.88),rgba(20,5,9,.5) 42%,rgba(20,5,9,0) 78%);opacity:0;transition:opacity .6s}.mod.on::after{opacity:1}
+.mod>*:not(img){position:relative;z-index:1}
+.mod h3{font-size:clamp(28px,2.4vw,46px);line-height:1.17;letter-spacing:-.015em;margin:0 0 20px;max-width:13em}
+.mod p{font-size:19px;max-width:34em;display:none}.mod.on p{display:block}.mod .btn{margin-top:auto;align-self:flex-end;min-width:170px;min-height:52px;display:none;color:var(--ink)}.mod.on .btn{display:inline-flex}
+@media(max-width:800px){.mod,.mod.on{flex-basis:84vw;height:560px}.arrows{margin-left:0}}
+</style>
+<section class="plat" id="platform">
+  <div class="intro"><h2>Look closer</h2></div>
+  <div class="ctl"><div id="tabs" role="tablist" aria-label="Details" style="display:flex;gap:12px;flex-wrap:wrap"></div><div class="arrows"><button class="btn" id="prev" type="button" aria-label="Previous detail"><svg viewBox="0 0 8 12"><path d="M7 1L2 6l5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button><button class="btn" id="next" type="button" aria-label="Next detail"><svg viewBox="0 0 8 12"><path d="M1 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button></div></div>
+  <div class="rail" id="rail" tabindex="0" aria-label="Detail cards"></div>
+</section>
+
+<style>
+.nums{--n:5}.nums li{text-align:left;padding:26px 22px 40px}.nums b{font-size:clamp(40px,4.2vw,80px);font-weight:400;line-height:1;letter-spacing:-.03em;white-space:nowrap}.nums small{font-size:.42em;letter-spacing:0;margin-left:.16em}.nums span{margin-top:14px;font-size:18px}@media(max-width:1100px){.nums{--n:3}}@media(max-width:760px){.nums{--n:2}}
+.quote{position:relative;margin-top:clamp(40px,5vw,90px);min-height:min(100vh,1000px);display:grid;align-items:center;justify-items:end;color:#fff;background:#0d0305;overflow:hidden}
+.quote>img{position:absolute;inset:-12% 0;width:100%;height:124%;object-fit:cover}.quote::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,2,4,.2),rgba(10,2,4,.62));z-index:1}
+.quote div{position:relative;z-index:2;padding:120px var(--g) 140px;width:min(100%,900px)}.quote h2{font-size:clamp(36px,4vw,76px)}.quote p{margin-top:26px;max-width:30em;font-size:20px;color:#f0e2e4}
+.quote .edge{z-index:2;bottom:-1px}
+@media(max-width:760px){.quote{align-items:end}.quote::before{background:linear-gradient(transparent 30%,rgba(10,2,4,.92) 68%)}.quote div{padding-bottom:70px}}
+</style>
+<section id="built">
+  <div class="intro"><h2>Measurements</h2></div>
+  <ul class="grid nums">
+    <li><b>41<small>mm</small></b><span>Case width, without the crown</span></li><li><b>12.3<small>mm</small></b><span>Height, including the domed crystal</span></li><li><b>50<small>mm</small></b><span>From lug tip to lug tip</span></li><li><b>42<small>h</small></b><span>Runs this long off the wrist</span></li><li><b>50<small>m</small></b><span>Water resistance, for rain and washing hands</span></li>
+  </ul><p class="note" style="text-align:center;padding:24px var(--g) 0">Sample figures for a fictional product.</p>
+  <div class="quote"><img src="img/bg_dial.webp" alt="" loading="lazy" id="qimg"><div><h2>We cut a window so you can see it working.</h2><p>Most watches hide the balance wheel behind the dial. Ours sits at six o’clock, in front, swinging back and forth for as long as the watch is alive.</p></div>
+  <svg class="edge" viewBox="0 0 1440 28" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M0 28V22H226C250 22 258 4 284 4H1156C1182 4 1190 22 1214 22H1440V29H0z"/></svg></div>
+</section>
+
+<style>
+.talk{padding:clamp(80px,8vw,150px) var(--g)}
+.talk .two{margin:0;align-items:stretch}.talk h2{font-size:clamp(34px,3.4vw,64px)}.talk .two>div:first-child p{margin-top:24px;max-width:30em;font-size:19px}
+.talk form{background:var(--tile);border-radius:20px;padding:clamp(24px,2.8vw,54px)}.talk form .btn{width:100%;min-height:58px;margin-top:28px;background:var(--ruby);color:#fff}.talk form .btn:hover{background:var(--ink)}
+.talk output{display:block;margin-top:16px;font-size:18px}.talk textarea{resize:vertical;min-height:84px}
+.faq{padding:0 var(--g) clamp(90px,9vw,170px);display:grid;grid-template-columns:.94fr 1fr;gap:32px}
+.faq h2{font-size:clamp(32px,2.5vw,48px)}.faq>div:first-child p{margin-top:28px;max-width:30em}
+#ft{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:28px}
+.faq details{border-bottom:1px solid var(--line)}.faq summary{list-style:none;display:flex;justify-content:space-between;gap:20px;align-items:center;min-height:78px;padding:16px 0;font-size:clamp(20px,1.5vw,28px);line-height:1.25;letter-spacing:-.01em;cursor:pointer}.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";flex:none;width:22px;height:22px;background:linear-gradient(var(--ink),var(--ink)) 50%/1.5px 100% no-repeat,linear-gradient(var(--ink),var(--ink)) 50%/100% 1.5px no-repeat;transition:transform .3s}.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{padding:0 40px 28px 0;max-width:38em;color:#4b3a3d;font-size:18px}
+@media(max-width:900px){.faq{grid-template-columns:1fr}}
+</style>
+<section class="talk" id="contact"><div class="two">
+  <div><h2>Reserve a place in the first batch</h2><p>Tell us which watch you want and how to reach you. A reservation costs nothing and does not commit you to buy.</p></div>
+  <form id="tf"><div class="fields">
+    <div class="f"><label for="tn">Name</label><input id="tn" required autocomplete="name"></div><div class="f"><label for="te">Email</label><input id="te" type="email" required autocomplete="email"></div>
+    <div class="f"><label for="tc">Country</label><input id="tc" autocomplete="country-name"></div><div class="f"><label for="tw">Wrist size, if you know it</label><input id="tw" autocomplete="off"></div>
+    <div class="f full"><label for="th">Your watch</label><input id="th"></div>
+    <div class="f full"><label for="tq">Anything you want to ask</label><textarea id="tq"></textarea></div>
+  </div><button class="btn">Reserve</button><output></output></form>
+</div></section>
+
+<section class="faq" id="faq"><div><h2>Questions</h2><p>If yours is not here, ask it in the form above.</p></div><div><div id="ft" role="tablist" aria-label="Question topics"></div><div id="fl"></div></div></section>
+
+<style>
+.end{position:relative;background:var(--deep);color:#fff;overflow:hidden}.end>.edge{top:-1px}
+.close{position:relative;text-align:center;padding:clamp(130px,13vw,250px) var(--g) clamp(110px,10vw,190px)}.close h2{max-width:10em;margin:auto}.close .btn{margin-top:54px;min-height:58px;padding:0 48px}
+.close svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.close h2,.close .btn{position:relative}#sweep{animation:sw 60s linear infinite}@keyframes sw{to{transform:rotate(360deg)}}
+.foot{position:relative;padding:0 var(--g) 34px;display:grid;grid-template-columns:2.4fr 1fr 1fr 1.4fr;gap:40px 24px}.foot .brand{color:#fff;font-size:32px;margin:0}.foot .brand svg{width:34px;height:34px}
+.foot h3{font:500 17px var(--sans);color:#d3b4ba;margin-bottom:14px}.foot li a{display:inline-flex;min-height:36px;align-items:center;font-size:18px}.foot li a:hover{color:#ff8b9b}.foot ul{list-style:none;margin:0;padding:0}
+.legal{grid-column:1/-1;margin-top:clamp(40px,6vw,110px);font-size:16px;color:#cfaeb4}
+@media(max-width:800px){.foot{grid-template-columns:1fr 1fr}.foot>a{grid-column:1/-1}}
+</style>
+<footer class="end">
+  <svg class="edge" viewBox="0 0 1440 28" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M0 0H1440V4H1214C1190 4 1182 22 1156 22H284C258 22 250 4 226 4H0z"/></svg>
+  <div class="close"><svg viewBox="-720 -350 1440 700" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true"><g stroke="#6b2a37" stroke-width="2"><path d="M0 -318V-284" transform="rotate(0)"/><path d="M0 -318V-300" transform="rotate(6)"/><path d="M0 -318V-300" transform="rotate(12)"/><path d="M0 -318V-300" transform="rotate(18)"/><path d="M0 -318V-300" transform="rotate(24)"/><path d="M0 -318V-284" transform="rotate(30)"/><path d="M0 -318V-300" transform="rotate(36)"/><path d="M0 -318V-300" transform="rotate(42)"/><path d="M0 -318V-300" transform="rotate(48)"/><path d="M0 -318V-300" transform="rotate(54)"/><path d="M0 -318V-284" transform="rotate(60)"/><path d="M0 -318V-300" transform="rotate(66)"/><path d="M0 -318V-300" transform="rotate(72)"/><path d="M0 -318V-300" transform="rotate(78)"/><path d="M0 -318V-300" transform="rotate(84)"/><path d="M0 -318V-284" transform="rotate(90)"/><path d="M0 -318V-300" transform="rotate(96)"/><path d="M0 -318V-300" transform="rotate(102)"/><path d="M0 -318V-300" transform="rotate(108)"/><path d="M0 -318V-300" transform="rotate(114)"/><path d="M0 -318V-284" transform="rotate(120)"/><path d="M0 -318V-300" transform="rotate(126)"/><path d="M0 -318V-300" transform="rotate(132)"/><path d="M0 -318V-300" transform="rotate(138)"/><path d="M0 -318V-300" transform="rotate(144)"/><path d="M0 -318V-284" transform="rotate(150)"/><path d="M0 -318V-300" transform="rotate(156)"/><path d="M0 -318V-300" transform="rotate(162)"/><path d="M0 -318V-300" transform="rotate(168)"/><path d="M0 -318V-300" transform="rotate(174)"/><path d="M0 -318V-284" transform="rotate(180)"/><path d="M0 -318V-300" transform="rotate(186)"/><path d="M0 -318V-300" transform="rotate(192)"/><path d="M0 -318V-300" transform="rotate(198)"/><path d="M0 -318V-300" transform="rotate(204)"/><path d="M0 -318V-284" transform="rotate(210)"/><path d="M0 -318V-300" transform="rotate(216)"/><path d="M0 -318V-300" transform="rotate(222)"/><path d="M0 -318V-300" transform="rotate(228)"/><path d="M0 -318V-300" transform="rotate(234)"/><path d="M0 -318V-284" transform="rotate(240)"/><path d="M0 -318V-300" transform="rotate(246)"/><path d="M0 -318V-300" transform="rotate(252)"/><path d="M0 -318V-300" transform="rotate(258)"/><path d="M0 -318V-300" transform="rotate(264)"/><path d="M0 -318V-284" transform="rotate(270)"/><path d="M0 -318V-300" transform="rotate(276)"/><path d="M0 -318V-300" transform="rotate(282)"/><path d="M0 -318V-300" transform="rotate(288)"/><path d="M0 -318V-300" transform="rotate(294)"/><path d="M0 -318V-284" transform="rotate(300)"/><path d="M0 -318V-300" transform="rotate(306)"/><path d="M0 -318V-300" transform="rotate(312)"/><path d="M0 -318V-300" transform="rotate(318)"/><path d="M0 -318V-300" transform="rotate(324)"/><path d="M0 -318V-284" transform="rotate(330)"/><path d="M0 -318V-300" transform="rotate(336)"/><path d="M0 -318V-300" transform="rotate(342)"/><path d="M0 -318V-300" transform="rotate(348)"/><path d="M0 -318V-300" transform="rotate(354)"/></g><g id="sweep" stroke="#e0334c" stroke-width="2.5"><path d="M0 60V-296"/></g></svg>
+    <h2>Good things take their time</h2><a class="btn lime" href="#build">Build yours</a></div>
+  <div class="foot"><a class="brand" href="#top"><svg viewBox="0 0 26 26" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M22 6.4A11.2 11.2 0 1 0 22 19.600"/><circle cx="13" cy="18" r="3.1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13V6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Caldre</a>
+    <div><h3>Watch</h3><ul><li><a href="#paths">Dials</a></li><li><a href="#build">Build yours</a></li><li><a href="#built">Measurements</a></li></ul></div>
+    <div><h3>Inside</h3><ul><li><a href="#why">Movement</a></li><li><a href="#platform">Details</a></li><li><a href="#faq">Questions</a></li></ul></div>
+    <div><h3>Reach us</h3><ul><li><a href="#contact">Reserve or ask</a></li></ul></div>
+    <p class="legal">Caldre is a fictional brand. This is a portfolio demo by <a href="/work.html" style="text-decoration:underline;text-underline-offset:3px">THE GRID LABS</a>. Products, figures and places are invented, and images are computer renderings.</p></div>
+</footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const G=window.gsap; if(G&&window.ScrollTrigger)G.registerPlugin(ScrollTrigger);
+
+/* ---------- smooth scroll ---------- */
+let lenis=null;
+if(G&&window.Lenis&&!calm){lenis=new Lenis({lerp:.11});lenis.on('scroll',ScrollTrigger.update);G.ticker.add(t=>lenis.raf(t*1000));G.ticker.lagSmoothing(0)}
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const t=$(a.getAttribute('href'));if(!t)return;e.preventDefault();$('#nav').classList.remove('open');$('#burger').setAttribute('aria-expanded','false');shut();
+  const o={offset:t.id==='top'?0:/contact/.test(t.id)?-20:-130};lenis?lenis.scrollTo(t,o):scrollTo({top:t.getBoundingClientRect().top+scrollY+o.offset,behavior:'auto'})});
+
+/* ---------- nav ---------- */
+const tg=$$('#menu button');const shut=x=>tg.forEach(b=>b!==x&&b.setAttribute('aria-expanded','false'));
+tg.forEach(b=>b.onclick=()=>{shut(b);b.setAttribute('aria-expanded',b.getAttribute('aria-expanded')!=='true')});
+document.addEventListener('click',e=>{if(!e.target.closest('#menu'))shut()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){shut();$('#nav').classList.remove('open');$('#burger').setAttribute('aria-expanded','false')}});
+$('#burger').onclick=e=>{e.currentTarget.setAttribute('aria-expanded',$('#nav').classList.toggle('open'))};
+
+/* ---------- hero: frame sequence on a 2D canvas ---------- */
+const N=172,cv=$('#cv'),cx=cv.getContext('2d'),imgs=Array(N),st={f:0};
+const small=innerWidth<800,step=small?2:1;let shown=-1,loaded=0,total=0;
+// on tall screens the exploded view is drawn smaller so more of it fits: [frame, 0..1]
+const FX=innerWidth<innerHeight?[[0,.6],[40,.6],[60,1],[86,1],[100,0],[134,0],[150,.6],[172,.6]]:[[0,0],[46,0],[62,1],[85,1],[97,0],[172,0]];
+const shrink=f=>{for(let i=1;i<FX.length;i++)if(f<=FX[i][0]){const[a,b]=FX[i-1],[c,d]=FX[i];return b+(d-b)*(f-a)/(c-a)}return 0};
+function near(f){for(let d=0;d<N;d++){const a=imgs[f-d],b=imgs[f+d];if(a&&a.ok)return f-d;if(b&&b.ok)return f+d}return -1}
+function draw(force){const i=near(Math.round(st.f));if(i<0||(i===shown&&!force))return;shown=i;const im=imgs[i],W=cv.width,H=cv.height,nw=im.naturalWidth,nh=im.naturalHeight,full=Math.max(W/nw,H/nh),tight=Math.min(full,Math.max(W*(W<H?1.18:.86)/nw,H*.42/nh)),s=full+(tight-full)*shrink(i),w=nw*s,h=nh*s,x=(W-w)/2,y=(H-h)/2*(1+(W<H?-.12:.95)*shrink(i));
+  if(h<H-1){cx.fillStyle='#080204';cx.fillRect(0,0,W,H)}cx.drawImage(im,x,y,w,h);
+  if(h<H-1)for(const[a,b]of[[y,y+h*.16],[y+h,y+h*.84]]){const g=cx.createLinearGradient(0,a,0,b);g.addColorStop(0,'#080204');g.addColorStop(1,'rgba(8,2,4,0)');cx.fillStyle=g;cx.fillRect(0,Math.min(a,b)-1,W,Math.abs(b-a)+2)}
+  if(w<W-1)for(const[a,b]of[[x,x+w*.08],[x+w,x+w*.92]]){const g=cx.createLinearGradient(a,0,b,0);g.addColorStop(0,'#080204');g.addColorStop(1,'rgba(8,2,4,0)');cx.fillStyle=g;cx.fillRect(Math.min(a,b)-1,0,Math.abs(b-a)+2,H)}
+  labels(i,x,y,w,h,W)}
+/* part names, placed from the 3D scene's own coordinates */
+const CALL={"n":["Sapphire crystal","Hands","Dial","Case, 41 mm","Main plate","Gear train","Bridges","Rotor","Case back"],"f":{"62":[[0.1089,0.2397],[0.2761,0.3884],[0.3361,0.2175],[0.4751,0.6313],[0.559,0.5619],[0.6205,0.2479],[0.682,0.1669],[0.7803,0.4511],[0.7828,0.1147]],"63":[[0.1089,0.2411],[0.2737,0.388],[0.3349,0.2195],[0.4743,0.6291],[0.5592,0.5609],[0.6208,0.2501],[0.683,0.1698],[0.7799,0.4549],[0.7855,0.1179]],"64":[[0.1088,0.2419],[0.2714,0.3874],[0.3337,0.2212],[0.4735,0.6272],[0.559,0.5604],[0.621,0.2521],[0.684,0.1725],[0.7794,0.4586],[0.7879,0.1208]],"65":[[0.1083,0.2423],[0.2692,0.3867],[0.3326,0.2224],[0.4727,0.6257],[0.5588,0.56],[0.6214,0.2538],[0.685,0.1748],[0.779,0.4623],[0.7903,0.1235]],"66":[[0.1075,0.2421],[0.2669,0.3858],[0.3314,0.2231],[0.472,0.6246],[0.5587,0.5599],[0.6217,0.2553],[0.686,0.1767],[0.7786,0.466],[0.7926,0.1258]],"67":[[0.1071,0.2416],[0.2652,0.3847],[0.3305,0.2235],[0.4715,0.6236],[0.5587,0.5599],[0.6223,0.2567],[0.6871,0.1785],[0.7784,0.4697],[0.7949,0.1279]],"68":[[0.1076,0.2409],[0.2643,0.3834],[0.3303,0.2238],[0.4715,0.6224],[0.5591,0.5597],[0.623,0.2579],[0.6883,0.1803],[0.7781,0.4731],[0.7971,0.1301]],"69":[[0.1088,0.24],[0.264,0.3819],[0.3307,0.224],[0.4719,0.6212],[0.5598,0.5595],[0.6239,0.2591],[0.6896,0.1819],[0.7779,0.4763],[0.7993,0.1322]],"70":[[0.1103,0.2389],[0.2642,0.3802],[0.3313,0.2239],[0.4725,0.62],[0.5606,0.5592],[0.625,0.2601],[0.6911,0.1835],[0.7778,0.4793],[0.8015,0.1343]],"71":[[0.112,0.2376],[0.2646,0.3785],[0.3322,0.2237],[0.4733,0.6188],[0.5617,0.5589],[0.6263,0.2611],[0.6927,0.1849],[0.7777,0.4822],[0.8038,0.1362]],"72":[[0.1136,0.2362],[0.2651,0.3767],[0.3331,0.2233],[0.4741,0.6178],[0.5628,0.5587],[0.6277,0.2619],[0.6943,0.1861],[0.7778,0.485],[0.8062,0.1379]],"73":[[0.1149,0.2346],[0.2655,0.3749],[0.334,0.2227],[0.475,0.617],[0.564,0.5586],[0.6291,0.2625],[0.6961,0.1872],[0.778,0.4877],[0.8087,0.1394]],"74":[[0.1157,0.2328],[0.2656,0.3731],[0.3346,0.222],[0.4759,0.6164],[0.5652,0.5586],[0.6307,0.263],[0.698,0.1879],[0.7784,0.4903],[0.8114,0.1406]],"75":[[0.1158,0.2308],[0.2653,0.3713],[0.3349,0.2209],[0.4766,0.6161],[0.5664,0.5589],[0.6322,0.2633],[0.7,0.1884],[0.7789,0.4929],[0.8143,0.1415]],"76":[[0.115,0.2286],[0.2643,0.3695],[0.3347,0.2197],[0.4771,0.6162],[0.5674,0.5594],[0.6338,0.2634],[0.7021,0.1887],[0.7796,0.4956],[0.8174,0.142]],"77":[[0.1131,0.2261],[0.2625,0.3677],[0.3338,0.2181],[0.4772,0.6167],[0.5684,0.5602],[0.6353,0.2633],[0.7043,0.1886],[0.7805,0.4982],[0.8208,0.1422]],"78":[[0.1098,0.2233],[0.2597,0.366],[0.3322,0.2163],[0.477,0.6176],[0.5691,0.5614],[0.6367,0.2631],[0.7066,0.1882],[0.7815,0.501],[0.8245,0.142]],"79":[[0.1049,0.2201],[0.2557,0.3642],[0.3297,0.214],[0.4762,0.6191],[0.5695,0.563],[0.6381,0.2626],[0.7089,0.1874],[0.7828,0.5039],[0.8286,0.1413]],"80":[[0.0981,0.2166],[0.2503,0.3624],[0.3261,0.2114],[0.4748,0.6212],[0.5697,0.565],[0.6393,0.2619],[0.7113,0.1862],[0.7842,0.507],[0.8331,0.1401]],"81":[[0.0892,0.2125],[0.2432,0.3606],[0.3212,0.2084],[0.4727,0.6239],[0.5694,0.5676],[0.6404,0.2609],[0.7138,0.1846],[0.7859,0.5103],[0.8381,0.1384]],"82":[[0.0777,0.2079],[0.234,0.3587],[0.3147,0.2047],[0.4698,0.6274],[0.5686,0.5708],[0.6412,0.2596],[0.7164,0.1824],[0.7879,0.514],[0.8437,0.1361]],"83":[[0.0633,0.2025],[0.2224,0.3568],[0.3064,0.2005],[0.4657,0.6318],[0.5672,0.5747],[0.6417,0.2581],[0.719,0.1797],[0.7902,0.518],[0.85,0.133]],"84":[[0.0453,0.1963],[0.2078,0.3547],[0.2959,0.1955],[0.4604,0.6372],[0.565,0.5795],[0.6419,0.2561],[0.7217,0.1763],[0.7928,0.5225],[0.8571,0.1292]],"85":[[0.021,0.1885],[0.1881,0.3523],[0.2815,0.189],[0.4529,0.6444],[0.5617,0.5858],[0.6417,0.2535],[0.7249,0.1717],[0.7965,0.5282],[0.866,0.1239]]}};
+function labels(i,x,y,w,h,W){const p=CALL.f[i],r=W/cv.clientWidth;if(!p||cv.clientWidth<900)return;const a=Math.min(1,(i-61)/5,(86-i)/5);cx.globalAlpha=Math.max(0,a);cx.strokeStyle='rgba(255,255,255,.6)';cx.fillStyle='#fff';cx.lineWidth=r;cx.font=`400 ${17*r}px Jost,sans-serif`;cx.textAlign='center';
+  p.forEach(([u,v],k)=>{const X=x+u*w,Y=y+v*h,up=![3,4,7].includes(k),L=(up?-1:1)*[34,70,34,34,64,96,40,86,30][k]*r;cx.beginPath();cx.moveTo(X,Y);cx.lineTo(X,Y+L);cx.stroke();cx.beginPath();cx.arc(X,Y,2.6*r,0,7);cx.fill();cx.fillText(CALL.n[k],X,Y+L+(up?-9:21)*r)});cx.globalAlpha=1}
+function size(){const r=Math.min(devicePixelRatio||1,2);cv.width=Math.round(cv.clientWidth*r);cv.height=Math.round(cv.clientHeight*r);draw(true)}
+new ResizeObserver(size).observe(cv);
+// coarse to fine, so scrubbing works long before every frame has arrived
+const order=[],seen=new Set();for(const s of[16,8,4,2,1]){if(s<step)break;for(let i=0;i<N;i+=s)if(!seen.has(i)){seen.add(i);order.push(i)}}
+total=order.length;
+function pull(){const i=order.shift();if(i===undefined)return;const im=new Image();im.decoding='async';const done=ok=>{im.ok=ok;loaded++;$('#bar').style.transform=`scaleX(${loaded/total})`;if(loaded===total)$('#bar').style.opacity=0;if(ok&&Math.abs(i-st.f)<17)draw(true);pull()};
+  im.onload=()=>done(true);im.onerror=()=>done(false);imgs[i]=im;im.src=`frames/${String(i+1).padStart(4,'0')}.webp`}
+for(let k=0;k<6;k++)pull();
+
+/* split text into words and characters, keeping it readable for screen readers */
+function split(el){const t=el.textContent;el.setAttribute('aria-label',t);if(el.tagName==='P')el.setAttribute('role','text');el.innerHTML='';const out=[];t.split(' ').forEach((w,i)=>{if(i)el.append(' ');const s=document.createElement('span');s.className='w';s.ariaHidden='true';for(const ch of w){const c=document.createElement('span');c.className='c';c.textContent=ch;s.append(c);out.push(c)}el.append(s)});return out}
+
+if(G&&window.ScrollTrigger){
+  const LIME='#ff6a7f';
+  const tl=G.timeline({defaults:{ease:'none'},scrollTrigger:{trigger:'#hero',start:'top top',end:'bottom bottom',scrub:calm?true:.5}});
+  tl.to(st,{f:N-1,duration:100,onUpdate:()=>draw()},0).to('#hint',{opacity:0,duration:3},1);
+  [[4,24],[51,66],[82,999]].forEach(([a,b],k)=>{const el=$$('.say')[k],cs=split(el);tl.set(el,{visibility:'visible'},a);
+    tl.fromTo(cs,{opacity:0},{opacity:1,duration:1.2,stagger:{amount:11}},a).fromTo(cs,{color:LIME},{color:'#fff',duration:3,stagger:{amount:11}},a+1.2);
+    if(b<900)tl.to(cs,{opacity:0,duration:1.2,stagger:{amount:4}},b).set(el,{visibility:'hidden'},b+5.4)});
+  /* step copy: grey, then lime, then ink */
+  $$('.step').forEach(s=>{const cs=[...split(s.querySelector('h3')),...split(s.querySelector('p'))];
+    G.timeline({scrollTrigger:{trigger:s,start:innerWidth>800?'top 62%':'top 88%',end:innerWidth>800?'center 46%':'center 74%',scrub:calm?true:.4}}).fromTo(cs,{color:'#a99a9d'},{keyframes:[{color:'#c01a35',duration:.5},{color:'#1d0c10',duration:1}],ease:'none',stagger:{amount:3}})});
+  G.fromTo('#qimg',{yPercent:-6},{yPercent:6,ease:'none',scrollTrigger:{trigger:'.quote',scrub:true}});
+}else{$('.say').style.visibility='visible'}
+
+/* ---------- notched shapes ---------- */
+const cut=(w,h,{t,l})=>{const r=9,d=clampN(w*.032,14,30);let p=`M${r} 0`;
+  if(t)p+=`H${t[0]} q${d*.5} 0 ${d*.8} ${d*.55} t${d*.8} ${d*.55} H${t[1]-d*1.6} q${d*.5} 0 ${d*.8} ${-d*.55} t${d*.8} ${-d*.55}`;
+  p+=`H${w-r} Q${w} 0 ${w} ${r} V${h-r} Q${w} ${h} ${w-r} ${h} H${r} Q0 ${h} 0 ${h-r}`;
+  if(l)p+=`V${l[1]} q0 ${-d*.5} ${d*.5} ${-d*.9} t${d*.5} ${-d*.9} V${l[0]+d*1.8} q0 ${-d*.5} ${-d*.5} ${-d*.9} t${-d*.5} ${-d*.9}`;
+  return p+`V${r} Q0 0 ${r} 0Z`};
+const clampN=(v,a,b)=>Math.min(b,Math.max(a,v));
+const setCut=(el,o)=>{el.style.clipPath=`path("${cut(el.clientWidth,el.clientHeight,o)}")`};
+const pn=$('.panel');const drawPanel=()=>{const w=pn.clientWidth,h=pn.clientHeight;setCut(pn,{t:w>420?[w*.48,w*.93]:null,l:[h*.36,h*.60]})};
+new ResizeObserver(drawPanel).observe(pn);
+
+/* ---------- pinned videos ---------- */
+const fr=$('#frame'),vids=$$('#frame video'),pos={y:.2};let cur=-1,inView=false;
+const drawFrame=()=>{const w=fr.clientWidth,h=fr.clientHeight;innerWidth>800?setCut(fr,{l:[h*pos.y,h*(pos.y+.42)]}):fr.style.clipPath='none'};
+new ResizeObserver(drawFrame).observe(fr);
+const play=()=>vids.forEach((v,i)=>{if(i===cur&&inView&&!calm)v.play().catch(()=>{});else v.pause()});
+function go(i){if(i===cur)return;cur=i;vids.forEach((v,k)=>v.classList.toggle('on',k===i));play();const y=.08+i*.14;G&&!calm?G.to(pos,{y,duration:.9,ease:'power3.inOut',onUpdate:drawFrame}):(pos.y=y,drawFrame())}
+go(0);
+const ios=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&go($$('.step').indexOf(e.target))),{rootMargin:'-50% 0px -49% 0px'});$$('.step').forEach(s=>ios.observe(s));
+new IntersectionObserver(([e])=>{inView=e.isIntersecting;play()}).observe(fr);
+
+/* ---------- parts ---------- */
+$('#parts').innerHTML=[['crystal','Crystal','Sapphire, domed, set in the bezel'],['hands','Hands','Hours, minutes and a blued seconds hand'],['dial','Dial','Brushed from the centre, open at six'],['crown','Crown','Sets the time and winds by hand'],['plate','Main plate','Everything else is fixed to it'],['barrel','Barrel','Holds the coiled mainspring'],['wheel','Third wheel','Passes the force along, faster'],['escape','Escape wheel','Fifteen hooked teeth, one step a tick'],['pallet','Pallet fork','Two ruby tips that catch and release'],['balance','Balance','Swings on a hairspring to keep the beat'],['bridges','Bridges','Striped plates that hold the wheels'],['rotor','Rotor','A half-disc that winds as you move']].map(p=>`<li><img src="img/part_${p[0]}.webp" alt="" loading="lazy"><b>${p[1]}</b><span>${p[2]}</span></li>`).join('');
+
+/* ---------- build yours ---------- */
+const pickd=n=>$(`#cf input[name=${n}]:checked`),name=n=>pickd(n).closest('label').textContent.trim();
+for(const k of['oxblood','graphite','silver'])for(const c of['steel','gold'])new Image().src=`img/head_${k}_${c}.webp`;
+function build(){$('#vh').src=`img/head_${pickd('dial').value}_${pickd('case').value}.webp`;$('#vs').src=`img/strap_${pickd('strap').value}.webp`;
+  const t=`${name('dial')} dial, ${name('case').toLowerCase()} case, ${name('strap').toLowerCase()} strap`;$('#sn').textContent=t;$('#th').value=t;
+  const w=+$('#wrist').value,gap=(w*3.4-50)/2;$('#wrist').style.setProperty('--p',(w-14)/7*100+'%');$('#wv').textContent=w;
+  $('#fit').textContent=gap<.5?'The lugs would reach the edge of your wrist or pass it, so it will wear large.':`The lugs should leave about ${Math.round(gap)} mm free on each side${gap<3?', so it will wear large.':gap<7?', which is a comfortable fit.':', so it will wear small.'} This is an estimate from an average wrist shape.`}
+$('#cf').addEventListener('input',build);build();
+document.addEventListener('click',e=>{const a=e.target.closest('[data-dial]');if(a){$(`#cf input[value=${a.dataset.dial}]`).checked=true;build()}});
+/* the preview keeps the viewer's own time; the seconds hand moves eight steps a second */
+const turn=(id,d)=>{$(id).style.transform=`rotate(${d}deg)`};
+function tick(){const d=new Date(),s=d.getSeconds()+Math.floor(d.getMilliseconds()/125)/8,m=d.getMinutes()+s/60,h=d.getHours()%12+m/60;turn('#hh',h*30);turn('#hm',m*6);turn('#hs',(calm?Math.floor(s):s)*6)}
+tick();let tk;new IntersectionObserver(([e])=>{clearInterval(tk);if(e.isIntersecting){tick();tk=setInterval(tick,calm?1000:125)}}).observe($('#view'));
+$('#tf').onsubmit=e=>{e.preventDefault();e.target.querySelector('output').textContent='This is a demo form, so nothing was sent or saved.'};
+
+/* ---------- carousel ---------- */
+const mods=[['Case','Brushed where you touch it, polished where it catches light','The middle of the case has a fine vertical grain that hides small marks. The bezel above it is mirror polished.','car_case'],['Crystal','A dome, not a flat pane','Sapphire is far harder than glass and resists scratches from keys and desks. The slight dome bends the edge of the dial as you tilt it.','car_crystal'],['Strap','Leather that softens with wear','Padded at the case and thinner at the tip, with a contrast stitch along both edges. It darkens and shapes to your wrist.','car_strap'],['Back','Turn it over','A second window shows the rotor, the striped bridges, the blued screws and the ruby bearings.','car_back']];
+$('#rail').innerHTML=mods.map(m=>`<article class="mod"><img src="img/${m[3]}.webp" alt="" loading="lazy"><h3>${m[1]}</h3><p>${m[2]}</p><a class="btn white" href="#build">Build yours</a></article>`).join('');
+$('#tabs').innerHTML=mods.map(m=>`<button class="btn tab" role="tab" type="button">${m[0]}</button>`).join('');
+const cards=$$('.mod'),tabs=$$('#tabs .tab'),rail=$('#rail');let at=0;
+function pick(i,move=true){at=clampN(i,0,cards.length-1);cards.forEach((c,k)=>c.classList.toggle('on',k===at));tabs.forEach((t,k)=>t.setAttribute('aria-selected',k===at));$('#prev').disabled=at===0;$('#next').disabled=at===cards.length-1;
+  if(move){const g=parseFloat(getComputedStyle(rail).paddingLeft),small=innerWidth<=800,w=small?cards[0].offsetWidth:Math.min(innerWidth*.302,580);rail.scrollTo({left:at*(w+20),behavior:calm?'auto':'smooth'})}}
+cards.forEach((c,i)=>c.addEventListener('click',()=>i!==at&&pick(i)));tabs.forEach((t,i)=>t.onclick=()=>pick(i));$('#prev').onclick=()=>pick(at-1);$('#next').onclick=()=>pick(at+1);
+rail.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();pick(at+1)}if(e.key==='ArrowLeft'){e.preventDefault();pick(at-1)}});
+let rt;rail.addEventListener('scroll',()=>{if(innerWidth>800)return;clearTimeout(rt);rt=setTimeout(()=>pick(Math.round(rail.scrollLeft/(cards[0].offsetWidth+20)),false),120)},{passive:true});pick(0,false);
+
+/* ---------- questions ---------- */
+const qa={Movement:[['Does it ever need a battery?','No. It runs on a spring that is wound by the motion of your wrist. You can also wind it by turning the crown.'],['What happens if I leave it in a drawer?','It stops after about 42 hours, which does it no harm. Wind the crown twenty turns or so, set the time, and put it on.'],['How accurate is a mechanical watch?','Expect it to drift by several seconds a day. That is normal for a mechanical movement and depends on temperature, position and how you wear it. A quartz watch is more accurate.']],Wearing:[['Will 41 mm fit me?','The distance between the lug tips matters more than the width. Here it is 50 mm. Use the wrist slider above for a quick estimate.'],['Can I swim with it?','No. It is planned for rain and washing hands, not for swimming or showers. Keep the leather strap dry as well.'],['Can I change the strap?','Yes. The space between the lugs is planned as 20 mm, a common size, so other straps will fit.']],Care:[['How often does it need a service?','A mechanical watch is usually serviced every five years or so. It is taken apart, cleaned, oiled and adjusted.'],['Can magnets harm it?','Yes. Phone cases, speakers and bag clasps can magnetise the hairspring and make the watch run fast. A watchmaker can fix it in a minute.'],['How do I clean it?','Wipe the case with a soft dry cloth. Do not use water on the leather.']],Ordering:[['When can I buy one?','Orders are not open yet. Reserve a place and you will hear first.'],['What will it cost?','The price is announced when orders open.'],['Does a reservation commit me?','No. It only holds your place in line.']]};
+$('#ft').innerHTML=Object.keys(qa).map(k=>`<button class="btn tab" role="tab" type="button" data-k="${k}">${k.replace('_',' ')}</button>`).join('');
+const faq=k=>{$$('#ft .tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===k));$('#fl').innerHTML=qa[k].map(([q,a],i)=>`<details ${i?'':'open'}><summary>${q}</summary><p>${a}</p></details>`).join('');window.ScrollTrigger&&ScrollTrigger.refresh()};
+$$('#ft .tab').forEach(b=>b.onclick=()=>faq(b.dataset.k));faq('Movement');
+document.fonts?.ready.then(()=>window.ScrollTrigger&&ScrollTrigger.refresh());
+}
+</script>
+
+</body>
+</html>

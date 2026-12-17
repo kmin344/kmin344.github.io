@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Haulyard yard system</title>
+<meta name="description" content="A scroll-driven site for a fictional yard-management product, with a savings calculator.">
+<meta property="og:title" content="Haulyard yard system"><meta property="og:description" content="A scroll-driven site for a fictional yard-management product, with a savings calculator."><meta property="og:type" content="website"><meta property="og:url" content="https://thegrid-labs.com/scroll-truck-yard/"><meta property="og:image" content="https://thegrid-labs.com/demos-thumbs/scroll-truck-yard.jpg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Inter+Tight:wght@400;450;500;600&display=swap" rel="stylesheet">
+<style>
+/* Change these five lines to re-brand the whole page */
+:root{color-scheme:light;--ink:#06251f;--lime:#b4f91e;--paper:#fff;--tile:#f0f0ee;--mute:#5d6b67;
+--line:#d5d9d7;--sans:"Inter Tight","Helvetica Neue",Arial,sans-serif;--mono:"Geist Mono",ui-monospace,Menlo,monospace;--g:clamp(16px,3.65vw,70px)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}html.lenis{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:450 17px/1.45 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,figure,blockquote{margin:0}h1,h2,h3{font-weight:450;text-wrap:balance}
+h2{font-size:clamp(38px,4.7vw,90px);line-height:1;letter-spacing:-.035em}
+a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+img,video,canvas{display:block;max-width:100%}
+:focus-visible{outline:3px solid #2f7d5f;outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 22px;border:0;border-radius:7px;background:#e2e6e4;color:var(--ink);font:600 12px/1.15 var(--mono);letter-spacing:.1em;text-transform:uppercase;text-align:center;transition:background .25s,color .25s}
+.btn:hover{background:var(--ink);color:#fff}.btn.lime{background:var(--lime)}.btn.white{background:#fff}.btn.lime:hover,.btn.white:hover{background:var(--ink);color:var(--lime)}
+.lab{font:500 13px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.over{font-size:19px;color:#74807c;margin-bottom:26px}
+.intro{text-align:center;max-width:1120px;margin:auto;padding:0 var(--g)}
+.intro p:last-child:not(.over){max-width:46em;margin:34px auto 0;font-size:19px}
+.note{font-size:14px;color:var(--mute)}
+.edge{position:absolute;left:0;width:100%;height:clamp(12px,1.5vw,28px);display:block;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:fixed;z-index:50;top:clamp(12px,2.4vw,46px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:14px 18px 14px 22px;border-radius:9px;background:rgba(32,42,39,.68);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);color:#fff;width:max-content;max-width:calc(100vw - 24px)}
+.brand{display:flex;align-items:center;gap:9px;font-size:22px;font-weight:600;letter-spacing:-.03em;margin-right:20px}.brand svg{width:26px;height:26px}
+.nav nav{display:flex;align-items:center}.nav nav>div{position:relative}
+.nav nav button,.nav nav a{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 13px;background:none;border:0;border-radius:6px;font-size:15px;font-weight:500;color:#fff;white-space:nowrap}
+.nav nav button:hover,.nav nav a:hover{background:rgba(255,255,255,.14)}
+.nav nav button svg{width:9px;transition:transform .25s}.nav [aria-expanded=true] svg{transform:rotate(180deg)}
+.drop{position:absolute;top:calc(100% + 22px);left:0;display:none;min-width:230px;padding:8px;border-radius:9px;background:var(--ink)}
+[aria-expanded=true]+.drop{display:grid}
+.cta{display:flex;gap:8px;margin-left:14px}.cta .btn{padding:7px 18px}
+#burger{display:none;width:44px;height:44px;margin-left:auto;background:none;border:0;color:#fff;padding:10px}
+@media(max-width:1080px){.nav{width:calc(100vw - 24px);padding:8px 8px 8px 16px}#burger{display:block}.cta{margin-left:auto}.cta .btn:not(.lime){display:none}#burger{margin-left:0}
+.nav nav{display:none;position:absolute;top:calc(100% + 8px);left:0;right:0;flex-direction:column;align-items:stretch;background:var(--ink);border-radius:9px;padding:10px;max-height:70vh;overflow:auto}.nav.open nav{display:flex}
+.drop{position:static;background:none;padding:0 0 8px 12px}.nav nav button{width:100%;justify-content:space-between}}
+@media(max-width:420px){.brand{margin-right:6px;font-size:20px}.cta .btn{padding:7px 12px;font-size:12px}}
+</style>
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="Haulyard home"><svg viewBox="0 0 26 26" aria-hidden="true"><path fill="currentColor" d="M3 0h6v9.6l8-4.2V0h6a3 3 0 0 1 3 3v20a3 3 0 0 1-3 3h-6v-9.9l-8 4.2V26H3a3 3 0 0 1-3-3V3a3 3 0 0 1 3-3z"/></svg>Haulyard</a>
+  <nav id="menu" aria-label="Main">
+    <div><button type="button" aria-expanded="false">System<svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><div class="drop"><a href="#why">How it works</a><a href="#platform">Platform modules</a></div></div>
+    <div><button type="button" aria-expanded="false">Yards<svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><div class="drop"><a href="#paths">One gate</a><a href="#paths">Single site</a><a href="#paths">Whole network</a></div></div>
+    <div><button type="button" aria-expanded="false">Resources<svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><div class="drop"><a href="#calc">Savings calculator</a><a href="#faq">Common questions</a></div></div>
+    <a href="#built">About</a>
+  </nav>
+  <div class="cta"><a class="btn lime" href="#why">See the system</a><a class="btn white" href="#contact">Book a demo</a></div>
+  <button id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h18M3 16h18"/></svg></button>
+</header>
+
+<main id="top">
+<style>
+.hero{position:relative;height:460vh;height:460svh;background:#000;color:#fff}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#0b0604 url(frames/0001.webp) 70% 50%/cover}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.say{position:absolute;left:0;right:0;bottom:clamp(64px,12vh,130px);padding:0 var(--g);text-align:center;font-size:clamp(40px,5.7vw,112px);line-height:.96;letter-spacing:-.03em;font-weight:450;visibility:hidden;text-wrap:balance}
+.say.mid{bottom:auto;top:50%;transform:translateY(-42%)}
+.w{display:inline-block;white-space:nowrap}.c{display:inline-block}
+.hint{position:absolute;bottom:34px;left:0;right:0;text-align:center;font-size:15px;color:#e9dfd6}
+.bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--lime);transform:scaleX(0);transform-origin:0 0;transition:opacity .5s}
+.hero .edge{bottom:-1px;z-index:2}
+</style>
+<section class="hero" id="hero">
+  <div class="stage"><canvas id="cv" role="img" aria-label="A truck drives from a sunset road into a freight yard, then turns into a wireframe model"></canvas>
+    <h1 class="say">Every truck in the yard, finally in plain sight.</h1>
+    <p class="say mid">Cameras read each trailer, door and lane</p>
+    <p class="say mid">and draw one live map of the whole site.</p>
+    <p class="hint" id="hint">Scroll to drive</p><div class="bar" id="bar"></div>
+  </div>
+  <svg class="edge" viewBox="0 0 1440 28" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M0 4H226C250 4 258 22 284 22H1156C1182 22 1190 4 1214 4H1440V29H0z"/></svg>
+</section>
+
+<style>
+.logos{padding:clamp(80px,8vw,150px) 0 clamp(70px,6vw,110px)}
+.grid{--n:6;position:relative;margin:clamp(40px,4vw,74px) auto 22px;width:min(1480px,100% - 2*var(--g));display:grid;grid-template-columns:repeat(var(--n),1fr);list-style:none;padding:0}
+.grid li{position:relative;aspect-ratio:1.62;display:grid;place-items:center;border-left:1px solid #e3e6e5;border-top:1px solid #e3e6e5;color:#33423e}
+.grid li::before{content:"";position:absolute;left:-6px;top:-6px;width:11px;height:11px;background:linear-gradient(#7b8885,#7b8885) 50%/1px 100% no-repeat,linear-gradient(#7b8885,#7b8885) 50%/100% 1px no-repeat}
+.grid svg{width:78%;max-width:170px;height:auto;overflow:visible}
+.grid text{font-family:var(--sans);fill:currentColor}
+@media(max-width:900px){.grid{--n:3}}
+</style>
+<section class="logos">
+  <div class="intro"><h2>Running the yards behind everyday brands</h2></div>
+  <ul class="grid" id="logoA"></ul>
+  <p class="note" style="text-align:center">Invented company names, shown as placeholders.</p>
+</section>
+
+<style>
+.paths{padding:0 var(--g) clamp(90px,9vw,170px)}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:clamp(40px,5vw,88px)}
+.card{background:var(--tile);border-radius:24px;padding:clamp(22px,2.1vw,40px);display:flex;flex-direction:column}
+.card h3{font-size:clamp(24px,1.56vw,30px);line-height:1.2;letter-spacing:-.015em;margin:12px 0}
+.card p{color:#33453f;max-width:32em}.card img{width:100%;aspect-ratio:1.5;object-fit:cover;border-radius:12px;margin:28px 0 24px;margin-top:auto}
+.card p:last-of-type{margin-bottom:28px}.card .btn{min-height:56px}
+@media(max-width:900px){.three{grid-template-columns:1fr}}
+</style>
+<section class="paths" id="paths">
+  <div class="intro"><h2>Start with one gate. Grow when it pays.</h2></div>
+  <div class="three">
+    <article class="card"><span class="lab">One problem</span><h3>Fix the line at the gate</h3><p>Pick the spot that costs you most, usually check-in, and automate only that. Cameras go up in a day and nothing else changes.</p><img src="img/gate.webp" alt="Truck passing a gate booth at dusk" loading="lazy"><a class="btn" href="#contact">Fix one gate</a></article>
+    <article class="card"><span class="lab">Single site</span><h3>Bring the whole yard online</h3><p>Add parking, dock doors and yard moves to the same map, so dispatch stops calling drivers to ask where a trailer is.</p><img src="img/dock.webp" alt="Trailers backed into lit dock doors" loading="lazy"><a class="btn" href="#why">See how it works</a></article>
+    <article class="card"><span class="lab">Network</span><h3>Compare every site at once</h3><p>One screen for all locations, with the same rules and the same numbers, so a slow yard shows up before customers notice.</p><img src="img/aerial.webp" alt="Freight yard seen from above" loading="lazy"><a class="btn" href="#platform">View the modules</a></article>
+  </div>
+</section>
+
+<style>
+.calc{padding:0 var(--g) clamp(100px,10vw,190px)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,2.6vw,50px);margin-top:clamp(50px,6vw,110px);align-items:start}
+.two h3{font-size:clamp(28px,2vw,38px);letter-spacing:-.02em;margin-bottom:22px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:20px 36px}.full{grid-column:1/-1}
+.f label{display:block;font-size:15px}.f input,.f select,.f textarea{width:100%;min-height:44px;padding:6px 0;border:0;border-bottom:1px solid #b5bdba;border-radius:0;background:none;font-size:17px}
+.f input:focus,.f select:focus{outline:0;border-color:var(--ink);box-shadow:0 1px 0 var(--ink)}
+input[type=range]{-webkit-appearance:none;appearance:none;--p:44%;border:0!important;box-shadow:none!important;background:linear-gradient(var(--ink),var(--ink)) 0 50%/var(--p) 3px no-repeat,linear-gradient(#c7cecb,#c7cecb) 0 50%/100% 3px no-repeat!important}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:radial-gradient(var(--ink) 34%,#fff 38%);border:2px solid var(--ink)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:radial-gradient(var(--ink) 34%,#fff 38%);border:2px solid var(--ink)}
+input[type=range]:focus-visible{outline:3px solid #2f7d5f!important;outline-offset:2px}
+.ends{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+.panel{background:radial-gradient(60% 42% at 62% 22%,#24511f,transparent),var(--ink);color:#fff;padding:clamp(56px,4vw,76px) clamp(24px,2.8vw,54px) clamp(28px,2.6vw,50px) clamp(44px,3.6vw,68px);border-radius:9px}
+.sum{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:46px}
+.sum h3{font-size:clamp(28px,2.2vw,42px);line-height:1.15;margin:0}.sum h3 span{display:block;color:#a9bdb6}
+#tot{font-size:clamp(40px,2.9vw,56px);line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.sum div{text-align:right}.sum small{display:block;font-size:18px;margin-top:12px;color:#c9d6d1}
+.panel dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:15px 18px;font-size:19px}.panel dd{margin:0;font-size:22px;font-variant-numeric:tabular-nums}
+.panel details{margin-top:28px;font-size:15px;color:#c9d6d1}.panel summary{min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.more{margin-top:20px;background:rgba(255,255,255,.1);border-radius:16px;padding:clamp(20px,1.8vw,34px);display:grid;grid-template-columns:1fr auto;gap:16px 24px;align-items:end}.more p{grid-column:1/-1;font-size:20px}.more .f input{border-color:#8fa59d;color:#fff}.more input::placeholder{color:#b3c4bd}
+.more output{grid-column:1/-1;font-size:15px;color:var(--lime)}.more output:empty{display:none}
+@media(max-width:900px){.two{grid-template-columns:1fr}.sum div{text-align:left}}
+@media(max-width:520px){.fields{gap:18px 20px}.more{grid-template-columns:1fr}}
+</style>
+<section class="calc" id="calc">
+  <div class="intro"><p class="over">Yard savings calculator</p><h2>What is your yard costing you?</h2></div>
+  <div class="two">
+    <form id="cf" onsubmit="return false"><h3>Tell us about your yard</h3><div class="fields">
+      <div class="f"><label for="gates">Number of gates</label><input id="gates" type="number" min="0" max="50" value="2"></div>
+      <div class="f"><label for="shifts">Shifts per day</label><input id="shifts" type="number" min="1" max="4" value="3"></div>
+      <div class="f"><label for="days">Operating days per week</label><input id="days" type="number" min="1" max="7" value="6"></div>
+      <div class="f"><label for="spot">Yard drivers per shift</label><input id="spot" type="number" min="0" max="80" value="3"></div>
+      <div class="f full"><label for="chk">Check-ins per day</label><input id="chk" type="number" min="0" max="5000" value="45"></div>
+      <div class="f full"><label for="wage">Average hourly wage, US dollars</label><input id="wage" type="number" min="0" max="200" value="28"></div>
+      <div class="f full"><label for="det">How much do detention fees cost you? <b id="detv">5 of 10</b></label><input id="det" type="range" min="1" max="10" value="5"><div class="ends"><span>Low</span><span>High</span></div></div>
+    </div></form>
+    <div class="panel notch" data-n="tl"><div class="sum"><h3>With Haulyard<span>your yard saves</span></h3><div><strong id="tot" style="font-weight:450">$0</strong><small>about <span id="pct">0</span>% a year</small></div></div>
+      <dl><dt>Gate labour</dt><dd id="s1"></dd><dt>Yard driver hours</dt><dd id="s2"></dd><dt>Detention fees</dt><dd id="s3"></dd></dl>
+      <details><summary>How this is worked out</summary>Sample model, not a quote. Labour is people × shifts × days × 52 weeks × 8 hours × wage, with half of gate time and a quarter of driver time saved. Detention assumes $75 a visit on 2% of check-ins per slider point, cut by half.</details>
+      <form class="more" id="mf"><p>Want this for your own site?</p><div class="f"><label for="cmail">Work email</label><input id="cmail" type="email" required placeholder="name@company.com" autocomplete="email"></div><button class="btn white">Send</button><output></output></form>
+    </div>
+  </div>
+</section>
+
+<style>
+.why{padding-bottom:clamp(90px,9vw,170px)}
+.steps{display:grid;grid-template-columns:1fr 1fr;margin-top:clamp(60px,6vw,120px);padding-right:calc(var(--g)/2)}
+.step{min-height:86vh;display:flex;flex-direction:column;justify-content:center;padding:0 clamp(24px,7vw,150px) 0 calc(var(--g) + clamp(0px,7.8vw,150px));position:relative}
+.step i{position:absolute;left:calc(var(--g) + clamp(0px,5.6vw,108px));top:50%;font:500 13px var(--mono);color:#7b8885}
+.step h3{font-size:clamp(26px,2.5vw,48px);font-weight:600;line-height:1.14;letter-spacing:-.02em;margin-bottom:.95em}
+.step p{font-size:clamp(24px,2.45vw,47px);line-height:1.17;letter-spacing:-.02em}
+.pin{position:sticky;top:3.5vh;height:93vh}
+.pin .frame{position:absolute;inset:0;background:#0a0705;border-radius:9px;overflow:hidden}
+.pin video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}.pin video.on{opacity:1}
+@media(max-width:800px){.steps{display:flex;flex-direction:column;padding:0}.steps>div:last-child{display:contents}.pin{order:-1;top:82px;height:42vh;margin:0 16px;z-index:2}.step{min-height:58vh;padding:0 var(--g)}.step i{display:none}.pin::before{content:"";position:absolute;inset:-84px -16px -14px;background:#fff}}
+</style>
+<section class="why" id="why">
+  <div class="intro"><p class="over">Why Haulyard</p><h2>Meet the operating system for your yard</h2><p>Haulyard uses the cameras at your gates and doors to keep an exact record of what is parked where, what moves next and who is waiting.</p></div>
+  <div class="steps" id="steps">
+    <div>
+      <article class="step"><i>01</i><h3>Check in without stopping the line</h3><p>Cameras read the truck, trailer and carrier as it rolls up. If the load is expected, the arm lifts by itself.</p></article>
+      <article class="step"><i>02</i><h3>Switch on only what you need</h3><p>Gate, parking and docks are separate modules on one map. Begin with any of them and add the rest later.</p></article>
+      <article class="step"><i>03</i><h3>Keep every door busy</h3><p>When a trailer clears, the next one is already called. Yard drivers get a single clear move at a time.</p></article>
+      <article class="step"><i>04</i><h3>Know the time of every stop</h3><p>Arrival, dock and departure are stamped automatically, so a detention bill can be checked in seconds.</p></article>
+    </div>
+    <div><div class="pin"><div class="frame" id="frame">
+      <video muted loop playsinline preload="metadata" src="clips/1.mp4" aria-label="Truck stopping at a gate, seen from above, while its outline is scanned"></video>
+      <video muted loop playsinline preload="metadata" src="clips/2.mp4" aria-label="Yard zones lighting up one after another"></video>
+      <video muted loop playsinline preload="metadata" src="clips/3.mp4" aria-label="Trucks leaving and entering dock doors"></video>
+      <video muted loop playsinline preload="metadata" src="clips/4.mp4" aria-label="Trucks tracked across the yard with time labels"></video>
+    </div></div></div>
+  </div>
+</section>
+
+<style>
+.plat{padding-bottom:clamp(90px,10vw,190px)}
+.ctl{display:flex;gap:12px;flex-wrap:wrap;padding:0 var(--g);margin:clamp(44px,5vw,90px) 0 clamp(26px,2.5vw,48px);align-items:center}
+.tab{background:none;border:1px solid #aeb8b4;color:#51605b}.tab[aria-selected=true]{background:#e6ebe9;border-color:#e6ebe9;color:var(--ink)}
+.arrows{margin-left:auto;display:flex;gap:10px}.arrows .btn{width:58px;min-height:56px;padding:0}.arrows svg{width:10px}.arrows .btn:disabled{opacity:.4;pointer-events:none}
+.rail{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:var(--g);padding:0 var(--g);scrollbar-width:none}.rail::-webkit-scrollbar{display:none}
+.mod{flex:0 0 min(30.2vw,580px);height:clamp(520px,42vw,760px);scroll-snap-align:start;border-radius:20px;overflow:hidden;position:relative;padding:clamp(26px,3.1vw,60px);display:flex;flex-direction:column;transition:flex-basis .7s cubic-bezier(.6,0,.1,1);cursor:pointer;background:#c6cbc9}
+.mod:nth-child(2n+1){background:var(--ink);color:#fff}.mod:nth-child(2n+1) .lab{color:#b7c9c2}
+.mod.on{flex-basis:min(46.4vw,900px);color:#fff;cursor:auto}.mod.on .lab{color:#e3ebe8}
+.mod img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}.mod.on img{opacity:1}
+.mod::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(6,18,14,.86),rgba(6,18,14,.5) 55%,rgba(6,18,14,.15));opacity:0;transition:opacity .6s}.mod.on::after{opacity:1}
+.mod>*:not(img){position:relative;z-index:1}
+.mod h3{font-size:clamp(28px,2.4vw,46px);line-height:1.17;letter-spacing:-.02em;margin:14px 0 24px;max-width:13em}
+.mod p{font-size:19px;max-width:34em;display:none}.mod.on p{display:block}.mod .btn{margin-top:auto;align-self:flex-end;min-width:170px;min-height:52px;display:none;color:var(--ink)}.mod.on .btn{display:inline-flex}.mod .btn:hover{color:var(--lime)}
+@media(max-width:800px){.mod,.mod.on{flex-basis:84vw;height:560px}.arrows{margin-left:0}}
+</style>
+<section class="plat" id="platform">
+  <div class="intro"><p class="over">Platform</p><h2 style="font-size:clamp(30px,2.4vw,46px)">One system, four modules</h2><p>Each module works alone and shares the same live map with the others.</p></div>
+  <div class="ctl"><div id="tabs" role="tablist" aria-label="Modules" style="display:flex;gap:12px;flex-wrap:wrap"></div><div class="arrows"><button class="btn" id="prev" type="button" aria-label="Previous module"><svg viewBox="0 0 8 12"><path d="M7 1L2 6l5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button><button class="btn" id="next" type="button" aria-label="Next module"><svg viewBox="0 0 8 12"><path d="M1 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button></div></div>
+  <div class="rail" id="rail" tabindex="0" aria-label="Module cards"></div>
+</section>
+
+<style>
+.quote{position:relative;margin-top:clamp(40px,5vw,90px);min-height:min(100vh,1000px);display:grid;place-items:center;text-align:center;color:#fff;background:#120b08;overflow:hidden}
+.quote>img{position:absolute;inset:-12% 0;width:100%;height:124%;object-fit:cover}.quote::before{content:"";position:absolute;inset:0;background:rgba(8,6,5,.52);z-index:1}
+.quote figure{position:relative;z-index:2;padding:120px var(--g) 140px;max-width:1000px}.quote blockquote{font-size:clamp(28px,2.4vw,46px);line-height:1.1;letter-spacing:-.02em}.quote figcaption{margin-top:34px;font-size:18px;line-height:1.7}
+.quote .edge{z-index:2;bottom:-1px}
+</style>
+<section id="built">
+  <div class="intro"><p class="over">Who it is for</p><h2>Built around the people who run the gate</h2></div>
+  <ul class="grid" id="logoB" style="--n:5"></ul>
+  <div class="quote"><img src="img/road.webp" alt="" loading="lazy" id="qimg"><figure><blockquote>“Put your customer’s own words here. Two or three lines about the first month in the yard work best.”</blockquote><figcaption>Placeholder quote<br>Name, company</figcaption></figure>
+  <svg class="edge" viewBox="0 0 1440 28" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M0 28V22H226C250 22 258 4 284 4H1156C1182 4 1190 22 1214 22H1440V29H0z"/></svg></div>
+</section>
+
+<style>
+.talk{padding:clamp(80px,8vw,150px) var(--g)}
+.talk .two{margin:0;align-items:stretch}.talk h2{font-size:clamp(34px,3.4vw,64px)}.talk .two>div:first-child p{margin-top:24px;max-width:30em;font-size:19px}
+.talk form{background:var(--tile);border-radius:20px;padding:clamp(24px,2.8vw,54px)}.talk form .btn{width:100%;min-height:58px;margin-top:28px;background:var(--ink);color:#fff}.talk form .btn:hover{background:var(--lime);color:var(--ink)}
+.talk output{display:block;margin-top:16px;font-size:16px}
+.faq{padding:0 var(--g) clamp(90px,9vw,170px);display:grid;grid-template-columns:.94fr 1fr;gap:32px}
+.faq h2{font-size:clamp(32px,2.5vw,48px)}.faq>div:first-child p{margin-top:28px;max-width:30em}
+#ft{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:28px}
+.faq details{border-bottom:1px solid var(--line)}.faq summary{list-style:none;display:flex;justify-content:space-between;gap:20px;align-items:center;min-height:78px;padding:16px 0;font-size:clamp(20px,1.5vw,28px);line-height:1.25;letter-spacing:-.01em;cursor:pointer}.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";flex:none;width:22px;height:22px;background:linear-gradient(var(--ink),var(--ink)) 50%/1.5px 100% no-repeat,linear-gradient(var(--ink),var(--ink)) 50%/100% 1.5px no-repeat;transition:transform .3s}.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{padding:0 40px 28px 0;max-width:38em;color:#33453f;font-size:18px}
+@media(max-width:900px){.faq{grid-template-columns:1fr}}
+</style>
+<section class="talk" id="contact"><div class="two">
+  <div><h2>Tell us what slows your yard down</h2><p>Leave a few details and say how you would like to hear back. This is a demo form, so nothing is sent anywhere.</p></div>
+  <form id="tf"><div class="fields">
+    <div class="f"><label for="tn">Name</label><input id="tn" required autocomplete="name"></div><div class="f"><label for="tr">Role</label><input id="tr" autocomplete="organization-title"></div>
+    <div class="f"><label for="te">Work email</label><input id="te" type="email" required autocomplete="email"></div><div class="f"><label for="tc">Company</label><input id="tc" autocomplete="organization"></div>
+    <div class="f full"><label for="th">How can we help?</label><select id="th"><option>Book a demo</option><option>Review my savings estimate</option><option>Plan a one-gate trial</option><option>Something else</option></select></div>
+  </div><button class="btn">Send request</button><output></output></form>
+</div></section>
+
+<section class="faq" id="faq"><div><h2>Common questions</h2><p>What yard teams usually ask before a first trial.</p></div><div><div id="ft" role="tablist" aria-label="Question topics"></div><div id="fl"></div></div></section>
+
+<style>
+.end{position:relative;background:var(--ink);color:#fff;overflow:hidden}.end>.edge{top:-1px}
+.close{position:relative;text-align:center;padding:clamp(130px,13vw,250px) var(--g) clamp(110px,10vw,190px)}.close h2{max-width:10em;margin:auto}.close .btn{margin-top:54px;min-height:58px;padding:0 48px}
+.close svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.close .run{stroke-dasharray:90 2400;animation:run 7s linear infinite}@keyframes run{from{stroke-dashoffset:2490}to{stroke-dashoffset:0}}
+.foot{position:relative;padding:0 var(--g) 34px;display:grid;grid-template-columns:2.4fr 1fr 1fr 1.4fr;gap:40px 24px}.foot .brand{color:var(--lime);font-size:30px;margin:0}.foot .brand svg{width:34px;height:34px}
+.foot h3{font:500 13px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#b7c9c2;margin-bottom:14px}.foot li a{display:inline-flex;min-height:36px;align-items:center;font-size:18px}.foot li a:hover{color:var(--lime)}.foot ul{list-style:none;margin:0;padding:0}
+.legal{grid-column:1/-1;margin-top:clamp(40px,6vw,110px);font-size:14px;color:#a9bdb6}
+@media(max-width:800px){.foot{grid-template-columns:1fr 1fr}.foot>a{grid-column:1/-1}}
+</style>
+<footer class="end">
+  <svg class="edge" viewBox="0 0 1440 28" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M0 0H1440V4H1214C1190 4 1182 22 1156 22H284C258 22 250 4 226 4H0z"/></svg>
+  <div class="close"><svg viewBox="0 0 1440 700" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true"><g id="lane" stroke="#2c4f46"><path d="M-20 250L120 470Q140 500 144 460V120Q144 90 174 90H420"/><path d="M1460 180H1330Q1300 180 1300 210V420Q1300 450 1270 470L1060 640"/></g><g stroke="var(--lime)" stroke-width="1.5"><path class="run" d="M-20 250L120 470Q140 500 144 460V120Q144 90 174 90H420"/><path class="run" d="M1460 180H1330Q1300 180 1300 210V420Q1300 450 1270 470L1060 640"/></g></svg>
+    <h2>Give your whole yard a clear view</h2><a class="btn lime" href="#contact">Plan a trial</a></div>
+  <div class="foot"><a class="brand" href="#top"><svg viewBox="0 0 26 26" aria-hidden="true"><path fill="currentColor" d="M3 0h6v9.6l8-4.2V0h6a3 3 0 0 1 3 3v20a3 3 0 0 1-3 3h-6v-9.9l-8 4.2V26H3a3 3 0 0 1-3-3V3a3 3 0 0 1 3-3z"/></svg>Haulyard</a>
+    <div><h3>System</h3><ul><li><a href="#why">How it works</a></li><li><a href="#platform">Modules</a></li><li><a href="#calc">Calculator</a></li></ul></div>
+    <div><h3>Company</h3><ul><li><a href="#built">Who it is for</a></li><li><a href="#faq">Questions</a></li></ul></div>
+    <div><h3>Reach us</h3><ul><li><a href="#contact">Send a request</a></li></ul></div>
+    <p class="legal">Haulyard is a fictional brand. This is a portfolio demo by <a href="/work.html" style="text-decoration:underline;text-underline-offset:3px">THE GRID LABS</a>. Products, figures and places are invented, and images are computer renderings.</p></div>
+</footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const G=window.gsap; if(G&&window.ScrollTrigger)G.registerPlugin(ScrollTrigger);
+
+/* ---------- smooth scroll ---------- */
+let lenis=null;
+if(G&&window.Lenis&&!calm){lenis=new Lenis({lerp:.11});lenis.on('scroll',ScrollTrigger.update);G.ticker.add(t=>lenis.raf(t*1000));G.ticker.lagSmoothing(0)}
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const t=$(a.getAttribute('href'));if(!t)return;e.preventDefault();$('#nav').classList.remove('open');$('#burger').setAttribute('aria-expanded','false');shut();
+  const o={offset:t.id==='top'?0:/contact/.test(t.id)?-20:-130};lenis?lenis.scrollTo(t,o):scrollTo({top:t.getBoundingClientRect().top+scrollY+o.offset,behavior:'auto'})});
+
+/* ---------- nav ---------- */
+const tg=$$('#menu button');const shut=x=>tg.forEach(b=>b!==x&&b.setAttribute('aria-expanded','false'));
+tg.forEach(b=>b.onclick=()=>{shut(b);b.setAttribute('aria-expanded',b.getAttribute('aria-expanded')!=='true')});
+document.addEventListener('click',e=>{if(!e.target.closest('#menu'))shut()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){shut();$('#nav').classList.remove('open');$('#burger').setAttribute('aria-expanded','false')}});
+$('#burger').onclick=e=>{e.currentTarget.setAttribute('aria-expanded',$('#nav').classList.toggle('open'))};
+
+/* ---------- hero: frame sequence on a 2D canvas ---------- */
+const N=172,cv=$('#cv'),cx=cv.getContext('2d'),imgs=Array(N),st={f:0};
+const small=innerWidth<800,step=small?2:1;let shown=-1,loaded=0,total=0;
+// where to keep the subject when a tall screen crops the sides: [frame, x 0..1]
+const FX=[[0,.70],[34,.70],[60,.72],[76,.58],[100,.36],[112,.42],[126,.5],[172,.5]];
+const focus=f=>{for(let i=1;i<FX.length;i++)if(f<=FX[i][0]){const[a,b]=FX[i-1],[c,d]=FX[i];return b+(d-b)*(f-a)/(c-a)}return .5};
+function near(f){for(let d=0;d<N;d++){const a=imgs[f-d],b=imgs[f+d];if(a&&a.ok)return f-d;if(b&&b.ok)return f+d}return -1}
+function draw(force){const i=near(Math.round(st.f));if(i<0||(i===shown&&!force))return;shown=i;const im=imgs[i],W=cv.width,H=cv.height,s=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;
+  cx.drawImage(im,Math.min(0,Math.max(W-w,W/2-w*focus(i))),(H-h)/2,w,h)}
+function size(){const r=Math.min(devicePixelRatio||1,2);cv.width=Math.round(cv.clientWidth*r);cv.height=Math.round(cv.clientHeight*r);draw(true)}
+new ResizeObserver(size).observe(cv);
+// coarse to fine, so scrubbing works long before every frame has arrived
+const order=[],seen=new Set();for(const s of[16,8,4,2,1]){if(s<step)break;for(let i=0;i<N;i+=s)if(!seen.has(i)){seen.add(i);order.push(i)}}
+total=order.length;
+function pull(){const i=order.shift();if(i===undefined)return;const im=new Image();im.decoding='async';const done=ok=>{im.ok=ok;loaded++;$('#bar').style.transform=`scaleX(${loaded/total})`;if(loaded===total)$('#bar').style.opacity=0;if(ok&&Math.abs(i-st.f)<17)draw(true);pull()};
+  im.onload=()=>done(true);im.onerror=()=>done(false);imgs[i]=im;im.src=`frames/${String(i+1).padStart(4,'0')}.webp`}
+for(let k=0;k<6;k++)pull();
+
+/* split text into words and characters, keeping it readable for screen readers */
+function split(el){const t=el.textContent;el.setAttribute('aria-label',t);if(el.tagName==='P')el.setAttribute('role','text');el.innerHTML='';const out=[];t.split(' ').forEach((w,i)=>{if(i)el.append(' ');const s=document.createElement('span');s.className='w';s.ariaHidden='true';for(const ch of w){const c=document.createElement('span');c.className='c';c.textContent=ch;s.append(c);out.push(c)}el.append(s)});return out}
+
+if(G&&window.ScrollTrigger){
+  const LIME='#b4f91e';
+  const tl=G.timeline({defaults:{ease:'none'},scrollTrigger:{trigger:'#hero',start:'top top',end:'bottom bottom',scrub:calm?true:.5}});
+  tl.to(st,{f:N-1,duration:100,onUpdate:()=>draw()},0).to('#hint',{opacity:0,duration:3},1);
+  [[5,38],[46,68],[78,999]].forEach(([a,b],k)=>{const el=$$('.say')[k],cs=split(el);tl.set(el,{visibility:'visible'},a);
+    tl.fromTo(cs,{opacity:0},{opacity:1,duration:1.2,stagger:{amount:11}},a).fromTo(cs,{color:LIME},{color:'#fff',duration:3,stagger:{amount:11}},a+1.2);
+    if(b<900)tl.to(cs,{opacity:0,duration:1.2,stagger:{amount:4}},b).set(el,{visibility:'hidden'},b+5.4)});
+  /* step copy: grey, then lime, then ink */
+  $$('.step').forEach(s=>{const cs=[...split(s.querySelector('h3')),...split(s.querySelector('p'))];
+    G.timeline({scrollTrigger:{trigger:s,start:innerWidth>800?'top 62%':'top 88%',end:innerWidth>800?'center 46%':'center 74%',scrub:calm?true:.4}}).fromTo(cs,{color:'#a3adaa'},{keyframes:[{color:'#8fd00c',duration:.5},{color:'#06251f',duration:1}],ease:'none',stagger:{amount:3}})});
+  G.fromTo('#qimg',{yPercent:-6},{yPercent:6,ease:'none',scrollTrigger:{trigger:'.quote',scrub:true}});
+}else{$('.say').style.visibility='visible'}
+
+/* ---------- notched shapes ---------- */
+const cut=(w,h,{t,l})=>{const r=9,d=clampN(w*.032,14,30);let p=`M${r} 0`;
+  if(t)p+=`H${t[0]} q${d*.5} 0 ${d*.8} ${d*.55} t${d*.8} ${d*.55} H${t[1]-d*1.6} q${d*.5} 0 ${d*.8} ${-d*.55} t${d*.8} ${-d*.55}`;
+  p+=`H${w-r} Q${w} 0 ${w} ${r} V${h-r} Q${w} ${h} ${w-r} ${h} H${r} Q0 ${h} 0 ${h-r}`;
+  if(l)p+=`V${l[1]} q0 ${-d*.5} ${d*.5} ${-d*.9} t${d*.5} ${-d*.9} V${l[0]+d*1.8} q0 ${-d*.5} ${-d*.5} ${-d*.9} t${-d*.5} ${-d*.9}`;
+  return p+`V${r} Q0 0 ${r} 0Z`};
+const clampN=(v,a,b)=>Math.min(b,Math.max(a,v));
+const setCut=(el,o)=>{el.style.clipPath=`path("${cut(el.clientWidth,el.clientHeight,o)}")`};
+const pn=$('.panel');const drawPanel=()=>{const w=pn.clientWidth,h=pn.clientHeight;setCut(pn,{t:w>420?[w*.48,w*.93]:null,l:[h*.36,h*.64]})};
+new ResizeObserver(drawPanel).observe(pn);
+
+/* ---------- pinned videos ---------- */
+const fr=$('#frame'),vids=$$('#frame video'),pos={y:.2};let cur=-1,inView=false;
+const drawFrame=()=>{const w=fr.clientWidth,h=fr.clientHeight;innerWidth>800?setCut(fr,{l:[h*pos.y,h*(pos.y+.42)]}):fr.style.clipPath='none'};
+new ResizeObserver(drawFrame).observe(fr);
+const play=()=>vids.forEach((v,i)=>{if(i===cur&&inView&&!calm)v.play().catch(()=>{});else v.pause()});
+function go(i){if(i===cur)return;cur=i;vids.forEach((v,k)=>v.classList.toggle('on',k===i));play();const y=.08+i*.14;G&&!calm?G.to(pos,{y,duration:.9,ease:'power3.inOut',onUpdate:drawFrame}):(pos.y=y,drawFrame())}
+go(0);
+const ios=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&go($$('.step').indexOf(e.target))),{rootMargin:'-50% 0px -49% 0px'});$$('.step').forEach(s=>ios.observe(s));
+new IntersectionObserver(([e])=>{inView=e.isIntersecting;play()}).observe(fr);
+
+/* ---------- placeholder logos ---------- */
+const mk=[['Norvane','M0 22L11 2l11 20h-7l-4-8-4 8z'],['Castell','M0 22V2h6v5h4V2h4v5h4V2h4v20z'],['Ostrel','M11 2a10 10 0 1 0 .1 0zm0 5a5 5 0 1 1-.1 0z'],['Pinebrook','M11 1l9 12h-5l5 8H2l5-8H2z'],['Delmarra','M0 2h10a10 10 0 0 1 0 20H0zM6 8v8h4a4 4 0 0 0 0-8z'],['Kitefall','M11 0l10 11-10 12L1 11z'],['Wharfway','M0 20h22v3H0zM2 4h5v13H2zM9 9h5v8H9zM16 1h5v16h-5z'],['Tolland','M0 2h22v6h-8v14H8V8H0z'],['Harrow','M0 2h6v7h10V2h6v20h-6v-7H6v7H0z'],['Muralis','M0 22V2l11 10L22 2v20h-6v-8l-5 5-5-5v8z'],['Ninefold','M0 2h6l10 12V2h6v20h-6L6 10v12H0z'],['Axbridge','M0 22C2 6 20 6 22 22h-5c-2-9-10-9-12 0z']];
+const logo=([n,d],i)=>`<li><svg viewBox="0 0 ${34+n.length*(i%5===1?14.5:11.6)} 26" style="width:${(34+n.length*(i%5===1?14.5:11.6))/1.95}%" role="img" aria-label="${n}"><path d="${d}" fill="currentColor"/><text x="29" y="20" font-size="22" font-weight="${[600,500,600,450][i%4]}" letter-spacing="${i%3?-.6:.6}">${i%5===1?n.toUpperCase():n}</text></svg></li>`;
+$('#logoA').innerHTML=mk.map(logo).join('');$('#logoB').innerHTML=[0,3,6,9,11].map(i=>logo(mk[i],i)).join('');
+
+/* ---------- calculator ---------- */
+const usd=n=>'$'+Math.round(n).toLocaleString('en-US'),val=i=>{const e=$('#'+i),v=parseFloat(e.value);return Number.isFinite(v)?clampN(v,+e.min,+e.max):0};const shownTot={v:0};
+function calc(){const hrs=val('shifts')*val('days')*52*8*val('wage'),a=val('gates')*hrs,b=val('spot')*hrs,c=val('chk')*val('days')*52*val('det')*.02*75;
+  const s=[a*.5,b*.25,c*.5],t=s[0]+s[1]+s[2],base=a+b+c;s.forEach((v,i)=>$('#s'+(i+1)).textContent=usd(v));$('#pct').textContent=base?Math.round(t/base*100):0;
+  const d=$('#det');d.style.setProperty('--p',(d.value-1)/9*100+'%');$('#detv').textContent=d.value+' of 10';
+  if(G&&!calm)G.to(shownTot,{v:t,duration:.6,overwrite:true,onUpdate:()=>$('#tot').textContent=usd(shownTot.v)});else $('#tot').textContent=usd(t)}
+$('#cf').addEventListener('input',calc);calc();
+$('#mf').onsubmit=e=>{e.preventDefault();e.target.querySelector('output').textContent='Thanks. This is a demo, so no email was sent.';e.target.reset()};
+$('#tf').onsubmit=e=>{e.preventDefault();e.target.querySelector('output').textContent='Looks good. This is a demo form, so your details were not sent.';e.target.reset()};
+
+/* ---------- carousel ---------- */
+const mods=[['At the gate','Let trucks check themselves in','Cameras match the truck and trailer to the booking before it stops, and flag anything that does not fit so the guard only handles exceptions.','gate'],['In the yard','See where every trailer stands','Each move updates the map by itself. Search a trailer number and walk straight to it, with no evening yard check.','stack'],['At the dock','Keep the right trailer at the door','Doors, loads and drivers share one queue, so the next trailer is moving before the last one is empty.','dock'],['Across sites','Run every yard by one set of rules','Compare turn times, dwell and door use between locations, and copy what works to the rest.','aerial']];
+$('#rail').innerHTML=mods.map(m=>`<article class="mod"><img src="img/${m[3]}.webp" alt="" loading="lazy"><span class="lab">${m[0]}</span><h3>${m[1]}</h3><p>${m[2]}</p><a class="btn white" href="#contact">Ask about this</a></article>`).join('');
+$('#tabs').innerHTML=mods.map(m=>`<button class="btn tab" role="tab" type="button">${m[0]}</button>`).join('');
+const cards=$$('.mod'),tabs=$$('#tabs .tab'),rail=$('#rail');let at=0;
+function pick(i,move=true){at=clampN(i,0,cards.length-1);cards.forEach((c,k)=>c.classList.toggle('on',k===at));tabs.forEach((t,k)=>t.setAttribute('aria-selected',k===at));$('#prev').disabled=at===0;$('#next').disabled=at===cards.length-1;
+  if(move){const g=parseFloat(getComputedStyle(rail).paddingLeft),small=innerWidth<=800,w=small?cards[0].offsetWidth:Math.min(innerWidth*.302,580);rail.scrollTo({left:at*(w+20),behavior:calm?'auto':'smooth'})}}
+cards.forEach((c,i)=>c.addEventListener('click',()=>i!==at&&pick(i)));tabs.forEach((t,i)=>t.onclick=()=>pick(i));$('#prev').onclick=()=>pick(at-1);$('#next').onclick=()=>pick(at+1);
+rail.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();pick(at+1)}if(e.key==='ArrowLeft'){e.preventDefault();pick(at-1)}});
+let rt;rail.addEventListener('scroll',()=>{if(innerWidth>800)return;clearTimeout(rt);rt=setTimeout(()=>pick(Math.round(rail.scrollLeft/(cards[0].offsetWidth+20)),false),120)},{passive:true});pick(0,false);
+
+/* ---------- questions ---------- */
+const qa={Technology:[['What does Haulyard actually do?','It keeps a live record of every truck and trailer on your site, using cameras at the gate, in the lanes and at the doors, and turns that record into check-ins, moves and alerts.'],['How is this different from yard management software?','Most yard software waits for someone to type in a move. Here the move is seen first and the record follows, so the map stays right even on a busy night.'],['What happens when a camera misreads a plate?','The truck is held as an exception and a person confirms it from the picture. The correction is saved with the visit.']],Value:[['Where do the savings come from?','Mainly from fewer hours at the gate, fewer empty trips by yard drivers and fewer detention bills you cannot check. The calculator above shows each part.'],['Can I try it on one gate first?','Yes. One gate is the usual starting point, and nothing else in the yard needs to change.']],Setup:[['Do we need new hardware?','Existing cameras can be reused where the view is good enough. A site walk shows which ones.'],['Will it connect to our transport system?','Bookings and status updates can be passed both ways, so people keep working in the tools they know.']],Daily_use:[['Can one login cover several yards?','Yes. People see the sites they are responsible for and switch between them from the same map.'],['What do drivers need?','Nothing to install. Directions appear at the gate and can be sent as a text message.']]};
+$('#ft').innerHTML=Object.keys(qa).map(k=>`<button class="btn tab" role="tab" type="button" data-k="${k}">${k.replace('_',' ')}</button>`).join('');
+const faq=k=>{$$('#ft .tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===k));$('#fl').innerHTML=qa[k].map(([q,a],i)=>`<details ${i?'':'open'}><summary>${q}</summary><p>${a}</p></details>`).join('');window.ScrollTrigger&&ScrollTrigger.refresh()};
+$$('#ft .tab').forEach(b=>b.onclick=()=>faq(b.dataset.k));faq('Technology');
+document.fonts?.ready.then(()=>window.ScrollTrigger&&ScrollTrigger.refresh());
+}
+</script>
+
+</body>
+</html>
