@@ -1,237 +1,425 @@
 <!doctype html>
-<html lang="ko">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>공항 픽업·투어 예약 서버 로직 데모 — 환율 고정·마감 검증·부분 환불·권한 분리</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<style>
-:root{--ink:#14202b;--mut:#6b7783;--line:#e3e8ed;--bg:#fff;--soft:#f6f8fa;--ac:#0b6e6e;--acs:#e5f3f3;--bad:#b3261e;--ok:#1b7f45;--warn:#9a6700}
-*{box-sizing:border-box}
-body{margin:0;font-family:"Noto Sans KR",system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:14px;line-height:1.55}
-.demo{background:#14202b;color:#fff;font-size:12px;text-align:center;padding:6px 12px}
-header{display:flex;align-items:center;gap:16px;padding:14px 24px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.logo{font-weight:700;font-size:18px;letter-spacing:-.02em}.logo b{color:var(--ac)}
-nav{display:flex;gap:4px;margin-left:12px}
-nav button{border:0;background:none;padding:8px 14px;font:inherit;color:var(--mut);cursor:pointer;border-bottom:2px solid transparent}
-nav button.on{color:var(--ink);border-color:var(--ac);font-weight:700}
-.sp{flex:1}
-select,input{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 9px;background:#fff}
-select:focus,input:focus{outline:2px solid var(--acs);border-color:var(--ac)}
-main{max-width:1080px;margin:0 auto;padding:24px}
-.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:28px}
-@media(max-width:820px){.grid{grid-template-columns:1fr}}
-h1{font-size:22px;letter-spacing:-.02em;margin:0 0 4px}h2{font-size:15px;margin:0 0 10px}
-.sub{color:var(--mut);margin:0 0 20px}
-.f{display:grid;grid-template-columns:1fr 1fr;gap:12px}.f label{display:block;font-size:12px;color:var(--mut);margin-bottom:4px}.f .w{grid-column:1/-1}.f select,.f input{width:100%}
-.card{border:1px solid var(--line);border-radius:10px;padding:18px;background:#fff}
-.card+.card{margin-top:14px}
-.row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}.row:last-child{border:0}
-.row span:first-child{color:var(--mut)}
-.tot{font-size:20px;font-weight:700;color:var(--ac)}
-.btn{border:0;border-radius:8px;background:var(--ac);color:#fff;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer}
-.btn.g{background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:500}
-.btn.s{padding:5px 9px;font-size:12px;border-radius:6px}
-.btn:disabled{opacity:.4;cursor:not-allowed}
-.pay{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
-.pay label{border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center;cursor:pointer;font-size:12px}
-.pay input{display:none}.pay label.on{border-color:var(--ac);background:var(--acs);font-weight:700}
-.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--mut)}
-.tag.ok{background:#e4f4ea;color:var(--ok)}.tag.bad{background:#fbe9e7;color:var(--bad)}.tag.w{background:#fff3d6;color:var(--warn)}
-.msg{font-size:12.5px;padding:9px 11px;border-radius:8px;margin-top:10px}.msg.ok{background:#e4f4ea;color:var(--ok)}.msg.bad{background:#fbe9e7;color:var(--bad)}.msg.i{background:var(--soft);color:var(--mut)}
-table{width:100%;border-collapse:collapse;font-size:12.5px}th{text-align:left;color:var(--mut);font-weight:500;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
-.log{font-size:12px;color:var(--mut);max-height:190px;overflow:auto}.log div{padding:4px 0;border-bottom:1px dashed var(--line)}
-.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
-.mono{font-variant-numeric:tabular-nums}
-.hide{display:none!important}
-.lock{color:var(--mut);font-size:12px;padding:10px;border:1px dashed var(--line);border-radius:8px}
-</style>
-</head>
-<body>
-<div class="demo">결제·메시지는 시뮬레이션이며 실제 PG·알림톡·LINE과 연동되지 않습니다</div>
-<header>
-  <div class="logo">Haneul<b>Ride</b></div>
-  <nav><button id="tabC" class="on">고객 예약 / Booking</button><button id="tabA">관리자</button></nav>
-  <div class="sp"></div>
-  <select id="lang"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option><option value="tw">繁體中文</option><option value="cn">简体中文</option></select>
-  <select id="cur"><option>KRW</option><option>USD</option><option>JPY</option><option>TWD</option><option>CNY</option></select>
-</header>
-<main>
-<section id="cust">
-  <h1 id="tTitle"></h1><p class="sub" id="tSub"></p>
-  <div class="grid">
-    <div>
-      <div class="card">
-        <div class="f">
-          <div class="w"><label id="lProd"></label><select id="prod"></select></div>
-          <div><label id="lDate"></label><input type="date" id="date" value="2026-12-03" min="2026-11-27"></div>
-          <div><label id="lTime"></label><input type="time" id="time" value="14:30"></div>
-          <div><label id="lTrip"></label><select id="trip"></select></div>
-          <div></div>
-          <div><label id="lPax"></label><input type="number" id="pax" min="1" max="12" value="2"></div>
-          <div><label id="lLug"></label><input type="number" id="lug" min="0" max="12" value="3"></div>
-        </div>
-      </div>
-      <div class="card">
-        <h2 id="lPayM"></h2>
-        <div class="pay" id="pay"></div>
-        <button class="btn" id="book" style="width:100%"></button>
-        <div id="bmsg"></div>
-      </div>
-    </div>
-    <div>
-      <div class="card" id="quote"></div>
-      <div class="card">
-        <h2 id="lSrv"></h2>
-        <p class="sub" style="margin-bottom:10px" id="tSrv"></p>
-        <button class="btn g s" id="tamper"></button>
-        <div id="smsg"></div>
-      </div>
-    </div>
-  </div>
-</section>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AirportTour - 공항 픽업과 현지 투어 예약</title><meta name="description" content="해외 공항 픽업과 현지 투어를 5개 언어와 6개 통화로 예약하고, 예약할 때의 환율로 결제와 환불 금액을 고정하는 예약 웹"><style>@font-face{font-family:Pretendard;src:url(pretendard.woff2) format("woff2");font-weight:45 920;font-display:swap}
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+:root{--p:#1656e8;--pd:#1045c4;--pl:#eaf1fe;--nv:#15305f;--ink:#0f172a;--sub:#4d5a72;--ln:#e1e6ef;--rd:#c62c3c;--gr:#167a45;--hero:url(hero.jpg);--paris:url(paris.jpg);--santorini:url(santorini.jpg);--london:url(london.jpg);--tokyo:url(tokyo.jpg)}
+body{font:500 16px/1.55 Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background:#fff;letter-spacing:-.02em;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}:lang(ja){font-family:Pretendard,"Hiragino Sans","Yu Gothic",Meiryo,"Noto Sans JP",sans-serif;letter-spacing:0;word-break:normal}:lang(zh-Hant){font-family:Pretendard,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;letter-spacing:0;word-break:normal}:lang(zh-Hans){font-family:Pretendard,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;letter-spacing:0;word-break:normal}:lang(en){letter-spacing:-.012em}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}button{border:0;background:none;cursor:pointer;text-align:inherit}button:disabled{cursor:not-allowed}a{color:inherit;text-decoration:none}svg{display:block;flex:none}ul,ol{list-style:none}h1,h2,h3{line-height:1.35;letter-spacing:-.035em}small{font-size:inherit}:focus-visible{outline:2.500px solid #6d9bff;outline-offset:2px}input[type=checkbox],input[type=radio]{width:19px;height:19px;accent-color:var(--p);flex:none}
+.in{max-width:1449px;margin:0 auto;padding:0 24px}.b{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 18px;border-radius:10px;font-weight:600;border:1px solid transparent;white-space:nowrap}.b:disabled{opacity:.45}.b.pr{background:var(--p);color:#fff}.b.pr:hover:not(:disabled){background:var(--pd)}.b.ln{background:#fff;border-color:#d2d9e6}.b.ln:hover:not(:disabled){background:#f3f7ff}.b.rd{background:var(--rd);color:#fff}.bg2{width:100%;min-height:54px;font-size:18px;white-space:normal}.ib{width:38px;height:38px;border-radius:9px;display:inline-grid;place-items:center;flex:none}.ib:hover:not(:disabled){background:#eef2f9}.ib:disabled{opacity:.3}.nt{color:var(--sub);font-size:15px}.er{color:var(--rd);font-weight:600;font-size:15px}.rw{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.ck{display:flex!important;align-items:center;gap:9px;font-weight:500}.r2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.em{text-align:center;padding:52px 12px;color:var(--sub)}.em .b{margin-top:14px}
+header{position:sticky;top:0;z-index:20;background:#fff;height:64px}header .in{display:flex;align-items:center;height:100%;max-width:1536px;padding:0 42px 0 45px}.lgo{display:flex;align-items:center;gap:9px}.lgo b{font-size:27px;letter-spacing:-.035em;color:#12264d;line-height:1}header nav{display:flex;gap:49px;margin-left:80px;font-size:17px;white-space:nowrap}header nav a:hover,header nav [aria-current]{color:var(--p)}.mb,.mo{display:none!important}.hr{margin-left:auto;display:flex;align-items:center;gap:30px;font-size:17px}.sl2{position:relative;display:flex;align-items:center;gap:8px}.sl2 select{appearance:none;field-sizing:content;border:0;background:none;padding:4px 22px 4px 0;margin-right:-21px;cursor:pointer}.sl2 svg:last-child{pointer-events:none}.lgn{height:40px;padding:0 20px;border-radius:12px;background:#f0f3f9;border:1px solid #e3e8f2;font-weight:600;color:var(--nv);margin-left:6px;white-space:nowrap;max-width:130px;overflow:hidden;text-overflow:ellipsis}.lgn:hover{background:#e4ebf7}
+.hero{height:414px;color:#fff;background:#263e5c var(--hero) center top/cover no-repeat}.hero .in{max-width:1536px;padding:34px 83px}.hero p{font-size:18.500px;font-weight:600}.hero h1{font-size:50px;font-weight:700;line-height:1.2;margin:9px 0 14px;letter-spacing:-.04em}.hero .sub{font-size:19px;font-weight:500;line-height:1.48}
+.sb{position:relative;margin-top:-117px;filter:drop-shadow(0 8px 22px #1a2f5f1c)}.tb{height:64px;display:flex}.tb>div{position:relative;background:#fff;border-radius:22px 22px 0 0;padding:14px 16px 0 22px;display:flex;width:560px}.tb>div:after{content:"";position:absolute;left:100%;bottom:0;width:22px;height:22px;background:radial-gradient(circle at 100% 0,#0000 21.500px,#fff 22px)}.tb button{flex:1;height:54px;border-radius:12px;background:#f0f3f9;display:flex;align-items:center;justify-content:center;gap:11px;font-size:19px;font-weight:600;position:relative;z-index:1;white-space:nowrap}.tb button[aria-selected=true]{background:var(--p);color:#fff}
+.sb form{background:#fff;border-radius:0 24px 24px 24px;padding:28px 28px 27px 29px;display:grid;grid-template-columns:316px 296px 290px 194px 158px;justify-content:space-between;gap:12px}.fd{display:flex;align-items:center;gap:17px;width:100%;height:72px;border:1.500px solid #dfe4ee;border-radius:13px;padding:0 19px;color:var(--nv);cursor:pointer;position:relative;background:#fff;text-align:left}.fd:hover,.fd:focus-within{border-color:#9dbcf8}.fd span{flex:1;min-width:0;color:var(--ink)}.fd small{display:block;font-size:15px;line-height:1.5}.fd b,.fd input,.fd select{display:block;width:100%;font-weight:600;font-size:18px;line-height:27px;height:27px;border:0;background:none;outline:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.03em}.fd input{font-weight:500}.fd input::placeholder{color:#6b7689}.fd select{appearance:none;cursor:pointer}.fd.sl:after{content:"";width:9px;height:9px;border:solid var(--ink);border-width:0 2.200px 2.200px 0;transform:rotate(45deg);margin:-5px 5px 0 0;pointer-events:none}.go{height:72px;border-radius:13px;background:var(--p);color:#fff;font-size:19px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap}.go:hover{background:var(--pd)}
+.dz{position:relative;min-width:0}#zl,.pp{position:absolute;z-index:12;top:calc(100% + 7px);left:0;background:#fff;border:1px solid var(--ln);border-radius:15px;box-shadow:0 16px 44px #16294f2e;padding:8px}#zl{width:100%;min-width:280px}#zl button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:9px}#zl button:hover,#zl button:focus{background:var(--pl)}#zl svg{color:var(--p)}#zl small{margin-left:auto;color:var(--sub);font-size:14px}#zl .nt{padding:10px 12px}.pp{width:346px;padding:16px}.cm{display:flex;align-items:center;justify-content:space-between;font-size:18px;margin-bottom:6px}.cw,.cg{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}.cw span{font-size:13.500px;color:var(--sub);padding:4px 0}.cg button{height:42px;border-radius:9px;text-align:center;line-height:1.2}.cg b{font-weight:600;font-size:16px}.cg button:hover:not(:disabled){background:var(--pl)}.cg button:disabled{color:#a7afbf}.cg [aria-pressed=true]{background:var(--p)!important;color:#fff!important}.cg small{display:block;font-size:12.500px;color:var(--gr)}.cg small.lw{color:var(--rd)}.cg :disabled small{color:#8d96a8}.cg [aria-pressed=true] small{color:#fff}.tm{display:flex;align-items:center;gap:9px;border-top:1px solid var(--ln);margin-top:9px;padding-top:12px}.tm small{color:var(--sub);font-size:14px}.pp>.b{width:100%;margin-top:10px}
+select:not(.fd select,.sl2 select),.r2 input,.cd input:not([type=checkbox]):not([type=radio]),.cd textarea,dialog input,.if input{height:44px;border:1px solid #d2d9e6;border-radius:10px;padding:0 12px;background:#fff;font-weight:500}.cd textarea{width:100%;height:auto;padding:9px 12px;resize:vertical}
+.bn{display:grid;grid-template-columns:347px 349px 364px 1fr;padding:30px 0 0 23px}.bn li{display:flex;align-items:center;gap:19px;color:var(--nv);position:relative;min-height:50px}.bn li+li:before{content:"";position:absolute;left:-30px;top:4px;height:46px;border-left:1px solid var(--ln)}.bn b{display:block;font-size:19px;color:var(--ink);letter-spacing:-.035em;line-height:1.45}.bn span{font-size:16px;color:var(--sub);line-height:1.45;letter-spacing:-.035em}
+.sec{margin-top:49px}.hd{display:flex;align-items:center;gap:16px;margin-bottom:20px;flex-wrap:wrap}.hd h2{font-size:31px;margin-right:auto}.hd>a{display:flex;align-items:center;gap:6px;color:var(--p);font-weight:600;font-size:18px}.tg,.cg2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}.tc{position:relative;border-radius:16px;background:#fff;box-shadow:0 2px 12px #1a2f5f1a;overflow:hidden}.tc>a:hover h3{color:var(--p)}.tc>a>div:last-child{padding:13px 20px 15px}.ph{height:147px;background-size:cover;background-position:center}.i-paris-core{background-image:var(--paris)}.i-santorini-day{background-image:var(--santorini)}.i-london-city{background-image:var(--london)}.i-fuji-hakone{background-image:var(--tokyo)}.i-paris-night{background-image:linear-gradient(#1b1f52b3,#e07b4a4d),var(--paris);background-size:100%,165%;background-position:center,82% 100%}.i-santorini-sunset{background-image:linear-gradient(#f0913b80,#d8467040),var(--santorini);background-size:100%,150%;background-position:center,100% 100%}.i-london-walk{background-image:var(--london);background-size:150%;background-position:20% 100%}.i-tokyo-city{background-image:var(--tokyo);background-size:170%;background-position:100% 100%}.tc h3{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tc p,.rt{display:flex;align-items:center;gap:5px;font-size:16px;color:var(--sub);margin:4px 0 5px;white-space:nowrap}.tc p b,.rt b{color:var(--ink);font-weight:500}.tc p span,.rt span{margin:0 5px}.tc p svg,.rt svg{fill:#f9b11a;color:#f9b11a}.tc strong{font-weight:500;font-size:17px}.tc strong b{font-size:24px;letter-spacing:-.03em}.pl{position:absolute;left:16px;top:15px;background:#ffffffeb;border-radius:15px;font-size:15px;font-weight:700;line-height:28px;padding:0 18px;pointer-events:none}.hb{position:absolute;right:13px;top:10px;width:35px;height:35px;border-radius:50%;background:#33415f99;color:#fff;display:grid;place-items:center}.hb:hover{background:#33415fd9}.hb[aria-pressed=true] svg{fill:#ff5468;color:#ff5468}
+.cg2 a{display:flex;gap:16px;align-items:center;border:1px solid var(--ln);border-radius:16px;padding:12px}.cg2 a:hover{border-color:#9dbcf8}.cg2 .ph{width:96px;height:82px;border-radius:11px;flex:none}.cg2 h3{font-size:19px}.cg2 p{font-size:15px;color:var(--sub);line-height:1.45}
+footer{margin-top:70px;border-top:1px solid var(--ln);background:#f7f9fc}footer .in{display:flex;align-items:center;justify-content:space-between;min-height:96px;gap:14px;flex-wrap:wrap}footer .lgo b{font-size:21px}footer .lgo svg{width:26px}footer nav{display:flex;gap:28px;color:var(--sub)}footer nav a:hover{color:var(--p)}
+.pg{padding-top:30px}.pg>h1{font-size:30px;margin-bottom:18px}.nr{max-width:840px}.cp{margin:0 0 24px}.cp .tb{height:56px}.cp .tb>div{padding-top:8px;border:solid var(--ln);border-width:1px 1px 0}.cp .tb>div:after{display:none}.cp form{border:1px solid var(--ln);padding:20px}.cp .tb button{height:48px}.cp{filter:none}.cp .tb{position:relative;z-index:1;margin-bottom:-1px}.op2{display:flex;align-items:center;gap:14px 20px;flex-wrap:wrap;margin-bottom:26px}.sg{display:flex;background:#f0f3f9;border-radius:12px;padding:4px}.sg button{height:40px;padding:0 17px;border-radius:9px;font-weight:600;white-space:nowrap}.sg [aria-pressed=true]{background:#fff;color:var(--p);box-shadow:0 1px 5px #1a2f5f26}.op2>label,.so,.hd>label:not(.ck),.on label{display:flex;align-items:center;gap:8px;font-weight:600}.op2 .b b{font-weight:600}.hd h2 small{color:var(--p);font-size:24px}.ride .hd p{color:var(--sub)}
+.vl{display:grid;gap:13px}.vl>li{display:grid;grid-template-columns:168px 210px minmax(0,1fr) 190px;gap:26px;align-items:center;border:1px solid var(--ln);border-radius:17px;padding:18px 26px}.vl .no{background:#f8f9fb}.vl .no .car,.vl .no .vi{opacity:.5}.vl h3{font-size:21px}.vl .vi p{color:var(--sub)}.vl .er{grid-column:3/-1}.vp{text-align:right}.vp strong{display:block;font-size:27px;letter-spacing:-.03em;margin-bottom:5px}.vp .b{width:100%}.vl+.nt{display:flex;gap:8px;align-items:center;margin-top:15px}.ln2 li{display:flex;justify-content:space-between;gap:14px;font-size:15.500px;line-height:1.85;color:var(--sub)}.ln2 b{font-weight:600;color:var(--ink);white-space:nowrap}.ln2 .ds b{color:var(--gr)}.zs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
+.td{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:34px;align-items:start}.bk{display:inline-flex;align-items:center;gap:4px;color:var(--sub);margin-bottom:12px}.bk:hover{color:var(--p)}.bp{position:relative}.ph.bg{height:380px;border-radius:20px}.ph.bg.i-paris-core,.ph.bg.i-santorini-day,.ph.bg.i-london-city,.ph.bg.i-fuji-hakone{background-position:40% 100%;background-size:auto 130%}.td h1{font-size:31px;margin-top:20px}.rt{font-size:17px;flex-wrap:wrap}.td h2{font-size:20px;margin:24px 0 8px}.cs{display:flex;flex-wrap:wrap;gap:9px}.cs li{background:#f0f3f9;border-radius:10px;padding:8px 15px;font-weight:600}.bkx,.cd{border:1px solid var(--ln);border-radius:18px;padding:20px 22px;background:#fff}.bkx{display:grid;gap:13px;box-shadow:0 8px 28px #1a2f5f14;position:sticky;top:80px}.bkx label,.cd label,dialog label{display:block;font-weight:600;font-size:15px}.bkx select,.cd label input:not([type]),.cd label input[type=email],.cd label input[type=number],.r2 input,dialog input,.cd label select{width:100%;display:block;margin-top:5px;font-size:16px}.lf{font-weight:600;color:var(--p)}.tt{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--ln);padding-top:10px;margin-top:8px;font-weight:600}.tt strong{font-size:26px;letter-spacing:-.03em}.bkx .ln2+.tt{margin-top:-4px}
+.cd+.cd,.py form>*+*{margin-top:14px}.py .cd{display:grid;gap:13px}.py form h2,.su h2,.bc h2{margin:0;font-size:20px}.py label small{color:var(--sub);font-weight:500}.pm{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.pm label{position:relative}.pm input{position:absolute;opacity:0}.pm span{display:block;text-align:center;border:1.500px solid #d2d9e6;border-radius:11px;padding:12px 6px;cursor:pointer;font-size:16px}.pm :checked+span{border-color:var(--p);background:var(--pl);color:var(--pd)}.pm :focus-visible+span{outline:2.500px solid #6d9bff;outline-offset:2px}.ce{text-align:center}dl div{display:flex;gap:14px;line-height:1.6;padding:3px 0}dt{width:112px;flex:none;color:var(--sub)}dd{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}dd svg{margin-top:4px;color:var(--p)}.lk{display:flex;gap:7px;align-items:center;font-size:15px;color:var(--nv)}.lk:has(.rf){flex-wrap:wrap}.lk svg{color:var(--p)}.ho2{background:var(--pl);border-radius:10px;padding:9px 12px;flex-wrap:nowrap}.ho2 b{font-variant-numeric:tabular-nums}.rf{margin-left:auto;color:var(--gr)}.su{position:sticky;top:80px}
+.bc{display:grid;gap:11px}.bc+.bc,.lo,.nr .cd+.cd{margin-top:14px}.bh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.bh p{color:var(--sub)}.st{display:inline-block;border-radius:15px;padding:3px 13px;font-size:14.500px;font-weight:600;white-space:nowrap;background:#eceff5;color:#4d5a72}.s-ok{background:#e1edff;color:#1347bb}.s-wait{background:#fdf0d7;color:#8a5200}.s-done{background:#e0f4e8;color:#12643a}.wt{background:#fdf6e8;border-radius:10px;padding:10px 13px;color:#7a4a00;font-weight:600;font-size:15px}.ok{text-align:center;margin-bottom:20px}.ok svg{margin:0 auto 6px;color:var(--gr)}.ok h1{font-size:29px}.ok p{color:var(--sub)}.ce2{justify-content:center;margin-top:18px}.lo h2{font-size:20px}.lo .r2{margin:10px 0 14px}.fh{font-size:20px;margin-bottom:10px}details+details{margin-top:9px!important}summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:600;font-size:17px;list-style:none}summary::-webkit-details-marker{display:none}[open] summary svg{transform:rotate(180deg)}details p{margin-top:9px;color:var(--sub)}details+.lo{margin-top:26px!important}
+.on{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--ln);margin-bottom:22px}.on nav{display:flex;gap:4px;overflow-x:auto}.on nav a{padding:12px 15px;font-weight:600;white-space:nowrap;border-bottom:3px solid transparent;color:var(--sub)}.on nav [aria-current]{color:var(--p);border-color:var(--p)}.on label{padding-bottom:8px}.op .hd h2{font-size:25px}.op .hd p{color:var(--sub)}.op .hd h2:has(+p){margin-right:4px}.op .hd p{margin-right:auto}.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:17px}.kp li{border:1px solid var(--ln);border-radius:15px;padding:13px 20px}.kp span{color:var(--sub)}.kp b{display:block;font-size:27px;letter-spacing:-.03em;line-height:1.3}.kp .al{border-color:#f0c2c8;background:#fff6f7}.kp .al b{color:var(--rd)}.fl{display:flex;gap:9px;margin-bottom:12px;flex-wrap:wrap}.qx{flex:1;min-width:240px;max-width:440px;display:flex;align-items:center;gap:8px;border:1px solid #d2d9e6;border-radius:10px;padding:0 12px;height:44px}.qx:focus-within{border-color:var(--p)}.qx input{border:0!important;outline:0;flex:1;min-width:0;background:none;height:100%}.tw{overflow-x:auto;border:1px solid var(--ln);border-radius:15px}table{width:100%;border-collapse:collapse;font-size:15.500px}th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--ln);white-space:nowrap}tbody tr:last-child>*{border-bottom:0}thead th{background:#f7f9fc;color:var(--sub);font-weight:600;font-size:14.500px}tbody th{font-weight:600}tbody th a{color:var(--p);text-decoration:underline;text-underline-offset:3px}td small,.sc th small{display:block;color:var(--sub);font-size:13.500px;font-weight:500}.wr{white-space:normal;min-width:210px}.un{color:var(--rd);font-weight:600}.sc td{vertical-align:top;padding:8px;min-width:128px}.sc td a{display:block;background:var(--pl);color:#1347bb;border-radius:8px;padding:5px 9px;font-size:14px;font-weight:600;white-space:normal}.sc td a+a{margin-top:5px}.sc td a.un{background:#fdeaec;color:var(--rd)}.st2{display:grid;grid-template-columns:440px minmax(0,1fr);gap:14px}.st2 .cd{margin:0}.st2 .cg button{height:50px}.op h3{font-size:17px;margin-bottom:8px}.if{display:flex;gap:8px;margin-top:8px}.if input{width:130px}td .if{margin:0}td .if input{height:38px}td .b{min-height:38px}.st2 .nt,.tw+.nt{margin-top:11px}.lg li{display:grid;grid-template-columns:142px 66px 1fr;gap:12px;padding:8px 0;border-bottom:1px solid var(--ln);font-size:15px}.lg li:last-child{border:0}.lg time{color:var(--sub)}.lg b{font-weight:600}.dv li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0}.dv small{display:block;color:var(--sub);font-size:14px}.dv .b{min-height:38px}.op .td>div>.b{margin-top:14px}.op .cd label+label{margin-top:10px}.op .td .rw{margin-top:8px}
+dialog{margin:auto;border:0;border-radius:20px;padding:27px;width:min(440px,calc(100vw - 28px));box-shadow:0 24px 70px #0f234a55;color:var(--ink)}dialog::backdrop{background:#0f234a80}dialog h2{font-size:22px;padding-right:36px;margin-bottom:8px}dialog label{margin-top:11px}dialog .nt{margin:10px 0}dialog .rw{margin-top:18px}dialog .cx{position:absolute;right:17px;top:20px}.lx{display:block;text-align:center;margin-top:14px;color:var(--p);font-weight:600}.q{font-size:18px;margin-top:10px}.q b{color:var(--p)}
+.to{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#14244a;color:#fff;border-radius:12px;padding:12px 20px;opacity:0;visibility:hidden;transition:.2s;z-index:60;width:max-content;max-width:calc(100vw - 24px)}.to.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
+@media(max-width:1440px){.sb form{grid-template-columns:1.15fr 1.05fr 1.1fr .72fr auto;justify-content:stretch}.go{padding:0 22px}.fd{gap:12px;padding:0 14px}.fd b,.fd input,.fd select{font-size:16.500px}.bn{grid-template-columns:repeat(4,auto);justify-content:space-between;padding-left:8px;gap:20px}.bn li+li:before{left:-12px}.bn span{font-size:15px}.hero .in{padding:34px 48px}header nav{gap:30px;margin-left:44px}}
+@media(max-width:1180px){.sb form{grid-template-columns:1fr 1fr}.go{grid-column:1/-1;height:60px}.bn{grid-template-columns:1fr 1fr}.bn li+li:before{display:none}.tg,.cg2{grid-template-columns:1fr 1fr}header nav{gap:22px;margin-left:30px;font-size:16px}.hr{gap:18px;font-size:16px}.td{grid-template-columns:minmax(0,1fr) 360px;gap:22px}.vl>li{grid-template-columns:130px minmax(0,1fr) 170px;gap:16px 20px}.vl .ln2{grid-column:1/-1;grid-row:2}.vl .er{grid-column:3}.hero{background-position:70% top}}
+@media(max-width:960px){.mb{display:inline-grid!important;order:-1;margin-left:-8px}header .in{padding:0 14px}header nav{display:none;position:absolute;left:0;right:0;top:64px;background:#fff;box-shadow:0 14px 30px #1a2f5f26;flex-direction:column;gap:0;margin:0;padding:6px 14px 12px}.nv header nav{display:flex}header nav a{padding:12px 8px}.mo{display:block!important}.td,.st2{grid-template-columns:minmax(0,1fr)}.bkx,.su{position:static}.py .su{order:-1}.hero{background-image:linear-gradient(90deg,#263e5ce6,#263e5c66),var(--hero)}.hero .in{padding:30px 24px}}
+@media(max-width:600px){.in{padding:0 16px}.lgo b{font-size:18.500px}header .lgo svg{width:22px}.hr{gap:5px;font-size:14.500px}.hr .sl2>svg:first-child{display:none}.sl2 select{max-width:76px;padding-right:18px;margin-right:-17px}.sl2{gap:2px}.lgn{padding:0 8px;margin:0;max-width:62px;font-size:14px;height:36px}.mb{width:32px}header .lgo{gap:5px}.hero{height:392px}.hero .in{padding:26px 18px}.hero p{font-size:16px}.hero h1{font-size:36px}.hero .sub{font-size:16px}.sb{margin-top:-104px}.tb>div{width:100%;padding:10px 10px 0}.tb>div:after{display:none}.tb button{font-size:15px;gap:6px;height:50px;white-space:normal;line-height:1.2}.tb button svg{width:20px}.sb form{grid-template-columns:minmax(0,1fr);border-radius:0 0 20px 20px;padding:14px;gap:9px}.fd{height:64px}.pp{width:min(346px,calc(100vw - 60px));padding:11px}.bn{grid-template-columns:1fr;padding-top:24px;gap:13px}.tg,.cg2{grid-template-columns:minmax(0,1fr)}.hd h2{font-size:24px}.pg>h1{font-size:25px}.sg{width:100%}.sg button{flex:1;padding:4px 6px;font-size:14.500px;text-align:center;white-space:normal;height:auto;min-height:42px;line-height:1.25}.vl>li{grid-template-columns:104px minmax(0,1fr);padding:15px;gap:12px}.vp{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px}.vp .b{width:auto}.vl .er{grid-column:1/-1}.ph.bg{height:210px}.td h1{font-size:25px}.bkx,.cd{padding:16px}.py .r2,.lo .r2{grid-template-columns:minmax(0,1fr)}.pm{grid-template-columns:1fr 1fr}dt{width:94px}.kp{grid-template-columns:1fr 1fr 1fr;gap:7px}.kp li{padding:10px 11px}.kp b{font-size:21px}.kp span{font-size:13.500px}.lg li{grid-template-columns:1fr auto;gap:2px 10px}.lg span{grid-column:1/-1}.qx{min-width:100%}.on label{width:100%}.on select{flex:1}footer .in{padding:18px 16px}footer nav{gap:18px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body><header></header><main></main><footer></footer><dialog></dialog><div class="to" role="status" aria-live="polite"></div><script>const IC={"car": "<path d=\"M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2\" /> <circle cx=\"7\" cy=\"17\" r=\"2\" /> <path d=\"M9 17h6\" /> <circle cx=\"17\" cy=\"17\" r=\"2\" />", "tour": "<path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\" /> <circle cx=\"12\" cy=\"13\" r=\"3\" />", "plane": "<path d=\"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2\" />", "pin": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\" /> <circle cx=\"12\" cy=\"10\" r=\"3\" />", "cal": "<path d=\"M8 2v3\" /> <path d=\"M16 2v3\" /> <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /> <path d=\"M3 9h18\" />", "user": "<circle cx=\"12\" cy=\"8\" r=\"5\" /> <path d=\"M20 21a8 8 0 0 0-16 0\" />", "search": "<path d=\"m21 21-4.34-4.34\" /> <circle cx=\"11\" cy=\"11\" r=\"8\" />", "shield": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /> <path d=\"m9 12 2 2 4-4\" />", "head": "<path d=\"M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3\" />", "star": "<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z\" />", "heart": "<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\" />", "down": "<path d=\"m6 9 6 6 6-6\" />", "left": "<path d=\"m15 18-6-6 6-6\" />", "right": "<path d=\"m9 18 6-6-6-6\" />", "arrow": "<path d=\"M5 12h14\" /> <path d=\"m12 5 7 7-7 7\" />", "globe": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\" /> <path d=\"M2 12h20\" />", "menu": "<path d=\"M4 5h16\" /> <path d=\"M4 12h16\" /> <path d=\"M4 19h16\" />", "x": "<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 6v6l4 2\" />", "lock": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /> <path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />", "check": "<path d=\"M20 6 9 17l-5-5\" />", "okc": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m16 9-5.5 5.5L8 12\" />", "dl": "<path d=\"M12 15V3\" /> <path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /> <path d=\"m7 10 5 5 5-5\" />"};
+/* 예약 엔진: 요금, 환율 고정, 좌석, 환불, 권한 규칙이 모두 여기에 있다. 화면은 금액을 계산하지 않고 이 엔진에 묻는다. */
+(function(r,f){typeof module==='object'&&module.exports?module.exports=f():r.Core=f()})(typeof self!=='undefined'?self:this,function(){
+const HR=36e5,DAY=864e5;
+/* 통화: 소수 자릿수. 금액은 모두 최소 단위 정수(센트, 원)로 다룬다 */
+const CUR={USD:{d:2,s:'$'},KRW:{d:0,s:'₩'},JPY:{d:0,s:'¥'},EUR:{d:2,s:'€'},TWD:{d:0,s:'NT$'},CNY:{d:2,s:'CN¥'}};
+const RATE={USD:10000,KRW:13800000,JPY:1500000,EUR:8600,TWD:315000,CNY:71500}; /* 1달러당, 10000배 정수 */
+const conv=(c,cur,r)=>{const n=c*r*10**CUR[cur].d,d=1e6;return Math.floor((2*n+d)/(2*d))};
+const fmt=(a,cur)=>{const{d,s}=CUR[cur],n=Math.abs(a)/10**d;return(a<0?'-':'')+s+n.toLocaleString('en-US',{minimumFractionDigits:d&&a%10**d?d:0,maximumFractionDigits:d})};
+/* 현지 시각 → UTC. 서머타임도 시간대 정보로 맞춘다 */
+const off=(t,tz)=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'}).formatToParts(t).map(x=>[x.type,+x.value]));return Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second)-Math.floor(t/1e3)*1e3};
+const utc=(d,t,tz)=>{const[y,m,k]=d.split('-').map(Number),[h,i]=t.split(':').map(Number),g=Date.UTC(y,m-1,k,h,i);let r=g-off(g,tz);r=g-off(r,tz);return r};
+const ymd=(t,tz)=>new Date(t+off(t,tz)).toISOString().slice(0,10);
+const VEH=[{id:'sedan',pax:3,bag:3},{id:'suv',pax:5,bag:5},{id:'van',pax:9,bag:9}];
+const Z=(id,ko,en,ja,tw,cn,km,min,a,b,c)=>({id,n:{ko,en,ja,tw,cn},km,min,p:[a,b,c].map(x=>x*100)});
+const AP=[
+ {id:'ICN',city:'seoul',tz:'Asia/Seoul',n:{ko:'인천공항 (ICN)',en:'Incheon Airport (ICN)',ja:'仁川空港 (ICN)',tw:'仁川機場 (ICN)',cn:'仁川机场 (ICN)'},z:[Z('md','명동·을지로','Myeongdong','明洞・乙支路','明洞・乙支路','明洞・乙支路',62,70,52,66,89),Z('gn','강남·서초','Gangnam','江南・瑞草','江南・瑞草','江南・瑞草',66,80,56,70,94),Z('hd','홍대·신촌','Hongdae','弘大・新村','弘大・新村','弘大・新村',54,60,48,62,84),Z('js','잠실·송파','Jamsil','蚕室・松坡','蠶室・松坡','蚕室・松坡',72,85,59,74,98),Z('sd','인천 송도','Songdo','松島','松島','松岛',28,35,34,44,62)]},
+ {id:'CDG',city:'paris',tz:'Europe/Paris',n:{ko:'파리 샤를드골공항 (CDG)',en:'Paris CDG Airport (CDG)',ja:'パリ シャルル・ド・ゴール空港 (CDG)',tw:'巴黎戴高樂機場 (CDG)',cn:'巴黎戴高乐机场 (CDG)'},z:[Z('p1','파리 1~8구 중심가','Central Paris (1st-8th)','パリ中心部 (1〜8区)','巴黎市中心 (1-8區)','巴黎市中心 (1-8区)',32,55,74,92,118),Z('p2','파리 9~20구','Paris 9th-20th','パリ 9〜20区','巴黎 9-20區','巴黎 9-20区',28,50,70,88,112),Z('dl','마른라발레','Marne-la-Vallée','マルヌ・ラ・ヴァレ','馬恩河谷','马恩河谷',42,50,79,98,126)]},
+ {id:'JTR',city:'santorini',tz:'Europe/Athens',n:{ko:'산토리니공항 (JTR)',en:'Santorini Airport (JTR)',ja:'サントリーニ空港 (JTR)',tw:'聖托里尼機場 (JTR)',cn:'圣托里尼机场 (JTR)'},z:[Z('fr','피라','Fira','フィラ','費拉','费拉',6,15,32,41,55),Z('oi','이아','Oia','イア','伊亞','伊亚',16,30,44,55,72),Z('im','이메로비글리','Imerovigli','イメロヴィグリ','伊莫洛維里','伊莫洛维里',9,20,36,46,61)]},
+ {id:'LHR',city:'london',tz:'Europe/London',n:{ko:'런던 히스로공항 (LHR)',en:'London Heathrow (LHR)',ja:'ロンドン ヒースロー空港 (LHR)',tw:'倫敦希斯洛機場 (LHR)',cn:'伦敦希思罗机场 (LHR)'},z:[Z('wm','웨스트민스터·소호','Westminster & Soho','ウェストミンスター・ソーホー','西敏・蘇活','威斯敏斯特・苏活',27,60,82,102,134),Z('kc','킹스크로스','King\'s Cross','キングス・クロス','國王十字','国王十字',31,65,86,106,139),Z('cw','카나리워프','Canary Wharf','カナリー・ワーフ','金絲雀碼頭','金丝雀码头',42,80,98,121,158)]},
+ {id:'HND',city:'tokyo',tz:'Asia/Tokyo',n:{ko:'도쿄 하네다공항 (HND)',en:'Tokyo Haneda (HND)',ja:'東京 羽田空港 (HND)',tw:'東京羽田機場 (HND)',cn:'东京羽田机场 (HND)'},z:[Z('sj','신주쿠','Shinjuku','新宿','新宿','新宿',24,40,64,81,108),Z('sb','시부야','Shibuya','渋谷','澀谷','涩谷',20,35,61,77,103),Z('as','아사쿠사·우에노','Asakusa & Ueno','浅草・上野','淺草・上野','浅草・上野',22,35,62,78,104)]}];
+const CITY={seoul:{ko:'서울',en:'Seoul',ja:'ソウル',tw:'首爾',cn:'首尔'},paris:{ko:'파리',en:'Paris',ja:'パリ',tw:'巴黎',cn:'巴黎'},santorini:{ko:'산토리니',en:'Santorini',ja:'サントリーニ',tw:'聖托里尼',cn:'圣托里尼'},london:{ko:'런던',en:'London',ja:'ロンドン',tw:'倫敦',cn:'伦敦'},tokyo:{ko:'도쿄',en:'Tokyo',ja:'東京',tw:'東京',cn:'东京'}};
+const TZ={paris:'Europe/Paris',santorini:'Europe/Athens',london:'Europe/London',tokyo:'Asia/Tokyo',seoul:'Asia/Seoul'};
+const TOUR=[
+ {id:'paris-core',c:'paris',top:1,p:8900,h:8,day:1,cap:14,at:'09:00',star:4.9,rv:1248,lg:['ko','en'],n:{ko:'파리 시내 핵심 투어',en:'Paris City Highlights',ja:'パリ市内ハイライトツアー',tw:'巴黎市區精華一日遊',cn:'巴黎市区精华一日游'},s:['eiffel','seine','louvre','mont']},
+ {id:'santorini-day',c:'santorini',top:1,p:11900,h:8,cap:10,at:'09:30',star:4.8,rv:932,lg:['en','ko'],n:{ko:'산토리니 일일 투어',en:'Santorini Day Tour',ja:'サントリーニ1日ツアー',tw:'聖托里尼一日遊',cn:'圣托里尼一日游'},s:['fira','oia','wine','beach']},
+ {id:'london-city',c:'london',top:1,p:9900,h:8,day:1,cap:16,at:'09:00',star:4.9,rv:2315,lg:['ko'],n:{ko:'런던 시티투어 (한국어 가이드)',en:'London City Tour (Korean guide)',ja:'ロンドン市内ツアー (韓国語ガイド)',tw:'倫敦城市之旅 (韓語導遊)',cn:'伦敦城市之旅 (韩语导游)'},s:['bigben','bridge','palace','market']},
+ {id:'fuji-hakone',c:'tokyo',top:1,p:12900,h:10,cap:18,at:'07:30',star:4.8,rv:1576,lg:['ko','en','ja'],n:{ko:'후지산 & 하코네 투어',en:'Mt. Fuji & Hakone Tour',ja:'富士山・箱根ツアー',tw:'富士山與箱根之旅',cn:'富士山与箱根之旅'},s:['fuji','pagoda','ashi','onsen']},
+ {id:'paris-night',c:'paris',p:6400,h:3,cap:12,at:'19:00',star:4.7,rv:684,lg:['ko','en'],n:{ko:'파리 야경 & 센강 유람선',en:'Paris by Night & Seine Cruise',ja:'パリ夜景とセーヌ川クルーズ',tw:'巴黎夜景與塞納河遊船',cn:'巴黎夜景与塞纳河游船'},s:['seine','eiffel','bridge']},
+ {id:'santorini-sunset',c:'santorini',p:7900,h:5,cap:8,at:'15:00',star:4.9,rv:517,lg:['en'],n:{ko:'이아 마을 석양 투어',en:'Oia Sunset Tour',ja:'イアの夕日ツアー',tw:'伊亞夕陽之旅',cn:'伊亚夕阳之旅'},s:['oia','beach','wine']},
+ {id:'london-walk',c:'london',p:4900,h:3,cap:15,at:'14:00',star:4.6,rv:403,lg:['ko','en'],n:{ko:'웨스트민스터 산책 투어',en:'Westminster Walking Tour',ja:'ウェストミンスター散策ツアー',tw:'西敏區步行導覽',cn:'威斯敏斯特步行导览'},s:['bigben','palace']},
+ {id:'tokyo-city',c:'tokyo',p:7200,h:6,cap:14,at:'10:00',star:4.7,rv:861,lg:['ko','ja'],n:{ko:'도쿄 전통 골목 투어',en:'Old Tokyo Neighborhood Tour',ja:'東京 下町めぐりツアー',tw:'東京老街巡禮',cn:'东京老街巡礼'},s:['pagoda','market','onsen']}];
+const tour=id=>TOUR.find(t=>t.id===id),apt=id=>AP.find(a=>a.id===id);
+const bad=(e,x)=>({err:e,...x}),int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b,okD=d=>/^\d{4}-\d\d-\d\d$/.test(d||'')&&!isNaN(Date.parse(d)),okT=t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(t||'');
+const night=t=>{const h=+t.slice(0,2);return h>=22||h<6};
+/* 투어 잔여석: 하루 정원 - 다른 경로 판매분(예시) - 이 사이트 예약 - 결제 중인 좌석 */
+const ext=(T,d)=>{let h=7;for(const c of T.id+d)h=(h*31+c.charCodeAt(0))>>>0;return h%11===0?T.cap:h%(T.cap-2)};
+function left(S,id,d,now,skip){const T=tour(id);if(!T||(S.shut[id]||[]).includes(d))return 0;let n=(S.cap[id]||T.cap)-Math.min(ext(T,d),S.cap[id]||T.cap);for(const b of S.bk)if(b.r.k==='tour'&&b.r.id===id&&b.r.date===d&&b.st!=='cx')n-=b.r.ad+b.r.ch;for(const k in S.hold){const h=S.hold[k];if(k!==skip&&h.r.k==='tour'&&h.r.id===id&&h.r.date===d&&h.exp>now)n-=h.r.ad+h.r.ch}return Math.max(0,n)}
+const startOf=r=>r.k==='tour'?utc(r.date,tour(r.id).at,TZ[tour(r.id).c]):utc(r.date,r.time,apt(r.ap).tz);
+const CUT={ride:6*HR,tour:24*HR};
+/* 요금: 항목별 금액을 통화로 바꿀 때 누적값으로 나눠 합계와 항목의 합이 늘 같다 */
+function quote(S,r,cur,now,o={}){if(!CUR[cur])return bad('cur');const L=[];let pick;
+ if(r.k==='ride'){const a=apt(r.ap),z=a&&a.z.find(z=>z.id===r.zone);if(!a)return bad('ap');if(!z)return bad('zone');if(!okD(r.date)||!okT(r.time))return bad('date');if(!['in','out','both'].includes(r.dir))return bad('dir');if(!int(r.pax,1,20)||!int(r.bag,0,20)||!int(r.seat,0,3))return bad('pax');const i=VEH.findIndex(v=>v.id===r.veh),v=VEH[i];if(!v)return bad('veh');if(r.pax>v.pax||r.bag>v.bag)return bad('small');
+  const n=[[r.time,startOf(r)]];if(r.dir==='both'){if(!okD(r.date2)||!okT(r.time2))return bad('date2');const s=utc(r.date2,r.time2,a.tz);if(s<=n[0][1])return bad('back');n.push([r.time2,s])}
+  L.push(['ride',z.p[i]*n.length]);const ng=n.filter(x=>night(x[0])).length;if(ng)L.push(['night',Math.round(z.p[i]*.2)*ng]);if(r.seat)L.push(['seat',800*r.seat*n.length]);if(n.length>1)L.push(['both',-Math.round(L.reduce((s,x)=>s+x[1],0)*.1)]);pick=n[0][1]}
+ else if(r.k==='tour'){const T=tour(r.id);if(!T)return bad('tour');if(!okD(r.date))return bad('date');if(!int(r.ad,1,20)||!int(r.ch,0,20))return bad('pax');if(!T.lg.includes(r.lg))return bad('lang');const m=left(S,r.id,r.date,now,o.skip);if(m<r.ad+r.ch)return bad('sold',{left:m});L.push(['adult',T.p*r.ad]);if(r.ch)L.push(['child',Math.round(T.p*.7)*r.ch]);if(r.pu)L.push(['hotel',1500]);pick=startOf(r)}
+ else return bad('k');
+ if(pick-now<CUT[r.k])return bad(pick<=now?'past':'cut');
+ const rate=o.rate||S.rate[cur],usd=L.reduce((s,x)=>s+x[1],0);let a=0,c=0;const li=L.map(([k,u])=>{a+=u;const t=conv(a,cur,rate),z=t-c;c=t;return[k,z]});return{usd,cur,rate,amt:c,li,at:pick}}
+/* 이 인원과 짐에 맞는 차량만 요금과 함께 돌려준다 */
+const rides=(S,r,cur,now)=>VEH.map(v=>({v,q:quote(S,{...r,veh:v.id},cur,now)}));
+const HOLD=15*6e4;
+/* 환불: 픽업은 24시간 전 100%, 6시간 전 50%. 투어는 72시간 전 100%, 24시간 전 50% */
+const POL={ride:[[24,100],[6,50]],tour:[[72,100],[24,50]]};
+const pct=(b,now)=>{const h=(b.at-now)/HR;for(const[a,p]of POL[b.r.k])if(h>=a)return p;return 0};
+const back=(b,now)=>Math.max(0,Math.floor(b.paid*pct(b,now)/100)-b.ref);
+const log=(S,who,x,now)=>{S.log.unshift({at:now,who,x});S.log.length>400&&(S.log.length=400)};
+const nos=(S,now)=>'AT'+ymd(now,'Asia/Seoul').slice(2).replace(/-/g,'')+'-'+String(++S.seq).padStart(4,'0');
+const txt=(x,n=80)=>String(x??'').trim().slice(0,n),mail=x=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x);
+const PAY=['card','alipay','wechat','krcard','kakao','bank'];
+const find=(S,no)=>S.bk.find(b=>b.no===String(no||'').trim().toUpperCase());
+const see=b=>b&&{...b,memo:undefined,hist:undefined};
+const busy=(b)=>{const L=[];if(b.r.k==='tour'){L.push([b.at,b.at+tour(b.r.id).h*HR]);return L}const z=apt(b.r.ap).z.find(z=>z.id===b.r.zone),d=(z.min+60)*6e4;L.push([b.at,b.at+d]);if(b.r.dir==='both'){const s=utc(b.r.date2,b.r.time2,apt(b.r.ap).tz);L.push([s,s+d])}return L};
+const clash=(S,b,d)=>S.bk.find(x=>x.no!==b.no&&x.drv===d&&x.st!=='cx'&&busy(x).some(p=>busy(b).some(q=>p[0]<q[1]&&q[0]<p[1])));
+const cityOf=b=>b.r.k==='tour'?tour(b.r.id).c:apt(b.r.ap).city;
+/* 고객 */
+const C={
+ hold(S,w,d,now){const q=quote(S,d.r,d.cur,now);if(q.err)return q;for(const k in S.hold)if(S.hold[k].exp<now||S.hold[k].w===w.id)delete S.hold[k];const id='h'+(++S.seq)+Math.random().toString(36).slice(2,8);S.hold[id]={w:w.id,r:d.r,cur:d.cur,rate:q.rate,exp:now+HOLD};return{id,exp:now+HOLD,q}},
+ book(S,w,d,now){const h=S.hold[d.hold];if(!h||h.w!==w.id)return bad('nohold');if(h.exp<now){delete S.hold[d.hold];return bad('exp')}const q=quote(S,h.r,h.cur,now,{rate:h.rate,skip:d.hold});if(q.err)return q;if(d.amt!==q.amt)return bad('amt',{amt:q.amt,cur:q.cur});const n=txt(d.n,40),m=txt(d.m,80).toLowerCase(),t=txt(d.t,30);if(!n||!mail(m)||t.replace(/\D/g,'').length<7)return bad('info');if(!PAY.includes(d.pay))return bad('pay');if(d.pay==='bank'&&q.at-now<48*HR)return bad('bank');
+  const b={no:nos(S,now),w:w.id,r:h.r,n,m,t,fl:txt(d.fl,10).toUpperCase(),ho:txt(d.ho,100),re:txt(d.re,200),lang:d.lang||'ko',pay:d.pay,cur:q.cur,rate:q.rate,usd:q.usd,amt:q.amt,li:q.li,at:q.at,paid:0,ref:0,st:'wait',drv:'',made:now,due:Math.min(now+24*HR,q.at-24*HR),hist:[]};delete S.hold[d.hold];if(d.pay!=='bank'){b.paid=b.amt;b.st='ok'}S.bk.unshift(b);log(S,'고객',`${b.no} 예약 접수 (${fmt(b.amt,b.cur)}, 1달러 ${h.rate/1e4} ${b.cur} 고정)`,now);return{no:b.no}},
+ find(S,w,d){const b=find(S,d.no);return b&&b.m===txt(d.m).toLowerCase()?{b:see(b)}:bad('nf')},
+ cancel(S,w,d,now){const b=find(S,d.no);if(!b||b.w!==w.id&&b.m!==txt(d.m).toLowerCase())return bad('nf');if(b.st==='cx')return bad('cxd');if(b.at<=now)return bad('past');const p=pct(b,now),r=back(b,now);if(d.see!==r)return bad('amt',{amt:r,cur:b.cur});b.ref+=r;b.st='cx';b.drv='';log(S,'고객',`${b.no} 고객 취소, ${p}% 기준 ${fmt(r,b.cur)} 환불`,now);return{r}},
+ login(S,w,d){const u=S.mem.find(m=>m.id===d.id&&m.pw===d.pw);if(!u)return bad('login');S.who[w.id]=u.id;return{n:u.n}},
+ logout(S,w){delete S.who[w.id];return{}},
+ like(S,w,d){const L=S.like[w.id]=S.like[w.id]||[];S.like[w.id]=L.includes(d.id)?L.filter(x=>x!==d.id):[...L,d.id];return{}}
+};
+/* 운영: full=전체 관리, op=운영 담당 */
+const FULL=['refund','rate','cap','shut'],ST={wait:'입금 대기',ok:'확정',done:'이용 완료',cx:'취소'};
+const A={
+ pay(S,w,d,now){const b=find(S,d.no);if(!b||b.st!=='wait')return bad('입금 대기 중인 예약이 아닙니다.');const a=d.amt;if(!int(a,1,1e12))return bad('입금액을 확인해 주세요.');if(b.paid+a>b.amt)return bad(`남은 금액은 ${fmt(b.amt-b.paid,b.cur)}입니다.`);b.paid+=a;if(b.paid===b.amt)b.st='ok';log(S,w.n,`${b.no} 입금 ${fmt(a,b.cur)} 확인${b.st==='ok'?', 예약 확정':', 일부 입금'}`,now);return{}},
+ drv(S,w,d,now){const b=find(S,d.no),v=S.drv.find(v=>v.id===d.d);if(!b||b.st!=='ok')return bad('확정된 예약에만 배정할 수 있습니다.');if(!d.d){b.drv='';log(S,w.n,`${b.no} 기사 배정 해제`,now);return{}}if(!v||v.c!==cityOf(b))return bad('이 도시의 기사가 아닙니다.');if(b.r.k==='ride'&&VEH.findIndex(x=>x.id===v.veh)<VEH.findIndex(x=>x.id===b.r.veh))return bad('예약한 차량보다 작은 차량입니다.');const x=clash(S,b,v.id);if(x)return bad(`${v.n} 기사는 같은 시간에 ${x.no} 일정이 있습니다.`);b.drv=v.id;log(S,w.n,`${b.no} ${v.n} 기사 배정`,now);return{}},
+ refund(S,w,d,now){const b=find(S,d.no),m=b&&b.paid-b.ref,a=d.amt,x=txt(d.x,100);if(!b||!m)return bad('환불할 금액이 없습니다.');if(!int(a,1,m))return bad(`환불할 수 있는 금액은 ${fmt(m,b.cur)}까지입니다.`);if(!x)return bad('환불 사유를 적어 주세요.');b.ref+=a;if(d.cx){b.st='cx';b.drv=''}log(S,w.n,`${b.no} ${fmt(a,b.cur)} ${a===m&&d.cx?'환불과 취소':d.cx?'환불, 예약 취소':'부분 환불'} (${x})`,now);return{}},
+ memo(S,w,d){const b=find(S,d.no);if(b)b.memo=txt(d.x,300);return{}},
+ done(S,w,d,now){const b=find(S,d.no);if(!b||b.st!=='ok'||b.at>now)return bad('이용 시간이 지난 확정 예약만 완료할 수 있습니다.');b.st='done';log(S,w.n,`${b.no} 이용 완료`,now);return{}},
+ rate(S,w,d,now){const r=Math.round(+d.v*1e4);if(!CUR[d.cur]||d.cur==='USD'||!(r>0&&r<1e9))return bad('환율을 확인해 주세요.');const o=S.rate[d.cur];if(r<o*.7||r>o*1.3)return bad('지금 환율과 30% 넘게 차이 납니다. 숫자를 확인해 주세요.');S.rate[d.cur]=r;log(S,w.n,`${d.cur} 환율 ${o/1e4} → ${r/1e4} (새 견적부터 적용)`,now);return{}},
+ cap(S,w,d,now){const T=tour(d.id);if(!T||!int(d.n,1,60))return bad('정원은 1명에서 60명까지입니다.');S.cap[d.id]=d.n;log(S,w.n,`${T.n.ko} 하루 정원 ${d.n}명`,now);return{}},
+ shut(S,w,d,now){const T=tour(d.id);if(!T||!okD(d.date))return bad('날짜를 골라 주세요.');const L=S.shut[d.id]=S.shut[d.id]||[],on=L.includes(d.date);S.shut[d.id]=on?L.filter(x=>x!==d.date):[...L,d.date].sort();log(S,w.n,`${T.n.ko} ${d.date} ${on?'판매 재개':'판매 마감'}`,now);return{}}
+};
+function act(S,w,op,d,now){const T=w.r==='a'?A:C;if(!Object.prototype.hasOwnProperty.call(T,op))return bad('할 수 없는 동작입니다.');if(w.r==='a'&&!['full','op'].includes(w.role))return bad('로그인이 필요합니다.');if(w.r==='a'&&w.role!=='full'&&FULL.includes(op))return bad('전체 관리 권한이 필요합니다.');return T[op](S,w,d||{},now)||{}}
+function tick(S,now){let n=0;for(const b of S.bk)if(b.st==='wait'&&b.due<now){b.st='cx';b.ref=b.paid;n++;log(S,'자동',`${b.no} 입금 기한이 지나 자동 취소${b.paid?`, ${fmt(b.paid,b.cur)} 환불`:''}`,now)}for(const k in S.hold)if(S.hold[k].exp<now){delete S.hold[k];n++}return n}
+function seed(now){const S={seq:1041,rate:{...RATE},shut:{},cap:{},hold:{},who:{},like:{me:['santorini-day']},mem:[{id:'demo',pw:'demo',n:'김하은',m:'haeun@example.com',t:'010-0000-2231'}],log:[],bk:[],
+ drv:[['d1','윤태호','seoul','van'],['d2','서지훈','seoul','suv'],['d3','Marc Petit','paris','van'],['d4','Julie Morel','paris','sedan'],['d5','Nikos Papas','santorini','suv'],['d6','Tom Hughes','london','van'],['d7','Amy Clarke','london','sedan'],['d8','佐藤 健','tokyo','van'],['d9','鈴木 彩','tokyo','suv']].map(([id,n,c,veh])=>({id,n,c,veh}))};
+ const D=n=>ymd(now+n*DAY,'Asia/Seoul'),B=(ago,n,m,t,pay,cur,r,o={})=>{const q=quote({...S,shut:{}},r,cur,now-ago*HR);if(q.err)throw Error(q.err+JSON.stringify(r));const b={no:'AT'+ymd(now-ago*HR,'Asia/Seoul').slice(2).replace(/-/g,'')+'-'+(++S.seq),w:o.w||'x',r,n,m,t,fl:o.fl||'',ho:o.ho||'',re:o.re||'',lang:o.lang||'en',pay,cur,rate:q.rate,usd:q.usd,amt:q.amt,li:q.li,at:q.at,paid:o.st==='wait'?o.paid||0:q.amt,ref:0,st:o.st||'ok',drv:o.drv||'',made:now-ago*HR,due:Math.min(now-ago*HR+24*HR,q.at-24*HR),hist:[],memo:o.memo||''};S.bk.unshift(b);log(S,'고객',`${b.no} 예약 접수 (${fmt(b.amt,b.cur)}, 1달러 ${b.rate/1e4} ${cur} 고정)`,b.made);return b};
+ const ride=(ap,zone,dir,d,time,pax,bag,veh,x={})=>({k:'ride',ap,zone,dir,date:D(d),time,pax,bag,veh,seat:0,...x});const tr=(id,d,ad,ch,lg,pu)=>{let k=d;while(ext(tour(id),D(k))>tour(id).cap-ad-ch)k++;return{k:'tour',id,date:D(k),ad,ch,lg,pu:pu?1:0}};
+ let b=B(24*9,'Oliver Grant','oliver@example.com','+44 20 0000 1180','card','USD',ride('ICN','gn','in',-1,'14:20',2,2,'sedan'),{fl:'AT208',ho:'강남역 근처 호텔',drv:'d2'});b.st='done';log(S,'박서윤',`${b.no} 이용 완료`,now-20*HR);
+ B(24*6,'田中 愛子','aiko@example.com','+81 3 0000 4410','card','JPY',ride('HND','sj','both',4,'23:10',4,4,'suv',{date2:D(9),time2:'08:30'}),{fl:'AT731',ho:'新宿駅 西口',lang:'ja',drv:'d9'});
+ b=B(24*5,'최민재','minjae@example.com','010-0000-7712','krcard','KRW',tr('paris-core',6,2,1,'ko',1),{lang:'ko',ho:'파리 1구 숙소',drv:'d3'});b.ref=Math.round(b.amt*.1);log(S,'한도윤',`${b.no} ${fmt(b.ref,'KRW')} 부분 환불 (픽업 지연 보상)`,now-30*HR);
+ B(24*4,'陳 怡君','yijun@example.com','+886 2 0000 5521','alipay','TWD',ride('LHR','wm','in',3,'06:40',6,6,'van'),{fl:'AT069',ho:'Westminster',lang:'tw'});
+ b=B(24*3,'Emma Wilson','emma@example.com','+1 212 000 3390','card','USD',tr('santorini-day',8,2,0,'en'));b.st='cx';b.ref=b.amt;log(S,'고객',`${b.no} 고객 취소, 100% 기준 ${fmt(b.amt,'USD')} 환불`,now-26*HR);
+ B(20,'王 伟','wangwei@example.com','+86 21 0000 8834','wechat','CNY',ride('CDG','p1','in',2,'10:15',3,3,'sedan'),{fl:'AT382',ho:'Rue de Rivoli',lang:'cn'});
+ B(9,'김하은','haeun@example.com','010-0000-2231','krcard','KRW',ride('HND','as','both',12,'22:40',2,2,'sedan',{date2:D(15),time2:'09:20',seat:1}),{w:'demo',fl:'AT711',ho:'아사쿠사역 근처',lang:'ko'});
+ B(7,'정유나','yuna@example.com','010-0000-9045','bank','KRW',tr('london-city',10,3,0,'ko'),{st:'wait',lang:'ko',paid:200000,memo:'나머지는 오늘 오후 입금 예정'});
+ B(3,'Lukas Braun','lukas@example.com','+49 30 0000 6617','bank','EUR',tr('fuji-hakone',14,2,0,'en',1),{st:'wait'});
+ S.log.sort((x,y)=>y.at-x.at);return S}
+return{CUR,RATE,conv,fmt,utc,ymd,VEH,AP,CITY,TOUR,TZ,CUT,POL,PAY,ST,FULL,tour,apt,left,quote,rides,pct,back,act,tick,seed,find,clash,cityOf,startOf,night,HOLD}});
+/* 한국어 | 영어 | 일본어 | 번체 | 간체 */
+const LANGS=[['ko','한국어'],['en','English'],['ja','日本語'],['tw','繁體中文'],['cn','简体中文']];
+const TX={};`
+ride|공항 픽업/샌딩|Airport transfer|空港送迎|機場接送|机场接送
+tours|투어/액티비티|Tours & activities|ツアー・アクティビティ|行程與活動|行程与活动
+cities|인기 도시|Cities|人気の都市|熱門城市|热门城市
+help|고객지원|Support|サポート|客服中心|客服中心
+login|로그인|Log in|ログイン|登入|登录
+logout|로그아웃|Log out|ログアウト|登出|退出登录
+my|내 예약|My bookings|予約確認|我的預約|我的预约
+eyebrow|해외 여행의 시작과 이동까지, 한 번에|From landing to exploring, all in one place|到着から観光まで、まとめて予約|從抵達到遊玩,一次搞定|从抵达到游玩,一站搞定
+h1|공항 픽업부터<br>현지 투어까지|From airport pickup<br>to local tours|空港送迎から<br>現地ツアーまで|從機場接送<br>到當地行程|从机场接送<br>到当地行程
+sub|낯선 공항에서도, 여행지에서도<br>편안하고 안전하게 이동하고 여행하세요.|Travel comfortably and safely,<br>from the airport to every stop.|初めての空港でも旅先でも<br>安心して快適に移動できます。|無論陌生機場或旅途中,<br>都能安心舒適地移動。|无论陌生机场或旅途中,<br>都能安心舒适地出行。
+ap|픽업 공항|Airport|空港|機場|机场
+dest|목적지|Destination|目的地|目的地|目的地
+destph|호텔, 숙소, 주소|Hotel or area|ホテル・エリア|飯店或區域|酒店或区域
+when|픽업 일시|Pickup time|お迎え日時|接送時間|接送时间
+pax|인원|Passengers|人数|人數|人数
+search|검색하기|Search|検索|搜尋|搜索
+b1|공항 픽업 전문|Airport transfer specialists|空港送迎専門|機場接送專家|机场接送专家
+b1s|도착 시간에 맞춘 안심 픽업|Timed to your flight arrival|到着時刻に合わせてお迎え|配合航班抵達時間|配合航班到达时间
+b2|검증된 드라이버|Verified drivers|審査済みドライバー|認證司機|认证司机
+b2s|현지 인증 드라이버로 안전하게|Licensed local drivers|現地の認定ドライバー|當地合格司機|当地持证司机
+b3|다양한 투어|A wide choice of tours|多彩なツアー|多元行程|丰富行程
+b3s|도시투어, 근교투어, 맞춤투어까지|City, day-trip and private tours|市内・郊外・貸切まで|市區、近郊與包團|市区、近郊与包团
+b4|한국어 고객지원|Support in your language|日本語サポート|中文客服|中文客服
+b4s|여행 전·중·후, 실시간으로 도와드려요|Before, during and after your trip|旅行前・中・後もサポート|旅途前中後全程協助|旅途前中后全程协助
+pop|인기 투어 & 액티비티|Popular tours & activities|人気のツアー&アクティビティ|熱門行程與活動|热门行程与活动
+all|전체 보기|View all|すべて見る|查看全部|查看全部
+from|{p} 부터|From {p}|{p} から|{p} 起|{p} 起
+day1|1일 투어|Full day|1日ツアー|一日遊|一日游
+hrs|약 {n}시간|About {n} hours|約{n}時間|約{n}小時|约{n}小时
+ppl|{n}명|{n}|{n}名|{n}人|{n}人
+in|공항에서 숙소로|Airport to hotel|空港から宿泊先へ|機場到住宿|机场到住宿
+out|숙소에서 공항으로|Hotel to airport|宿泊先から空港へ|住宿到機場|住宿到机场
+both|왕복 (10% 할인)|Round trip (10% off)|往復 (10%割引)|來回 (9折)|往返 (9折)
+back|돌아오는 일시|Return time|復路の日時|回程時間|回程时间
+bag|짐|Bags|荷物|行李|行李
+bags|{n}개|{n}|{n}個|{n}件|{n}件
+seat|어린이 좌석|Child seats|チャイルドシート|兒童座椅|儿童座椅
+pickcar|차량 선택|Choose a vehicle|車両を選ぶ|選擇車型|选择车型
+sedan|세단|Sedan|セダン|轎車|轿车
+suv|SUV|SUV|SUV|SUV|SUV
+van|밴|Van|バン|廂型車|面包车
+upto|최대 {a}명, 짐 {b}개|Up to {a} people, {b} bags|最大{a}名・荷物{b}個|最多{a}人、{b}件行李|最多{a}人、{b}件行李
+kmmin|{k}km, 약 {m}분|{k} km, about {m} min|{k}km、約{m}分|{k}公里,約{m}分鐘|{k}公里,约{m}分钟
+choose|예약하기|Book|予約する|預約|预约
+local|현지 시각 기준|Local time|現地時刻|當地時間|当地时间
+wait60|비행기가 늦어도 60분까지 무료로 기다립니다.|Free waiting for 60 minutes after landing.|到着後60分まで無料でお待ちします。|航班抵達後免費等候60分鐘。|航班到达后免费等候60分钟。
+l_ride|차량 요금|Vehicle fare|車両料金|車資|车费
+l_night|야간 할증 (22시~6시, 20%)|Night surcharge (22:00-06:00, 20%)|深夜割増 (22時〜6時、20%)|夜間加價 (22:00-06:00, 20%)|夜间加价 (22:00-06:00, 20%)
+l_seat|어린이 좌석|Child seats|チャイルドシート|兒童座椅|儿童座椅
+l_both|왕복 할인 (10%)|Round-trip discount (10%)|往復割引 (10%)|來回折扣 (10%)|往返折扣 (10%)
+l_adult|성인|Adults|大人|成人|成人
+l_child|어린이 (만 2~11세, 30% 할인)|Children (2-11, 30% off)|子ども (2〜11歳、30%割引)|兒童 (2-11歲, 7折)|儿童 (2-11岁, 7折)
+l_hotel|숙소 픽업|Hotel pickup|宿泊先送迎|住宿接送|住宿接送
+total|합계|Total|合計|總計|合计
+adult|성인|Adults|大人|成人|成人
+child|어린이|Children|子ども|兒童|儿童
+guide|안내 언어|Guide language|ガイド言語|導覽語言|导览语言
+hotel|숙소 픽업 추가|Add hotel pickup|宿泊先送迎を追加|加購住宿接送|加购住宿接送
+date|날짜|Date|日付|日期|日期
+left|잔여 {n}석|{n} left|残り{n}席|剩{n}位|剩{n}位
+full|마감|Full|満席|額滿|满员
+start|출발 {t}|Departs {t}|{t}出発|{t}出發|{t}出发
+course|둘러보는 곳|What you will see|見どころ|行程亮點|行程亮点
+city|도시|City|都市|城市|城市
+anycity|모든 도시|All cities|すべての都市|所有城市|所有城市
+kw|투어 이름|Tour name|ツアー名|行程名稱|行程名称
+kwph|야경, 후지산|Night view, Mt. Fuji|夜景、富士山|夜景、富士山|夜景、富士山
+anyday|날짜 전체|Any date|日付指定なし|不限日期|不限日期
+sort|정렬|Sort by|並べ替え|排序|排序
+s_pop|인기순|Popular|人気順|人氣|人气
+s_low|낮은 가격순|Price: low to high|料金が安い順|價格低到高|价格低到高
+s_star|평점순|Rating|評価順|評分|评分
+liked|찜한 투어만|Saved only|お気に入りのみ|僅看收藏|只看收藏
+none|조건에 맞는 투어가 없습니다.|No tours match your search.|条件に合うツアーがありません。|沒有符合條件的行程。|没有符合条件的行程。
+pay|예약 정보와 결제|Details & payment|予約情報とお支払い|預約資料與付款|预约信息与付款
+name|예약자 이름|Full name|お名前|姓名|姓名
+email|이메일|Email|メール|電子郵件|电子邮箱
+phone|연락처|Phone|電話番号|電話|电话
+flight|항공편|Flight number|便名|航班編號|航班号
+hotelat|숙소 이름이나 주소|Hotel name or address|宿泊先の名前・住所|住宿名稱或地址|住宿名称或地址
+req|요청 사항|Requests|ご要望|備註|备注
+opt|선택|optional|任意|選填|选填
+paym|결제 수단|Payment method|お支払い方法|付款方式|付款方式
+p_card|해외 카드|International card|海外カード|海外信用卡|海外信用卡
+p_alipay|Alipay|Alipay|Alipay|支付寶|支付宝
+p_wechat|WeChat Pay|WeChat Pay|WeChat Pay|微信支付|微信支付
+p_krcard|국내 카드|Korean card|韓国カード|韓國信用卡|韩国信用卡
+p_kakao|간편결제|Mobile wallet|スマホ決済|行動支付|手机钱包
+p_bank|계좌이체|Bank transfer|銀行振込|銀行轉帳|银行转账
+bankn|24시간 안에 전액이 확인되면 확정됩니다.|Confirmed once the full amount arrives within 24 hours.|24時間以内に全額の入金を確認すると確定します。|24小時內確認全額入帳後即確定。|24小时内确认全额到账后即确定。
+lock|환율 고정: 1달러 = {r}|Rate locked: US$1 = {r}|為替レート固定: 1ドル = {r}|匯率已鎖定: 1美元 = {r}|汇率已锁定: 1美元 = {r}
+hold|이 금액과 좌석을 {t} 동안 잡아 두었습니다.|Price and seats held for {t}.|この料金と席を {t} 確保しています。|已為您保留價格與座位 {t}。|已为您保留价格与座位 {t}。
+policy|취소 안내|Cancellation|キャンセル規定|取消規定|取消规定
+pol_ride|24시간 전까지 전액, 6시간 전까지 50%를 돌려드립니다.|Full refund up to 24 hours before, 50% up to 6 hours before.|24時間前まで全額、6時間前まで50%を返金します。|24小時前全額退款,6小時前退50%。|24小时前全额退款,6小时前退50%。
+pol_tour|72시간 전까지 전액, 24시간 전까지 50%를 돌려드립니다.|Full refund up to 72 hours before, 50% up to 24 hours before.|72時間前まで全額、24時間前まで50%を返金します。|72小時前全額退款,24小時前退50%。|72小时前全额退款,24小时前退50%。
+agree|취소 안내를 확인했습니다.|I have read the cancellation policy.|キャンセル規定を確認しました。|我已閱讀取消規定。|我已阅读取消规定。
+paynow|{p} 결제하기|Pay {p}|{p} を支払う|支付 {p}|支付 {p}
+booknow|{p} 예약 접수|Reserve for {p}|{p} で予約する|預約 {p}|预约 {p}
+sim|데모라서 실제로 결제되지 않습니다.|Demo only. You will not be charged.|デモのため実際の決済は行われません。|示範網站,不會實際扣款。|演示网站,不会实际扣款。
+done|예약이 확정되었습니다|Your booking is confirmed|予約が確定しました|預約已確認|预约已确认
+donew|예약을 접수했습니다|We have received your booking|予約を受け付けました|已收到您的預約|已收到您的预约
+duei|{d}까지 {p}을 입금해 주세요.|Please transfer {p} by {d}.|{d} までに {p} をお振り込みください。|請於 {d} 前匯入 {p}。|请于 {d} 前汇入 {p}。
+no|예약번호|Booking no.|予約番号|預約編號|预约编号
+view|예약 보기|View booking|予約を見る|查看預約|查看预约
+st_wait|입금 대기|Awaiting payment|入金待ち|待付款|待付款
+st_ok|확정|Confirmed|確定|已確認|已确认
+st_done|이용 완료|Completed|利用済み|已完成|已完成
+st_cx|취소|Cancelled|キャンセル|已取消|已取消
+driver|담당 기사|Driver|担当ドライバー|司機|司机
+drvno|이용 전날까지 알려드립니다.|We will let you know by the day before.|前日までにご案内します。|最晚前一天通知。|最晚前一天通知。
+cancel|예약 취소|Cancel booking|予約をキャンセル|取消預約|取消预约
+cxq|지금 취소하면 {p}을 돌려드립니다 ({n}%).|Cancel now and {p} will be refunded ({n}%).|今キャンセルすると {p} を返金します ({n}%)。|現在取消將退還 {p} ({n}%)。|现在取消将退还 {p} ({n}%)。
+keep|돌아가기|Go back|戻る|返回|返回
+cxd|예약을 취소했습니다.|Your booking was cancelled.|予約をキャンセルしました。|已取消預約。|已取消预约。
+refd|환불 {p}|Refunded {p}|返金 {p}|已退款 {p}|已退款 {p}
+paid|결제 {p}|Paid {p}|支払い済み {p}|已付款 {p}|已付款 {p}
+lookup|예약 조회|Find a booking|予約を検索|查詢預約|查询预约
+lookn|예약번호와 이메일로 찾을 수 있습니다.|Use your booking number and email.|予約番号とメールで検索できます。|請輸入預約編號與電子郵件。|请输入预约编号与电子邮箱。
+find|조회|Find|検索|查詢|查询
+nobk|아직 예약이 없습니다.|No bookings yet.|まだ予約がありません。|尚無預約。|暂无预约。
+id|아이디|ID|ID|帳號|账号
+pw|비밀번호|Password|パスワード|密碼|密码
+demoid|예시 계정: demo / demo|Sample account: demo / demo|サンプル: demo / demo|範例帳號: demo / demo|示例账号: demo / demo
+faq|자주 묻는 질문|FAQ|よくある質問|常見問題|常见问题
+q1|비행기가 늦게 도착하면 어떻게 하나요?|What if my flight is late?|飛行機が遅れたら?|航班延誤怎麼辦?|航班延误怎么办?
+q2|결제한 뒤 환율이 바뀌면 금액도 바뀌나요?|Will the price change if rates move after I pay?|支払い後に為替が変わったら料金も変わりますか?|付款後匯率變動會影響金額嗎?|付款后汇率变动会影响金额吗?
+a2|아니요. 예약할 때의 환율로 고정되어 결제와 환불 금액이 바뀌지 않습니다.|No. The rate is fixed when you book, for both payment and refunds.|いいえ。予約時のレートで固定され、支払いも返金も変わりません。|不會。匯率於預約時鎖定,付款與退款金額都不變。|不会。汇率在预约时锁定,付款与退款金额都不变。
+q3|밤늦게 도착해도 픽업이 되나요?|Do you run late at night?|深夜でも送迎できますか?|深夜也可以接送嗎?|深夜也可以接送吗?
+a3|네. 24시간 운행하며 현지 시각 22시부터 6시까지는 20% 할증이 붙습니다.|Yes, around the clock. A 20% surcharge applies from 22:00 to 06:00 local time.|はい、24時間運行です。現地時刻22時〜6時は20%割増になります。|可以,24小時服務。當地時間22:00至06:00加收20%。|可以,24小时服务。当地时间22:00至06:00加收20%。
+q4|취소하면 얼마를 돌려받나요?|How much is refunded if I cancel?|キャンセルするといくら返金されますか?|取消可退多少?|取消可退多少?
+e_zone|목적지를 목록에서 골라 주세요.|Choose a destination from the list.|目的地をリストから選んでください。|請從清單選擇目的地。|请从列表选择目的地。
+e_small|인원이나 짐이 많아 탈 수 없습니다.|Too small for your group or bags.|人数または荷物が定員を超えています。|人數或行李超過上限。|人数或行李超过上限。
+e_past|이미 지난 시간입니다.|This time has passed.|過ぎた時刻です。|時間已過。|时间已过。
+e_cut|예약 마감이 지났습니다. 픽업은 6시간 전, 투어는 24시간 전까지 예약할 수 있습니다.|Booking has closed. Book transfers 6 hours and tours 24 hours ahead.|受付終了です。送迎は6時間前、ツアーは24時間前まで予約できます。|已截止。接送需提前6小時、行程需提前24小時。|已截止。接送需提前6小时、行程需提前24小时。
+e_back|돌아오는 시간이 출발보다 빠릅니다.|The return must be after the first ride.|復路は往路より後にしてください。|回程須晚於去程。|回程须晚于去程。
+e_sold|남은 좌석이 {n}석입니다.|Only {n} seats left.|残席は{n}席です。|僅剩{n}位。|仅剩{n}位。
+e_exp|결제 시간이 지나 좌석이 풀렸습니다. 다시 선택해 주세요.|Your hold expired. Please choose again.|確保時間が過ぎました。もう一度お選びください。|保留時間已過,請重新選擇。|保留时间已过,请重新选择。
+e_amt|금액이 바뀌었습니다. 새 금액을 확인해 주세요: {p}|The price has changed. Please check the new amount: {p}|金額が変わりました。新しい金額をご確認ください: {p}|金額已變更,請確認: {p}|金额已变更,请确认: {p}
+e_info|이름, 이메일, 연락처를 확인해 주세요.|Check your name, email and phone.|お名前・メール・電話番号をご確認ください。|請確認姓名、電子郵件與電話。|请确认姓名、电子邮箱与电话。
+e_bank|출발 48시간 전부터는 계좌이체를 쓸 수 없습니다.|Bank transfer is not available within 48 hours.|48時間以内の予約では銀行振込を利用できません。|出發前48小時內無法使用轉帳。|出发前48小时内无法使用转账。
+e_nf|일치하는 예약이 없습니다.|No matching booking.|一致する予約がありません。|找不到符合的預約。|找不到符合的预约。
+e_login|아이디나 비밀번호가 맞지 않습니다.|Wrong ID or password.|IDまたはパスワードが違います。|帳號或密碼錯誤。|账号或密码错误。
+e_agree|취소 안내를 확인해 주세요.|Please confirm the cancellation policy.|キャンセル規定をご確認ください。|請確認取消規定。|请确认取消规定。
+e_date|날짜와 시간을 골라 주세요.|Choose a date and time.|日時を選んでください。|請選擇日期與時間。|请选择日期与时间。
+e_x|처리하지 못했습니다. 다시 시도해 주세요.|Something went wrong. Please try again.|処理できませんでした。もう一度お試しください。|處理失敗,請再試一次。|处理失败,请再试一次。
+p_eiffel|에펠탑|Eiffel Tower|エッフェル塔|艾菲爾鐵塔|埃菲尔铁塔
+p_seine|센강 유람선|Seine cruise|セーヌ川クルーズ|塞納河遊船|塞纳河游船
+p_louvre|루브르 광장|Louvre courtyard|ルーヴル広場|羅浮宮廣場|卢浮宫广场
+p_mont|몽마르트르|Montmartre|モンマルトル|蒙馬特|蒙马特
+p_fira|피라 마을|Fira|フィラ|費拉|费拉
+p_oia|이아 마을|Oia|イア|伊亞|伊亚
+p_wine|와이너리|Winery|ワイナリー|酒莊|酒庄
+p_beach|화산 해변|Volcanic beach|火山ビーチ|火山海灘|火山海滩
+p_bigben|빅벤|Big Ben|ビッグ・ベン|大笨鐘|大本钟
+p_bridge|강변 다리|Riverside bridge|川沿いの橋|河畔橋樑|河畔桥梁
+p_palace|궁전 앞 광장|Palace square|宮殿前広場|宮殿廣場|宫殿广场
+p_market|전통 시장|Local market|市場|傳統市場|传统市场
+p_fuji|후지산 전망대|Mt. Fuji viewpoint|富士山展望台|富士山展望台|富士山观景台
+p_pagoda|오층탑|Five-story pagoda|五重塔|五重塔|五重塔
+p_ashi|호수 유람선|Lake cruise|湖の遊覧船|遊湖船|游湖船
+p_onsen|온천 마을|Hot spring town|温泉街|溫泉街|温泉街
+`.trim().split('\n').forEach(l=>{const[k,...v]=l.split('|');TX[k]=v;if(v.length!==5)throw Error('번역 '+k)});
+/* ===== 공통 ===== */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),N=n=>Number(n).toLocaleString('en-US');
+const I=(n,s=20,w=1.9)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;
+const Q=new URLSearchParams(location.search),HOLD=Q.has('hold'),HT=Date.parse('2026-12-17T05:00:00Z'),now=()=>HOLD?HT:Date.now();
+const ls={g(k){try{return localStorage.getItem(k)}catch(e){return null}},s(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const P=Core.fmt,F2=(a)=>P(a,U.cur);
+/* ===== 저장: 탭끼리 같은 예약을 본다 ===== */
+const KEY='airtour1',bc=window.BroadcastChannel?new BroadcastChannel(KEY):null;let S;
+const get=()=>{const j=HOLD?null:ls.g(KEY);if(j)try{S=JSON.parse(j)}catch(e){}if(!S)S=Core.seed(now())},put=()=>{if(!HOLD)ls.s(KEY,JSON.stringify(S));bc&&bc.postMessage(1)};
+const me=()=>({r:'c',id:'me'}),ad=()=>({r:'a',role:U.role,n:U.role==='full'?'한도윤':'박서윤'});
+const ca=(op,d)=>{get();const r=Core.act(S,me(),op,d,now());put();return r},aa=(op,d,ok)=>{get();const r=Core.act(S,ad(),op,d,now());put();draw();toast(r.err||ok);return r};
+const mem=()=>S.mem.find(m=>m.id===S.who.me),mine=()=>S.bk.filter(b=>b.w==='me'||S.who.me&&b.w===S.who.me);
+/* ===== 화면 상태 ===== */
+const nd=n=>Core.ymd(now()+n*864e5,'Asia/Seoul'),sat=(()=>{let n=21;while(new Date(nd(n)+'T00:00Z').getUTCDay()!==6)n++;return nd(n)})();
+const U={lang:ls.g('air-l')||'ko',cur:ls.g('air-c')||'USD',tab:'ride',role:'full',f:{ap:'ICN',zone:'',zq:'',dir:'in',date:sat,time:'09:00',date2:nd(27),time2:'09:00',pax:2,bag:2,seat:0},t:{c:'',q:'',date:'',pax:2,sort:'pop',like:0},o:{q:'',st:'',k:''},h:null,ci:{}};
+if(!TX.ride||!LANGS.some(l=>l[0]===U.lang))U.lang='ko';if(!Core.CUR[U.cur])U.cur='USD';
+const T=(k,o)=>{let s=(TX[k]||[k])[LANGS.findIndex(l=>l[0]===U.lang)];if(o)for(const x in o)s=s.replace('{'+x+'}',o[x]);return s},L=n=>n[U.lang];
+const WD={ko:'일월화수목금토',ja:'日月火水木金土',tw:'日一二三四五六',cn:'日一二三四五六'},dd=d=>{const t=new Date(d+'T00:00Z'),w=t.getUTCDay();return d.replace(/-/g,'.')+` (${U.lang==='en'?['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][w]:WD[U.lang][w]})`};
+const dt=(t,tz='Asia/Seoul')=>{const d=new Date(t+(Core.utc?0:0)),p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(d).map(x=>[x.type,x.value]));return`${p.year}.${p.month}.${p.day} ${p.hour}:${p.minute}`};
+const er=q=>q.err==='sold'?T('e_sold',{n:q.left}):q.err==='amt'?T('e_amt',{p:P(q.amt,q.cur)}):T(({zone:'e_zone',small:'e_small',past:'e_past',cut:'e_cut',back:'e_back',exp:'e_exp',nohold:'e_exp',info:'e_info',bank:'e_bank',nf:'e_nf',login:'e_login',date:'e_date',date2:'e_date'})[q.err]||'e_x');
+let TT;const toast=x=>{if(!x)return;const o=$('.to');o.textContent=x;o.classList.add('on');clearTimeout(TT);TT=setTimeout(()=>o.classList.remove('on'),3600)};
+const route=()=>location.hash.replace(/^#\/?/,'').split('/').map(decodeURIComponent);
+const LOGO=`<svg width="36" height="32" viewBox="0 0 36 32" fill="#1656e8" aria-hidden="true"><path d="M34.600 1.200C32.800-.5 29.500.3 27.300 2.300L21.500 7.400 6.200 3.900 3.300 6.500 16.200 12.300 9.800 18.200 3.800 17.300 1.200 19.600 8.300 22.800 11.400 30.200 13.800 27.900 13.200 21.900 19.500 16.100 25.200 29.500 27.900 26.900 24.700 11.300 30.600 5.900C33.300 3.400 36 2.600 34.600 1.200Z"/><path d="M2 27.500l5-4.600M6.500 31l3-2.800" stroke="#1656e8" stroke-width="1.600" stroke-linecap="round"/></svg>`;
+/* 차량 그림 */
+const CARS={sedan:'<path d="M14 62h8a13 13 0 0 1 26 0h64a13 13 0 0 1 26 0h10q6 0 6-7c0-9-4-12-14-14l-22-4c-12-11-20-17-40-17-22 0-34 6-46 18l-14 4q-9 3-9 14 0 6 5 6Z" fill="#1d2b4a"/><path d="M48 38c8-8 16-12 26-12.500V38Zm32-12.500c14 0 21 4 30 12.500H80Z" fill="#b9d2f5"/>',suv:'<path d="M12 62h9a14 14 0 0 1 28 0h62a14 14 0 0 1 28 0h11q5 0 5-7V44q0-7-9-9l-18-3-16-17q-3-3-8-3H48q-6 0-9 5L28 34l-13 4q-8 3-8 13v6q0 5 5 5Z" fill="#1d2b4a"/><path d="M40 33l8-13q1.500-2 4-2h20v15Zm38-15h24q2 0 4 2l12 13H78Z" fill="#b9d2f5"/>',van:'<path d="M10 64h10a14 14 0 0 1 28 0h66a14 14 0 0 1 28 0h9q6 0 6-6V42q0-5-4-9L136 14q-4-5-11-5H20q-9 0-9 9L5 44v14q0 6 5 6Z" fill="#1d2b4a"/><path d="M22 17h24v17H17l3-15q.4-2 2-2Zm30 0h28v17H52Zm34 0h36q4 0 6 3l11 14H86Z" fill="#b9d2f5"/>'};
+const car=v=>`<svg class="car" viewBox="0 0 162 82" aria-hidden="true"><ellipse cx="80" cy="76" rx="74" ry="4" fill="#d9e0ec"/>${CARS[v]}${[v==='sedan'?35:v==='suv'?35:34,v==='sedan'?125:v==='suv'?125:128].map(x=>`<circle cx="${x}" cy="${v==='van'?65:63}" r="11" fill="#11192c"/><circle cx="${x}" cy="${v==='van'?65:63}" r="5" fill="#9fabc2"/>`).join('')}</svg>`;
 
-<section id="adm" class="hide">
-  <h1>운영 관리자</h1><p class="sub">예약·입금·기사 배정·정산을 한 화면에서 처리합니다. 권한에 따라 보이는 메뉴가 달라집니다.</p>
-  <div class="tools">
-    <span class="tag">로그인 권한</span>
-    <select id="role"><option value="full">전체 관리 (2단계 인증 완료)</option><option value="ops">운영 담당</option></select>
-    <button class="btn g s" id="expire">기한 경과 미입금 일괄 취소</button>
-    <button class="btn g s" id="csv">월별 정산 CSV</button>
-    <button class="btn g s" id="rate">USD 환율 +3% 반영</button>
-    <span class="tag" id="rateNow"></span>
-  </div>
-  <div class="card" style="padding:6px 12px 12px"><table id="rtab"></table></div>
-  <div class="grid" style="margin-top:14px">
-    <div class="card"><h2>변경 이력</h2><div class="log" id="log"></div></div>
-    <div class="card"><h2>권한 범위</h2>
-      <div class="row"><span>예약 조회·입금 처리·기사 배정</span><span>전체 / 운영</span></div>
-      <div class="row"><span>부분 환불·정산 CSV·환율 설정</span><span>전체 관리만</span></div>
-      <div class="row"><span>모든 변경</span><span>이력 자동 기록</span></div>
-      <div id="rolemsg" class="msg i" style="margin-top:10px"></div>
-    </div>
-  </div>
-</section>
-</main>
-<script>
-var NOW=new Date('2026-11-26T10:00:00+09:00');
-var RATES={KRW:1,USD:1380,JPY:9.2,TWD:43,CNY:192};
-var SYM={KRW:'₩',USD:'$',JPY:'¥',TWD:'NT$',CNY:'CN¥'};
-var VEH={sedan:{n:'Sedan',pax:3,lug:3},suv:{n:'SUV',pax:5,lug:4},van:{n:'Van',pax:9,lug:9}};
-var PRODS={
- p1:{ko:'인천공항 ↔ 서울 시내 픽업·샌딩',en:'Incheon Airport ↔ Seoul transfer',ja:'仁川空港 ↔ ソウル市内 送迎',tw:'仁川機場 ↔ 首爾市區接送',cn:'仁川机场 ↔ 首尔市区接送',base:{sedan:65000,suv:85000,van:120000},tour:false},
- p2:{ko:'김포공항 ↔ 서울 시내 픽업·샌딩',en:'Gimpo Airport ↔ Seoul transfer',ja:'金浦空港 ↔ ソウル市内 送迎',tw:'金浦機場 ↔ 首爾市區接送',cn:'金浦机场 ↔ 首尔市区接送',base:{sedan:45000,suv:60000,van:90000},tour:false},
- p3:{ko:'서울 프라이빗 투어 (8시간)',en:'Seoul private tour (8 hours)',ja:'ソウル プライベートツアー(8時間)',tw:'首爾私人包車遊(8小時)',cn:'首尔私人包车游(8小时)',base:{sedan:220000,suv:280000,van:340000},tour:true}
-};
-var CAP=3;
-var T={
-ko:{title:'공항 픽업·프라이빗 투어 예약',sub:'예약 시점의 환율이 고정되고, 금액과 마감은 서버에서 다시 계산합니다.',prod:'상품',date:'날짜',time:'시간',trip:'이용 형태',pax:'인원',lug:'짐(캐리어 수)',pickup:'공항 픽업',send:'공항 샌딩',round:'왕복(10% 할인)',payM:'결제 수단',book:'예약하고 결제하기',quote:'서버 계산 결과',veh:'배정 차량',base:'기본 요금',night:'야간 할증(22시~06시, +20%)',disc:'왕복 할인(-10%)',total:'합계(원화)',charge:'결제 금액',locked:'예약 시점 환율 고정',left:'잔여 좌석',soldout:'해당 날짜는 마감되었습니다',over:'인원·짐이 최대 차량(9인·짐 9개)을 초과했습니다. 1:1 문의로 별도 배차를 요청해 주세요.',srv:'서버 검증',srvT:'화면에서 계산한 금액을 그대로 믿지 않고, 결제 직전에 서버가 다시 계산해 비교합니다.',tamper:'화면 금액을 30% 낮춰 결제 시도',rej:'거부됨: 화면 금액과 서버 재계산 금액이 다릅니다. 예약이 생성되지 않았습니다.',okb:'예약이 접수되었습니다. 입금 기한 안에 결제가 확인되면 자동 확정됩니다.',dead:'입금 기한'},
-en:{title:'Airport pickup & private tour booking',sub:'The exchange rate is locked at booking time. Price and availability are re-checked on the server.',prod:'Product',date:'Date',time:'Time',trip:'Trip type',pax:'Passengers',lug:'Luggage (bags)',pickup:'Airport pickup',send:'Airport drop-off',round:'Round trip (10% off)',payM:'Payment method',book:'Book and pay',quote:'Server-calculated quote',veh:'Assigned vehicle',base:'Base fare',night:'Night surcharge (22:00-06:00, +20%)',disc:'Round-trip discount (-10%)',total:'Total (KRW)',charge:'You pay',locked:'Exchange rate locked at booking',left:'Seats left',soldout:'This date is sold out',over:'Passengers or luggage exceed our largest vehicle (9 pax, 9 bags). Please contact us for a custom arrangement.',srv:'Server verification',srvT:'The server never trusts the on-screen price. It recalculates right before payment and compares.',tamper:'Try paying 30% less than quoted',rej:'Rejected: the on-screen amount differs from the server recalculation. No booking was created.',okb:'Booking received. It is confirmed automatically once full payment is verified before the deadline.',dead:'Payment deadline'},
-ja:{title:'空港送迎・プライベートツアー予約',sub:'予約時点の為替レートを固定し、料金と受付状況はサーバーで再計算します。',prod:'商品',date:'日付',time:'時間',trip:'ご利用区分',pax:'人数',lug:'荷物(スーツケース数)',pickup:'空港お迎え',send:'空港お見送り',round:'往復(10%割引)',payM:'お支払い方法',book:'予約して支払う',quote:'サーバー計算結果',veh:'配車車両',base:'基本料金',night:'深夜割増(22時〜6時、+20%)',disc:'往復割引(-10%)',total:'合計(ウォン)',charge:'お支払い金額',locked:'予約時点の為替レートで固定',left:'残り枠',soldout:'この日は満席です',over:'人数・荷物が最大車両(9名・荷物9個)を超えています。個別手配をお問い合わせください。',srv:'サーバー検証',srvT:'画面の金額は信用せず、決済直前にサーバーが再計算して照合します。',tamper:'画面の金額を30%下げて決済を試す',rej:'拒否:画面の金額とサーバー再計算額が一致しません。予約は作成されません。',okb:'予約を受け付けました。期限内に全額入金が確認されると自動で確定します。',dead:'入金期限'},
-tw:{title:'機場接送・私人包車預約',sub:'預約當下的匯率將被鎖定,金額與名額由伺服器重新計算。',prod:'商品',date:'日期',time:'時間',trip:'使用方式',pax:'人數',lug:'行李(件數)',pickup:'機場接機',send:'機場送機',round:'來回(9折)',payM:'付款方式',book:'預約並付款',quote:'伺服器計算結果',veh:'配車車型',base:'基本費用',night:'夜間加價(22:00-06:00,+20%)',disc:'來回折扣(-10%)',total:'合計(韓元)',charge:'應付金額',locked:'以預約當下匯率鎖定',left:'剩餘名額',soldout:'此日期已額滿',over:'人數或行李超過最大車型(9人、9件)。請來信洽詢特別安排。',srv:'伺服器驗證',srvT:'不採信畫面上的金額,付款前由伺服器重新計算並比對。',tamper:'嘗試以低30%的金額付款',rej:'已拒絕:畫面金額與伺服器重算金額不符,未建立預約。',okb:'已收到預約。期限內確認全額付款後將自動確認。',dead:'付款期限'},
-cn:{title:'机场接送·私人包车预约',sub:'预约时的汇率将被锁定,金额与名额由服务器重新计算。',prod:'商品',date:'日期',time:'时间',trip:'使用方式',pax:'人数',lug:'行李(件数)',pickup:'机场接机',send:'机场送机',round:'往返(9折)',payM:'支付方式',book:'预约并支付',quote:'服务器计算结果',veh:'配车车型',base:'基本费用',night:'夜间加价(22:00-06:00,+20%)',disc:'往返折扣(-10%)',total:'合计(韩元)',charge:'应付金额',locked:'按预约时汇率锁定',left:'剩余名额',soldout:'该日期已满',over:'人数或行李超过最大车型(9人、9件)。请联系我们特别安排。',srv:'服务器验证',srvT:'不信任页面上的金额,支付前由服务器重新计算并比对。',tamper:'尝试以低30%的金额支付',rej:'已拒绝:页面金额与服务器重算金额不一致,未创建预约。',okb:'已收到预约。期限内确认全额付款后将自动确认。',dead:'付款期限'}
-};
-var PAYS=[['card','海外卡 / Visa·Master'],['alipay','Alipay'],['wechat','WeChat Pay'],['krcard','국내 신용카드'],['kakao','카카오페이'],['naver','네이버페이']];
-var PAYL={card:{ko:'해외카드',en:'Intl. card',ja:'海外カード',tw:'海外信用卡',cn:'海外信用卡'},alipay:{ko:'알리페이',en:'Alipay',ja:'Alipay',tw:'支付寶',cn:'支付宝'},wechat:{ko:'위챗페이',en:'WeChat Pay',ja:'WeChat Pay',tw:'微信支付',cn:'微信支付'},krcard:{ko:'국내 신용카드',en:'Korean card',ja:'韓国カード',tw:'韓國信用卡',cn:'韩国信用卡'},kakao:{ko:'카카오페이',en:'KakaoPay',ja:'KakaoPay',tw:'KakaoPay',cn:'KakaoPay'},naver:{ko:'네이버페이',en:'Naver Pay',ja:'Naver Pay',tw:'Naver Pay',cn:'Naver Pay'}};
-var S={lang:'ko',cur:'KRW',pay:'card',role:'full',rates:JSON.parse(JSON.stringify(RATES)),seq:1005,
- res:[
- {id:'R-1001',name:'Chen Wei',prod:'p1',date:'2026-12-03',time:'09:10',pax:2,lug:2,veh:'sedan',cur:'CNY',rate:192,krw:65000,paid:65000,status:'확정',driver:'김기사',method:'alipay',refund:0,due:'2026-11-27 10:00'},
- {id:'R-1002',name:'Aiko Tanaka',prod:'p2',date:'2026-12-03',time:'23:20',pax:4,lug:4,veh:'suv',cur:'JPY',rate:9.2,krw:72000,paid:0,status:'입금대기',driver:'',method:'card',refund:0,due:'2026-11-26 16:00'},
- {id:'R-1003',name:'John Miller',prod:'p3',date:'2026-12-05',time:'09:00',pax:6,lug:3,veh:'van',cur:'USD',rate:1380,krw:340000,paid:340000,status:'확정',driver:'이기사',method:'card',refund:0,due:'2026-11-27 10:00'},
- {id:'R-1004',name:'Lin Mei-Hua',prod:'p1',date:'2026-12-01',time:'15:00',pax:2,lug:2,veh:'sedan',cur:'TWD',rate:43,krw:65000,paid:0,status:'입금대기',driver:'',method:'wechat',refund:0,due:'2026-11-25 18:00'}
- ],
- log:[['2026-11-26 09:41','시스템','R-1004 입금 기한 경과(미입금)']]};
-function t(k){return T[S.lang][k]}
-function won(n){return '₩'+Math.round(n).toLocaleString('ko-KR')}
-function conv(krw,cur,rate){var r=rate||S.rates[cur];var v=krw/r;return cur==='USD'?Math.round(v*100)/100:Math.round(v)}
-function fmt(v,cur){return SYM[cur]+(cur==='USD'?v.toFixed(2):v.toLocaleString('en-US'))}
-function pick(pax,lug){var k=['sedan','suv','van'];for(var i=0;i<3;i++){if(pax<=VEH[k[i]].pax&&lug<=VEH[k[i]].lug)return k[i]}return null}
-function slotsLeft(prod,date){var n=0;S.res.forEach(function(r){if(r.prod===prod&&r.date===date&&r.status!=='취소')n++});return CAP-n}
-function serverCalc(i){
- var veh=pick(i.pax,i.lug);if(!veh)return {error:'over'};
- var p=PRODS[i.prod];if(slotsLeft(i.prod,i.date)<=0)return {error:'soldout'};
- var base=p.base[veh];var lines=[];var sub=base;
- var h=parseInt(i.time.split(':')[0],10);
- if(i.trip==='round'&&!p.tour){base=base*2;sub=base;}
- var night=(!p.tour&&(h>=22||h<6))?Math.round(sub*0.2):0;
- var disc=(i.trip==='round'&&!p.tour)?-Math.round((sub+night)*0.1):0;
- return {veh:veh,base:base,night:night,disc:disc,total:base+night+disc};
-}
-function cur(){var o={prod:g('prod').value,date:g('date').value,time:g('time').value||'12:00',trip:g('trip').value,pax:parseInt(g('pax').value||'1',10),lug:parseInt(g('lug').value||'0',10)};return o}
-function g(id){return document.getElementById(id)}
-function render(){
- var L=S.lang;g('tTitle').textContent=t('title');g('tSub').textContent=t('sub');
- var map={lProd:'prod',lDate:'date',lTime:'time',lTrip:'trip',lPax:'pax',lLug:'lug',lPayM:'payM',lSrv:'srv',tSrv:'srvT'};
- for(var k in map)g(k).textContent=t(map[k]);
- g('book').textContent=t('book');g('tamper').textContent=t('tamper');
- var pv=g('prod').value||'p1';g('prod').innerHTML=Object.keys(PRODS).map(function(k){return '<option value="'+k+'">'+PRODS[k][L]+'</option>'}).join('');g('prod').value=pv;
- var tv=g('trip').value||'pickup';var tp=PRODS[g('prod').value].tour;
- g('trip').innerHTML=tp?'<option value="tour">'+PRODS.p3[L]+'</option>':'<option value="pickup">'+t('pickup')+'</option><option value="send">'+t('send')+'</option><option value="round">'+t('round')+'</option>';
- if(!tp)g('trip').value=tv==='tour'?'pickup':tv;
- g('pay').innerHTML=PAYS.map(function(p){return '<label class="'+(S.pay===p[0]?'on':'')+'"><input type="radio" name="pm" value="'+p[0]+'">'+PAYL[p[0]][L]+'</label>'}).join('');
- [].forEach.call(document.querySelectorAll('#pay input'),function(e){e.onclick=function(){S.pay=e.value;render()}});
- quote();
-}
-function quote(){
- var i=cur();var r=serverCalc(i);var q=g('quote');
- if(r.error){q.innerHTML='<h2>'+t('quote')+'</h2><div class="msg bad">'+t(r.error)+'</div>';g('book').disabled=true;return}
- g('book').disabled=false;var c=S.cur;var rate=S.rates[c];var ch=conv(r.total,c);
- var h='<h2>'+t('quote')+'</h2>';
- h+='<div class="row"><span>'+t('veh')+'</span><span>'+VEH[r.veh].n+' ('+VEH[r.veh].pax+'/'+VEH[r.veh].lug+')</span></div>';
- h+='<div class="row"><span>'+t('base')+'</span><span class="mono">'+won(r.base)+'</span></div>';
- if(r.night)h+='<div class="row"><span>'+t('night')+'</span><span class="mono">+'+won(r.night)+'</span></div>';
- if(r.disc)h+='<div class="row"><span>'+t('disc')+'</span><span class="mono">'+won(r.disc)+'</span></div>';
- h+='<div class="row"><span>'+t('total')+'</span><span class="mono">'+won(r.total)+'</span></div>';
- h+='<div class="row"><span>'+t('charge')+'</span><span class="tot mono">'+fmt(ch,c)+'</span></div>';
- if(c!=='KRW')h+='<div class="row"><span>'+t('locked')+'</span><span class="mono">1 '+c+' = ₩'+rate+'</span></div>';
- h+='<div class="row"><span>'+t('left')+'</span><span>'+slotsLeft(i.prod,i.date)+' / '+CAP+'</span></div>';
- q.innerHTML=h;
-}
-function addLog(who,m){var d=new Date(NOW.getTime()+9*3600000+S.log.length*60000);S.log.unshift([d.toISOString().slice(0,16).replace('T',' '),who,m])}
-function book(tamper){
- var i=cur();var r=serverCalc(i);if(r.error)return;
- var clientTotal=tamper?Math.round(r.total*0.7):r.total;
- if(clientTotal!==r.total){g('smsg').innerHTML='<div class="msg bad">'+t('rej')+'<br><span class="mono">client '+won(clientTotal)+' ≠ server '+won(r.total)+'</span></div>';addLog('서버','금액 불일치 요청 거부 (client '+clientTotal+' / server '+r.total+')');return}
- var id='R-'+(S.seq++);var c=S.cur;var due=new Date(NOW.getTime()+86400000);
- var ds=due.getFullYear()+'-'+('0'+(due.getMonth()+1)).slice(-2)+'-'+('0'+due.getDate()).slice(-2)+' 10:00';
- S.res.push({id:id,name:'Guest',prod:i.prod,date:i.date,time:i.time,pax:i.pax,lug:i.lug,veh:r.veh,cur:c,rate:S.rates[c],krw:r.total,paid:0,status:'입금대기',driver:'',method:S.pay,refund:0,due:ds});
- addLog('고객',id+' 예약 접수 · 환율 고정 1 '+c+'='+S.rates[c]+'원');
- g('bmsg').innerHTML='<div class="msg ok">'+t('okb')+'<br>'+id+' · '+t('dead')+' '+ds+'</div>';g('smsg').innerHTML='';quote();
-}
-function renderAdmin(){
- var full=S.role==='full';
- g('rateNow').textContent='USD 1 = ₩'+S.rates.USD+' (신규 예약에만 적용)';
- g('csv').classList.toggle('hide',!full);g('rate').classList.toggle('hide',!full);
- g('rolemsg').textContent=full?'전체 관리: 모든 메뉴를 사용할 수 있습니다.':'운영 담당: 부분 환불·정산 CSV·환율 설정 메뉴는 보이지 않으며 서버에서도 요청이 거부됩니다.';
- var h='<tr><th>예약</th><th>상품 / 일시</th><th>고객</th><th>차량</th><th>결제 통화</th><th>청구(원)</th><th>입금</th><th>상태</th><th>기사</th><th>처리</th></tr>';
- S.res.forEach(function(r,ix){
-  var bal=r.krw-r.paid;var cls=r.status==='확정'?'ok':(r.status==='취소'?'bad':'w');
-  var charge=conv(r.krw,r.cur,r.rate);
-  h+='<tr><td class="mono">'+r.id+'</td><td>'+PRODS[r.prod].ko+'<br><span style="color:var(--mut)">'+r.date+' '+r.time+'</span></td><td>'+r.name+'<br><span style="color:var(--mut)">'+r.pax+'인·짐'+r.lug+'</span></td><td>'+VEH[r.veh].n+'</td>'
-  +'<td class="mono">'+fmt(charge,r.cur)+'<br><span style="color:var(--mut)">1='+r.rate+'원 고정</span></td><td class="mono">'+won(r.krw)+'</td><td class="mono">'+won(r.paid-r.refund)+'</td><td><span class="tag '+cls+'">'+r.status+'</span>'+(r.status==='입금대기'?'<br><span style="color:var(--mut)">~'+r.due+'</span>':'')+'</td>'
-  +'<td><select data-d="'+ix+'" '+(r.status==='취소'?'disabled':'')+'><option value="">미배정</option><option'+(r.driver==='김기사'?' selected':'')+'>김기사</option><option'+(r.driver==='이기사'?' selected':'')+'>이기사</option><option'+(r.driver==='박기사'?' selected':'')+'>박기사</option></select></td>'
-  +'<td style="white-space:nowrap">'+(r.status==='입금대기'?'<button class="btn s" data-p="'+ix+'">전액 입금</button> <button class="btn g s" data-h="'+ix+'">절반 입금</button>':'')+(r.status==='확정'&&full?'<button class="btn g s" data-r="'+ix+'">부분 환불 20%</button>':'')+'</td></tr>';
- });
- g('rtab').innerHTML=h;
- g('log').innerHTML=S.log.map(function(l){return '<div>'+l[0]+' · '+l[1]+' · '+l[2]+'</div>'}).join('');
- [].forEach.call(document.querySelectorAll('[data-d]'),function(e){e.onchange=function(){var r=S.res[e.dataset.d];r.driver=e.value;addLog(S.role==='full'?'전체 관리':'운영 담당',r.id+' 기사 배정 → '+(e.value||'해제'));renderAdmin()}});
- [].forEach.call(document.querySelectorAll('[data-p]'),function(e){e.onclick=function(){payIn(e.dataset.p,1)}});
- [].forEach.call(document.querySelectorAll('[data-h]'),function(e){e.onclick=function(){payIn(e.dataset.h,0.5)}});
- [].forEach.call(document.querySelectorAll('[data-r]'),function(e){e.onclick=function(){var r=S.res[e.dataset.r];var amt=Math.round(r.krw*0.2);r.refund+=amt;addLog('전체 관리',r.id+' 부분 환불 '+won(amt)+' (남은 결제액 '+won(r.paid-r.refund)+', 예약 유지)');renderAdmin()}});
-}
-function payIn(ix,ratio){var r=S.res[ix];var add=Math.round((r.krw-r.paid)*ratio);r.paid+=add;if(r.paid>=r.krw){r.status='확정';addLog('결제 서버 검증',r.id+' 전액 입금 확인 → 예약 자동 확정')}else{addLog('결제 서버 검증',r.id+' 부분 입금 '+won(add)+' · 잔액 '+won(r.krw-r.paid)+' 남음 (확정 보류)')}renderAdmin()}
-g('lang').onchange=function(){S.lang=this.value;render()};
-g('cur').onchange=function(){S.cur=this.value;quote()};
-['prod','date','time','trip','pax','lug'].forEach(function(id){g(id).onchange=function(){if(id==='prod')render();else quote()};g(id).oninput=function(){if(id!=='prod')quote()}});
-g('book').onclick=function(){book(false)};g('tamper').onclick=function(){book(true)};
-g('tabC').onclick=function(){g('cust').classList.remove('hide');g('adm').classList.add('hide');g('tabC').classList.add('on');g('tabA').classList.remove('on');quote()};
-g('tabA').onclick=function(){g('adm').classList.remove('hide');g('cust').classList.add('hide');g('tabA').classList.add('on');g('tabC').classList.remove('on');renderAdmin()};
-g('role').onchange=function(){S.role=this.value;addLog('시스템','권한 전환 → '+(S.role==='full'?'전체 관리':'운영 담당'));renderAdmin()};
-g('expire').onclick=function(){var n=0;S.res.forEach(function(r){if(r.status==='입금대기'&&new Date(r.due.replace(' ','T')+':00+09:00')<NOW){r.status='취소';n++;addLog('시스템',r.id+' 입금 기한 경과 → 자동 취소')}});if(!n)addLog('시스템','취소 대상 없음');renderAdmin()};
-g('rate').onclick=function(){S.rates.USD=Math.round(S.rates.USD*1.03);addLog('전체 관리','USD 환율 변경 → '+S.rates.USD+' (기존 예약 환율은 그대로 유지)');renderAdmin()};
-g('csv').onclick=function(){var rows=[['예약','상품','일자','기사','청구(원)','입금(원)','환불(원)','순입금(원)']];S.res.forEach(function(r){if(r.status!=='취소')rows.push([r.id,PRODS[r.prod].ko,r.date,r.driver,r.krw,r.paid,r.refund,r.paid-r.refund])});var s='﻿'+rows.map(function(x){return x.join(',')}).join('\n');var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/csv'}));a.download='settlement-2026-12.csv';a.click();addLog('전체 관리','월별·기사별 정산 CSV 내보내기')};
-render();
-</script>
-</body>
-</html>
+/* ===== 달력 ===== */
+const cal=(m,sel,fn)=>{const[y,k]=m.split('-').map(Number),f=new Date(Date.UTC(y,k-1,1)).getUTCDay(),n=new Date(Date.UTC(y,k,0)).getUTCDate(),pv=new Date(Date.UTC(y,k-2,1)).toISOString().slice(0,7),nx=new Date(Date.UTC(y,k,1)).toISOString().slice(0,7);let h='<i></i>'.repeat(f);for(let d=1;d<=n;d++){const s=`${m}-${String(d).padStart(2,'0')}`,z=fn(s);h+=`<button type="button" data-a="day" data-k="${s}"${z.off?' disabled':''}${s===sel?' aria-pressed="true"':''} aria-label="${dd(s)}${z.t?', '+z.t:''}"><b>${d}</b>${z.t?`<small class="${z.c||''}">${z.t}</small>`:''}</button>`}return`<div class="cm"><button type="button" class="ib" data-a="mon" data-k="${pv}" aria-label="${pv}"${pv<nd(0).slice(0,7)?' disabled':''}>${I('left',18)}</button><b>${m.replace('-','.')}</b><button type="button" class="ib" data-a="mon" data-k="${nx}" aria-label="${nx}">${I('right',18)}</button></div><div class="cw">${(U.lang==='en'?['S','M','T','W','T','F','S']:[...WD[U.lang]]).map(x=>`<span>${x}</span>`).join('')}</div><div class="cg">${h}</div>`};
+const times=v=>Array.from({length:48},(_,i)=>String(i>>1).padStart(2,'0')+(i%2?':30':':00')).concat(/:(00|30)$/.test(v)?[]:[v]).sort().map(t=>`<option${t===v?' selected':''}>${t}</option>`).join('');
+
+/* ===== 검색창 ===== */
+const apO=()=>Core.AP.map(a=>`<option value="${a.id}"${a.id===U.f.ap?' selected':''}>${L(a.n)}</option>`).join('');
+const num=(a,b,v,k)=>Array.from({length:b-a+1},(_,i)=>`<option value="${a+i}"${a+i===v?' selected':''}>${T(k,{n:a+i})}</option>`).join('');
+const fld=(ic,l,x,c='')=>`<label class="fd ${c}">${I(ic,26,1.700)}<span><small>${l}</small>${x}</span></label>`;
+function box(cp){const f=U.f,t=U.t,r=U.tab==='ride';return`<div class="sb${cp?' cp':''}"><div class="tb" role="tablist"><div><button role="tab" aria-selected="${r}" data-a="tab" data-k="ride">${I('car',25)}${T('ride')}</button><button role="tab" aria-selected="${!r}" data-a="tab" data-k="tour">${I('tour',24)}${T('tours')}</button></div></div><form data-f="${r?'ride':'tour'}" class="${r?'':'tr'}">${r?`${fld('plane',T('ap'),`<select data-c="ap">${apO()}</select>`,'sl f1')}<div class="dz">${fld('pin',T('dest'),`<input id="zq" value="${E(f.zq)}" placeholder="${T('destph')}" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="zl">`,'f2')}<ul id="zl" role="listbox" hidden></ul></div><div class="dz"><button type="button" class="fd f3" data-a="pop" data-k="d1">${I('cal',26,1.700)}<span><small>${T('when')}</small><b>${dd(f.date)} ${f.time}</b></span></button><div class="pp" id="d1" hidden></div></div>${fld('user',T('pax'),`<select data-c="pax">${num(1,9,f.pax,'ppl')}</select>`,'sl f4')}`:`${fld('pin',T('city'),`<select data-c="tc"><option value="">${T('anycity')}</option>${['paris','santorini','london','tokyo'].map(c=>`<option value="${c}"${c===t.c?' selected':''}>${L(Core.CITY[c])}</option>`).join('')}</select>`,'sl f1')}<div class="dz">${fld('tour',T('kw'),`<input id="tq" value="${E(t.q)}" placeholder="${T('kwph')}" autocomplete="off">`,'f2')}</div><div class="dz"><button type="button" class="fd f3" data-a="pop" data-k="d3">${I('cal',26,1.700)}<span><small>${T('date')}</small><b>${t.date?dd(t.date):T('anyday')}</b></span></button><div class="pp" id="d3" hidden></div></div>${fld('user',T('pax'),`<select data-c="tp">${num(1,9,t.pax,'ppl')}</select>`,'sl f4')}`}<button class="go">${I('search',25,2.100)}${T('search')}</button></form></div>`}
+const pops={d1:()=>{const f=U.f;return cal(U.mo||f.date.slice(0,7),f.date,s=>({off:s<nd(0)}))+`<label class="tm">${I('clock',18)}<select data-c="time" aria-label="${T('when')}">${times(f.time)}</select><small>${T('local')}</small></label>`},d2:()=>{const f=U.f;return cal(U.mo||f.date2.slice(0,7),f.date2,s=>({off:s<f.date}))+`<label class="tm">${I('clock',18)}<select data-c="time2" aria-label="${T('back')}">${times(f.time2)}</select><small>${T('local')}</small></label>`},d3:()=>cal(U.mo||(U.t.date||nd(1)).slice(0,7),U.t.date,s=>({off:s<nd(1)}))+`<button type="button" class="b ln" data-a="anyd">${T('anyday')}</button>`};
+const opn=()=>$('.pp:not([hidden])'),rep=()=>{const p=opn();if(p)p.innerHTML=pops[p.id]()},shut=()=>{const p=opn();if(p){p.hidden=true;U.mo=''}const z=$('#zl');if(z)z.hidden=true};
+
+/* ===== 고객 화면 ===== */
+const liked=id=>(S.like.me||[]).includes(id),dur=t=>t.day?T('day1'):T('hrs',{n:t.h}),img=(t,c='')=>`<div class="ph ${c} i-${t.id}" role="img" aria-label="${E(L(Core.CITY[t.c]))}"></div>`;
+const usd=c=>Core.conv(c,U.cur,S.rate[U.cur]);
+const tcard=t=>`<li class="tc"><a href="#/tour/${t.id}">${img(t)}<div><h3>${E(L(t.n))}</h3><p>${I('star',17)}<b>${t.star}</b> (${N(t.rv)})<span>·</span>${dur(t)}</p><strong>${T('from',{p:`<b>${F2(usd(t.p))}</b>`})}</strong></div></a><span class="pl">${L(Core.CITY[t.c])}</span><button class="hb" data-a="like" data-k="${t.id}" aria-pressed="${liked(t.id)}" aria-label="${E(L(t.n))}">${I('heart',23,2)}</button></li>`;
+const home=()=>`<section class="hero"><div class="in"><p>${T('eyebrow')}</p><h1>${T('h1')}</h1><p class="sub">${T('sub')}</p></div></section><div class="in">${box()}<ul class="bn">${[['car','b1'],['shield','b2'],['cal','b3'],['head','b4']].map(([i,k])=>`<li>${I(i,37,1.500)}<div><b>${T(k)}</b><span>${T(k+'s')}</span></div></li>`).join('')}</ul><section class="sec"><div class="hd"><h2>${T('pop')}</h2><a href="#/tours">${T('all')} ${I('arrow',20,2.200)}</a></div><ul class="tg">${Core.TOUR.filter(t=>t.top).map(tcard).join('')}</ul></section><section class="sec" id="cities"><div class="hd"><h2>${T('cities')}</h2></div><ul class="cg2">${['paris','santorini','london','tokyo'].map(c=>{const L2=Core.TOUR.filter(t=>t.c===c),a=Core.AP.find(a=>a.city===c);return`<li><a href="#/tours" data-a="cty" data-k="${c}">${img(L2[1])}<div><h3>${L(Core.CITY[c])}</h3><p>${T('tours')} ${L2.length}</p><p>${a.id}, ${T('from',{p:F2(usd(Math.min(...a.z.map(z=>z.p[0]))))})}</p></div></a></li>`}).join('')}</ul></section></div>`;
+const req=v=>{const f=U.f;return{k:'ride',ap:f.ap,zone:f.zone,dir:f.dir,date:f.date,time:f.time,pax:f.pax,bag:f.bag,seat:f.seat,veh:v,...(f.dir==='both'?{date2:f.date2,time2:f.time2}:{})}};
+const lines=(q,cur)=>`<ul class="ln2">${q.li.map(([k,a])=>`<li class="${a<0?'ds':''}"><span>${T('l_'+k)}</span><b>${P(a,cur)}</b></li>`).join('')}</ul>`;
+function ride(){const f=U.f,a=Core.apt(f.ap),z=a.z.find(z=>z.id===f.zone),R=z?Core.rides(S,req(),U.cur,now()):[];return`<div class="in pg">${box(1)}<div class="op2"><div class="sg" role="group">${['in','out','both'].map(k=>`<button data-a="dir" data-k="${k}" aria-pressed="${f.dir===k}">${T(k)}</button>`).join('')}</div>${f.dir==='both'?`<div class="dz"><button class="b ln" data-a="pop" data-k="d2">${I('cal',18)}${T('back')} <b>${dd(f.date2)} ${f.time2}</b></button><div class="pp" id="d2" hidden></div></div>`:''}<label>${T('bag')}<select data-c="bag">${num(0,9,f.bag,'bags')}</select></label><label>${T('seat')}<select data-c="seat">${num(0,3,f.seat,'bags')}</select></label></div>${z?`<div class="hd"><h2>${L(a.n)} ${f.dir==='in'?'→':f.dir==='out'?'←':'↔'} ${L(z.n)}</h2><p>${T('kmmin',{k:z.km,m:z.min})}</p></div><ul class="vl">${R.map(({v,q})=>`<li class="${q.err?'no':''}">${car(v.id)}<div class="vi"><h3>${T(v.id)}</h3><p>${T('upto',{a:v.pax,b:v.bag})}</p></div>${q.err?`<p class="er">${er(q)}</p>`:`${lines(q,U.cur)}<div class="vp"><strong>${F2(q.amt)}</strong><button class="b pr" data-a="pickv" data-k="${v.id}">${T('choose')}</button></div>`}</li>`).join('')}</ul><p class="nt">${I('clock',18)}${T('wait60')} ${T('pol_ride')}</p>`:`<div class="em"><p>${T('e_zone')}</p><div class="zs">${a.z.map(z=>`<button class="b ln" data-a="zone" data-k="${z.id}">${L(z.n)}</button>`).join('')}</div></div>`}</div>`}
+function tours(){const t=U.t;let A=Core.TOUR.filter(x=>(!t.c||x.c===t.c)&&(!t.like||liked(x.id))&&(!t.q||Object.values(x.n).concat(Object.values(Core.CITY[x.c]),x.s.flatMap(s=>TX['p_'+s])).join(' ').toLowerCase().replace(/\s/g,'').includes(t.q.toLowerCase().replace(/\s/g,'')))&&(!t.date||Core.left(S,x.id,t.date,now())>=t.pax));A=[...A].sort((a,b)=>t.sort==='low'?a.p-b.p:t.sort==='star'?b.star-a.star:b.rv-a.rv);return`<div class="in pg">${box(1)}<div class="hd"><h2>${T('tours')} <small>${A.length}</small></h2><label class="ck"><input type="checkbox" data-c="tl"${t.like?' checked':''}>${T('liked')}</label><label class="so">${T('sort')}<select data-c="ts">${[['pop','s_pop'],['low','s_low'],['star','s_star']].map(([k,n])=>`<option value="${k}"${k===t.sort?' selected':''}>${T(n)}</option>`).join('')}</select></label></div>${A.length?`<ul class="tg">${A.map(tcard).join('')}</ul>`:`<p class="em">${T('none')}</p>`}</div>`}
+const LN={ko:'한국어',en:'English',ja:'日本語'};
+function tour(id){const t=Core.tour(id);if(!t)return tours();const d=U.d&&U.d.id===id?U.d:(U.d={id,date:U.t.date&&Core.left(S,id,U.t.date,now())>=U.t.pax?U.t.date:'',ad:U.t.pax,ch:0,lg:t.lg.includes(U.lang)?U.lang:t.lg[0],pu:0}),m=U.mo||(d.date||nd(1)).slice(0,7),q=d.date?Core.quote(S,treq(),U.cur,now()):null;return`<div class="in pg"><a class="bk" href="#/tours">${I('left',18)}${T('tours')}</a><div class="td"><div><div class="bp">${img(t,'bg')}<span class="pl">${L(Core.CITY[t.c])}</span><button class="hb" data-a="like" data-k="${t.id}" aria-pressed="${liked(t.id)}" aria-label="${E(L(t.n))}">${I('heart',23,2)}</button></div><h1>${E(L(t.n))}</h1><p class="rt">${I('star',18)}<b>${t.star}</b> (${N(t.rv)})<span>·</span>${dur(t)}<span>·</span>${T('start',{t:t.at})}<span>·</span>${t.lg.map(l=>LN[l]).join(', ')}</p><h2>${T('course')}</h2><ol class="cs">${t.s.map(s=>`<li>${T('p_'+s)}</li>`).join('')}</ol><h2>${T('policy')}</h2><p>${T('pol_tour')}</p></div><div class="bkx"><div class="cal">${cal(m,d.date,s=>{const n=s<=nd(0)?0:Core.left(S,id,s,now()),o=s<=nd(0)||Core.startOf({k:'tour',id,date:s})-now()<Core.CUT.tour;return{off:o||!n,t:o?'':n?T('left',{n}).replace(/[^\d]*(\d+).*/,'$1'):T('full'),c:n&&n<5?'lw':''}})}</div>${d.date?`<p class="lf">${dd(d.date)} ${T('left',{n:Core.left(S,id,d.date,now())})}</p>`:''}<div class="r2"><label>${T('adult')}<select data-c="ad">${num(1,9,d.ad,'ppl')}</select></label><label>${T('child')}<select data-c="ch">${num(0,6,d.ch,'ppl')}</select></label></div><label>${T('guide')}<select data-c="lg">${t.lg.map(l=>`<option value="${l}"${l===d.lg?' selected':''}>${LN[l]}</option>`).join('')}</select></label><label class="ck"><input type="checkbox" data-c="pu"${d.pu?' checked':''}>${T('hotel')} (+${F2(usd(1500))})</label>${q?q.err?`<p class="er">${er(q)}</p>`:`${lines(q,U.cur)}<p class="tt"><span>${T('total')}</span><strong>${F2(q.amt)}</strong></p>`:`<p class="nt">${T('e_date')}</p>`}<button class="b pr bg2" data-a="pickt"${q&&!q.err?'':' disabled'}>${T('choose')}</button></div></div></div>`}
+const treq=()=>{const d=U.d;return{k:'tour',id:d.id,date:d.date,ad:d.ad,ch:d.ch,lg:d.lg,pu:d.pu}};
+const tzo=r=>r.k==='tour'?Core.TZ[Core.tour(r.id).c]:Core.apt(r.ap).tz;
+const what=r=>r.k==='tour'?L(Core.tour(r.id).n):`${L(Core.apt(r.ap).n)} ${r.dir==='in'?'→':r.dir==='out'?'←':'↔'} ${L(Core.apt(r.ap).z.find(z=>z.id===r.zone).n)}`;
+const info=r=>r.k==='tour'?[[T('date'),`${dd(r.date)} ${Core.tour(r.id).at}`],[T('pax'),`${T('adult')} ${r.ad}${r.ch?`, ${T('child')} ${r.ch}`:''}`],[T('guide'),LN[r.lg]],...(r.pu?[[T('hotel'),I('check',17,2.500)]]:[])]:[[T('when'),`${dd(r.date)} ${r.time}`],...(r.dir==='both'?[[T('back'),`${dd(r.date2)} ${r.time2}`]]:[]),[T('pickcar'),T(r.veh)],[T('pax'),`${T('ppl',{n:r.pax})}, ${T('bag')} ${T('bags',{n:r.bag})}`],...(r.seat?[[T('seat'),T('bags',{n:r.seat})]]:[])];
+const dls=L=>`<dl>${L.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
+const rs=(c,r)=>c==='USD'?'$1':`${Core.CUR[c].s}${N(r/1e4)}`;
+function pay(){const h=U.h,x=h&&S.hold[h.id];if(!x)return`<div class="in pg"><div class="em"><p>${T('e_exp')}</p><a class="b pr" href="#/">${T('keep')}</a></div></div>`;const q=Core.quote(S,x.r,x.cur,now(),{rate:x.rate,skip:h.id}),c=U.ci,bank=c.pay==='bank',i=(k,l,a='',o=0)=>`<label>${T(l)}${o?` <small>(${T('opt')})</small>`:''}<input name="${k}" value="${E(c[k]||'')}" ${a}></label>`;return`<div class="in pg"><h1>${T('pay')}</h1><div class="td py"><form data-f="book" novalidate><section class="cd"><div class="r2">${i('n','name','autocomplete="name" maxlength="40"')}${i('t','phone','autocomplete="tel" inputmode="tel" maxlength="30"')}</div>${i('m','email','type="email" autocomplete="email" maxlength="80"')}${x.r.k==='ride'?`<div class="r2">${i('fl','flight','maxlength="10" placeholder="AT208"',1)}${i('ho','hotelat','maxlength="100"',1)}</div>`:x.r.pu?i('ho','hotelat','maxlength="100"'):''}${i('re','req','maxlength="200"',1)}</section><section class="cd"><h2>${T('paym')}</h2><div class="pm">${Core.PAY.map(p=>`<label><input type="radio" name="pay" value="${p}" data-c="pay"${(c.pay||'card')===p?' checked':''}><span>${T('p_'+p)}</span></label>`).join('')}</div>${bank?`<p class="nt">${T('bankn')}</p>`:''}<p class="nt">${T(x.r.k==='ride'?'pol_ride':'pol_tour')}</p><label class="ck"><input type="checkbox" name="ok" data-c="ag"${c.ok?' checked':''}>${T('agree')}</label></section><button class="b pr bg2"${q.err?' disabled':''}>${q.err?er(q):T(bank?'booknow':'paynow',{p:P(q.amt,x.cur)})}</button><p class="nt ce">${T('sim')}</p></form><aside class="cd su"><h2>${E(what(x.r))}</h2>${dls(info(x.r))}${q.err?`<p class="er">${er(q)}</p>`:`${lines(q,x.cur)}<p class="tt"><span>${T('total')}</span><strong>${P(q.amt,x.cur)}</strong></p>`}${x.cur==='USD'?'':`<p class="lk">${I('lock',17)}${T('lock',{r:rs(x.cur,x.rate)})}</p>`}<p class="lk ho2">${I('clock',17)}<span>${T('hold',{t:`<b id="cd">${cdn(x)}</b>`})}</span></p></aside></div></div>`}
+const cdn=x=>{const s=Math.max(0,Math.ceil((x.exp-now())/1e3));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const stt=b=>`<span class="st s-${b.st}">${T('st_'+b.st)}</span>`;
+function bcard(b,big){const dv=S.drv.find(d=>d.id===b.drv),p=Core.pct(b,now()),r=Core.back(b,now());return`<article class="cd bc"><div class="bh"><div><h2>${E(what(b.r))}</h2><p>${T('no')} <b>${b.no}</b></p></div>${stt(b)}</div>${dls([...info(b.r),...(b.fl?[[T('flight'),E(b.fl)]]:[]),...(b.ho?[[T('hotelat'),E(b.ho)]]:[]),...(b.st==='ok'?[[T('driver'),dv?`${E(dv.n)} (${T(dv.veh)})`:T('drvno')]]:[])])}${lines(b,b.cur)}<p class="tt"><span>${T('total')}</span><strong>${P(b.amt,b.cur)}</strong></p><p class="lk">${b.cur==='USD'?'':`${I('lock',17)}${T('lock',{r:rs(b.cur,b.rate)})}`}${b.ref?`<b class="rf">${T('refd',{p:P(b.ref,b.cur)})}</b>`:''}</p>${b.st==='wait'?`<p class="wt">${T('duei',{d:dt(b.due),p:P(b.amt-b.paid,b.cur)})}</p>`:''}${(b.st==='ok'||b.st==='wait')&&b.at>now()?`<div class="rw"><button class="b ln" data-a="cxq" data-k="${b.no}">${T('cancel')}</button></div>`:''}</article>`}
+const done=no=>{const b=S.bk.find(b=>b.no===no&&(b.w==='me'||b.w===S.who.me));if(!b)return my();return`<div class="in pg nr"><div class="ok">${I('okc',52,1.700)}<h1>${T(b.st==='wait'?'donew':'done')}</h1><p>${E(b.m)}</p></div>${bcard(b)}<div class="rw ce2"><a class="b pr" href="#/my">${T('my')}</a><a class="b ln" href="#/tours">${T('tours')}</a></div></div>`};
+const look=()=>`<form class="cd lo" data-f="find"><h2>${T('lookup')}</h2><p class="nt">${T('lookn')}</p><div class="r2"><label>${T('no')}<input id="fn" required autocomplete="off" placeholder="AT261217-1048"></label><label>${T('email')}<input id="fm" type="email" required autocomplete="email"></label></div><div class="rw"><button class="b pr">${T('find')}</button></div></form>`;
+function my(){const L=mine(),x=U.fd&&S.bk.find(b=>b.no===U.fd);return`<div class="in pg nr"><h1>${T('my')}</h1>${x?bcard(x):''}${L.filter(b=>b!==x).map(b=>bcard(b)).join('')}${L.length||x?'':`<p class="em">${T('nobk')}</p>`}${look()}</div>`}
+const help=()=>`<div class="in pg nr"><h1>${T('help')}</h1><h2 class="fh">${T('faq')}</h2>${[['q1',T('wait60')],['q2',T('a2')],['q3',T('a3')],['q4',`${T('ride')}: ${T('pol_ride')}<br>${T('tours')}: ${T('pol_tour')}`]].map(([q,a])=>`<details class="cd"><summary>${T(q)}${I('down',20)}</summary><p>${a}</p></details>`).join('')}${look()}</div>`;
+
+/* ===== 운영 화면 (한국어) ===== */
+const ko=(r)=>{const l=U.lang;U.lang='ko';const z=r();U.lang=l;return z},STK=Core.ST,drv=id=>(S.drv.find(d=>d.id===id)||{}).n||'';
+const OT=[['','예약'],['sched','배차표'],['stock','투어 좌석'],['rate','환율'],['calc','정산'],['log','변경 기록']];
+const onav=r=>`<div class="on"><nav>${OT.map(([k,n])=>`<a href="#/ops${k?'/'+k:''}"${k===(OT.some(o=>o[0]===r)?r:'')?' aria-current="page"':''}>${n}</a>`).join('')}</nav><label>권한<select data-c="role"><option value="full"${U.role==='full'?' selected':''}>한도윤 (전체 관리)</option><option value="op"${U.role==='op'?' selected':''}>박서윤 (운영 담당)</option></select></label></div>`;
+const list=()=>S.bk.filter(b=>{const o=U.o;return(!o.st||b.st===o.st)&&(!o.k||b.r.k===o.k)&&(!o.q||(b.no+b.n+b.m+what(b.r)+drv(b.drv)).toLowerCase().replace(/\s/g,'').includes(o.q.toLowerCase().replace(/\s/g,'')))}).sort((a,b)=>a.at-b.at);
+const need=()=>S.bk.filter(b=>b.st==='ok'&&!b.drv&&b.at>now()&&b.at-now()<3*864e5);
+function ops(r,id){const full=U.role==='full';let h='';
+ if(r&&S.bk.some(b=>b.no===r))h=obk(S.bk.find(b=>b.no===r));
+ else if(r==='sched'){const D=Array.from({length:7},(_,i)=>nd(i)),B=S.bk.filter(b=>b.st==='ok'||b.st==='done');h=`<div class="hd"><h2>배차표</h2><p>현지 날짜 기준, 오늘부터 7일</p></div><div class="tw"><table class="sc"><thead><tr><th>기사</th>${D.map(d=>`<th>${dd(d).slice(5)}</th>`).join('')}</tr></thead><tbody>${[...S.drv,{id:'',n:'배정 안 됨'}].map(v=>`<tr><th>${E(v.n)}${v.c?`<small>${Core.CITY[v.c].ko}, ${TX[v.veh][0]}</small>`:''}</th>${D.map(d=>`<td>${B.flatMap(b=>{if((b.drv||'')!==v.id)return[];const z=[];if(b.r.date===d)z.push([b.r.time||Core.tour(b.r.id).at,b]);if(b.r.date2===d)z.push([b.r.time2,b]);return z}).sort((a,b)=>a[0]<b[0]?-1:1).map(([t,b])=>`<a href="#/ops/${b.no}" class="${v.id?'':'un'}">${t} ${E(b.n)}</a>`).join('')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+ else if(r==='stock'){const t=Core.tour(U.o.t)||Core.TOUR[0];U.o.t=t.id;h=`<div class="hd"><h2>투어 좌석</h2><label>투어<select data-c="ot">${Core.TOUR.map(x=>`<option value="${x.id}"${x===t?' selected':''}>${x.n.ko}</option>`).join('')}</select></label></div><div class="st2"><div class="cd cal">${cal(U.mo||nd(0).slice(0,7),'',s=>{const x=(S.shut[t.id]||[]).includes(s),n=Core.left(S,t.id,s,now());return{off:s<nd(0)||!full,t:s<nd(0)?'':x?'마감함':n?n+'석':'매진',c:x?'lw':''}})}</div><div class="cd"><h3>하루 정원</h3><form data-f="cap" class="if"><input id="cp" type="number" min="1" max="60" value="${S.cap[t.id]||t.cap}"${full?'':' disabled'} aria-label="하루 정원"><button class="b pr"${full?'':' disabled'}>저장</button></form><p class="nt">${full?'달력에서 날짜를 누르면 판매를 마감하거나 다시 엽니다.':'정원과 판매 마감은 전체 관리 권한이 필요합니다.'}</p></div></div>`}
+ else if(r==='rate')h=`<div class="hd"><h2>환율</h2><p>1달러 기준. 새 견적부터 적용하고, 이미 접수한 예약은 예약할 때의 환율을 유지합니다.</p></div><div class="tw"><table><thead><tr><th>통화</th><th>지금 환율</th><th>$100 환산</th><th>이 통화로 유지 중인 예약</th><th>새 환율</th></tr></thead><tbody>${Object.keys(Core.CUR).filter(c=>c!=='USD').map(c=>{const B=S.bk.filter(b=>b.cur===c&&b.st!=='cx');return`<tr><th>${c}</th><td>${N(S.rate[c]/1e4)}</td><td>${P(Core.conv(1e4,c,S.rate[c]),c)}</td><td>${B.length?`${B.length}건 (${[...new Set(B.map(b=>N(b.rate/1e4)))].join(', ')})`:'-'}</td><td><form data-f="rate" data-k="${c}" class="if"><input type="number" step="any" min="0" value="${S.rate[c]/1e4}"${full?'':' disabled'} aria-label="${c} 새 환율"><button class="b ln"${full?'':' disabled'}>바꾸기</button></form></td></tr>`}).join('')}</tbody></table></div>${full?'':'<p class="nt">환율 변경은 전체 관리 권한이 필요합니다.</p>'}`;
+ else if(r==='calc'){if(!full)h='<div class="em"><p>정산은 전체 관리 권한이 필요합니다.</p></div>';else{const ms=[...new Set(S.bk.map(b=>Core.ymd(b.made,'Asia/Seoul').slice(0,7)))].sort().reverse(),m=ms.includes(U.o.m)?U.o.m:ms[0],R=calc(m),s=k=>R.reduce((a,x)=>a+x[k],0);U.o.m=m;h=`<div class="hd"><h2>정산</h2><label>예약 접수 월<select data-c="om">${ms.map(x=>`<option${x===m?' selected':''}>${x}</option>`).join('')}</select></label><button class="b ln" data-a="csv">${I('dl',18)}CSV 내려받기</button></div><ul class="kp"><li><span>받은 금액</span><b>${P(s('in'),'USD')}</b></li><li><span>환불</span><b>${P(s('out'),'USD')}</b></li><li><span>순매출</span><b>${P(s('net'),'USD')}</b></li></ul><div class="tw"><table><thead><tr><th>예약번호</th><th>상품</th><th>상태</th><th>결제 통화</th><th>적용 환율</th><th>받은 금액</th><th>환불</th><th>순매출 (USD)</th></tr></thead><tbody>${R.map(x=>`<tr><th><a href="#/ops/${x.b.no}">${x.b.no}</a></th><td>${E(what(x.b.r))}</td><td>${STK[x.b.st]}</td><td>${x.b.cur}</td><td>${N(x.b.rate/1e4)}</td><td>${P(x.b.paid,x.b.cur)}</td><td>${x.b.ref?P(x.b.ref,x.b.cur):'-'}</td><td>${P(x.net,'USD')}</td></tr>`).join('')}</tbody></table></div><p class="nt">달러 금액은 예약마다 고정한 환율로 나눠 계산합니다.</p>`}}
+ else if(r==='log')h=`<div class="hd"><h2>변경 기록</h2><p>예약, 입금, 환불, 배정, 환율 변경을 모두 남깁니다.</p></div><ol class="lg cd">${S.log.slice(0,80).map(l=>`<li><time>${dt(l.at)}</time><b>${E(l.who)}</b><span>${E(l.x)}</span></li>`).join('')}</ol>`;
+ else{const o=U.o,A=list(),td=S.bk.filter(b=>b.st==='ok'&&b.at>now()&&b.at-now()<3*864e5);h=`<ul class="kp"><li><span>3일 안에 출발</span><b>${td.length}건</b></li><li class="${need().length?'al':''}"><span>그중 기사 배정 필요</span><b>${need().length}건</b></li><li><span>입금 대기</span><b>${S.bk.filter(b=>b.st==='wait').length}건</b></li></ul><div class="fl"><label class="qx">${I('search',18)}<input id="oq" value="${E(o.q)}" placeholder="예약번호, 이름, 상품, 기사" aria-label="예약 검색" autocomplete="off"></label><select data-c="ost" aria-label="상태"><option value="">상태 전체</option>${Object.entries(STK).map(([k,n])=>`<option value="${k}"${k===o.st?' selected':''}>${n}</option>`).join('')}</select><select data-c="ok" aria-label="상품"><option value="">상품 전체</option><option value="ride"${o.k==='ride'?' selected':''}>공항 픽업/샌딩</option><option value="tour"${o.k==='tour'?' selected':''}>투어</option></select></div><div class="tw" id="ol">${otab(A)}</div>`}
+ return`<div class="in pg op">${onav(r||'')}${h}</div>`}
+const otab=A=>A.length?`<table><thead><tr><th>이용 일시 (현지)</th><th>예약번호</th><th>예약자</th><th>상품</th><th>금액</th><th>기사</th><th>상태</th></tr></thead><tbody>${A.map(b=>`<tr><td>${dt(b.at,tzo(b.r))}</td><th><a href="#/ops/${b.no}">${b.no}</a></th><td>${E(b.n)}</td><td class="wr">${E(what(b.r))}</td><td>${P(b.amt,b.cur)}${b.ref?`<small>환불 ${P(b.ref,b.cur)}</small>`:''}</td><td>${b.drv?E(drv(b.drv)):b.st==='ok'?'<span class="un">배정 필요</span>':'-'}</td><td><span class="st s-${b.st}">${STK[b.st]}</span></td></tr>`).join('')}</tbody></table>`:'<p class="em">조건에 맞는 예약이 없습니다.</p>';
+function obk(b){const full=U.role==='full',m=b.paid-b.ref,D=S.drv.filter(d=>d.c===Core.cityOf(b)),d=Core.CUR[b.cur].d;return`<a class="bk" href="#/ops">${I('left',18)}예약 목록</a><div class="td"><div><article class="cd bc"><div class="bh"><div><h2>${E(what(b.r))}</h2><p>${b.no}, ${dt(b.made)} 접수</p></div><span class="st s-${b.st}">${STK[b.st]}</span></div>${dls([...info(b.r),['예약자',`${E(b.n)} (${LANGS.find(l=>l[0]===b.lang)[1]})`],['이메일',E(b.m)],['연락처',E(b.t)],...(b.fl?[['항공편',E(b.fl)]]:[]),...(b.ho?[['숙소',E(b.ho)]]:[]),...(b.re?[['요청 사항',E(b.re)]]:[])])}${lines(b,b.cur)}<p class="tt"><span>합계</span><strong>${P(b.amt,b.cur)}</strong></p><p class="lk">${I('lock',17)}예약할 때 환율: 1달러 = ${rs(b.cur,b.rate)}${b.cur==='USD'?'':`, 지금은 ${rs(b.cur,S.rate[b.cur])}`}</p></article><section class="cd"><h3>메모</h3><textarea data-c="memo" data-k="${b.no}" rows="2" aria-label="메모">${E(b.memo||'')}</textarea></section><section class="cd"><h3>변경 기록</h3><ol class="lg">${S.log.filter(l=>l.x.startsWith(b.no)).map(l=>`<li><time>${dt(l.at)}</time><b>${E(l.who)}</b><span>${E(l.x.slice(b.no.length+1))}</span></li>`).join('')}</ol></section></div><div><section class="cd"><h3>결제</h3>${dls([['결제 수단',TX['p_'+b.pay][0]],['받은 금액',P(b.paid,b.cur)],['환불한 금액',P(b.ref,b.cur)],...(b.st==='wait'?[['입금 기한',dt(b.due)],['남은 금액',P(b.amt-b.paid,b.cur)]]:[])])}${b.st==='wait'?`<form data-f="opay" data-k="${b.no}" class="if"><input type="number" step="${d?'.01':1}" min="0" value="${(b.amt-b.paid)/10**d}" aria-label="입금액"><button class="b pr">입금 확인</button></form>`:''}</section>${b.st==='ok'||b.st==='done'?`<section class="cd"><h3>기사 배정</h3><ul class="dv">${D.map(v=>{const x=Core.clash(S,b,v.id),sm=b.r.k==='ride'&&Core.VEH.findIndex(q=>q.id===v.veh)<Core.VEH.findIndex(q=>q.id===b.r.veh);return`<li><div><b>${E(v.n)}</b><small>${TX[v.veh][0]}${x?`, 같은 시간 ${x.no}`:sm?', 예약 차량보다 작음':''}</small></div><button class="b ${b.drv===v.id?'pr':'ln'}" data-a="drv" data-k="${b.no}" data-i="${b.drv===v.id?'':v.id}"${b.st!=='ok'||x||sm?' disabled':''}>${b.drv===v.id?'배정됨':'배정'}</button></li>`}).join('')}</ul></section>`:''}${b.st==='ok'&&b.at<=now()?`<button class="b pr bg2" data-a="odone" data-k="${b.no}">이용 완료 처리</button>`:''}${m&&b.st!=='wait'?`<section class="cd"><h3>환불</h3>${full?`<form data-f="oref" data-k="${b.no}"><label>금액 (${b.cur}, 최대 ${P(m,b.cur)})<input id="ra" type="number" step="${d?'.01':1}" min="0" required></label><label>사유<input id="rx" maxlength="100" required></label><label class="ck"><input type="checkbox" id="rc">예약도 취소</label><div class="rw"><button class="b ln">환불하기</button></div></form>`:'<p class="nt">환불은 전체 관리 권한이 필요합니다.</p>'}</section>`:''}</div></div>`}
+const calc=m=>S.bk.filter(b=>Core.ymd(b.made,'Asia/Seoul').startsWith(m)&&b.paid).map(b=>{const u=a=>Math.round(a/10**Core.CUR[b.cur].d*1e6/b.rate)||0,i=u(b.paid),o=u(b.ref);return{b,in:i,out:o,net:i-o}});
+
+/* ===== 그리기 ===== */
+const head=()=>{const r=route()[0],u=mem();return`<div class="in"><a class="lgo" href="#/">${LOGO}<b>AirportTour</b></a><button class="ib mb" data-a="nav" aria-label="메뉴">${I('menu',25)}</button><nav>${[['ride','ride'],['tours','tours'],['cities','cities'],['help','help']].map(([k,h])=>`<a href="#/${h}"${r===h?' aria-current="page"':''}>${T(k)}</a>`).join('')}${r==='ops'?'':`<a class="mo" href="#/my">${T('my')}</a>`}</nav><div class="hr"><label class="sl2">${I('globe',24,1.700)}<select data-c="lang" aria-label="Language">${LANGS.map(([k,n])=>`<option value="${k}"${k===U.lang?' selected':''}>${n}</option>`).join('')}</select>${I('down',15,2.400)}</label><label class="sl2 cu"><select data-c="cur" aria-label="Currency">${Object.keys(Core.CUR).map(c=>`<option${c===U.cur?' selected':''}>${c}</option>`).join('')}</select>${I('down',15,2.400)}</label><button class="lgn" data-a="${u?'me':'login'}">${u?E(u.n):T('login')}</button></div></div>`};
+const foot=()=>`<div class="in"><a class="lgo" href="#/">${LOGO}<b>AirportTour</b></a><nav><a href="#/my">${T('my')}</a><a href="#/help">${T('help')}</a><a href="#/ops">운영 화면</a></nav></div>`;
+const paint=(e,h)=>{if(e._h===h)return;const f=document.activeElement,k=f&&e.contains(f)?[f.dataset.a||f.dataset.c,f.dataset.k,f.id]:null;e.innerHTML=h;e._h=h;if(k){const n=k[2]?$('#'+k[2]):k[0]&&$$(`[data-a="${k[0]}"],[data-c="${k[0]}"]`,e).find(x=>x.dataset.k===k[1]);n&&n.focus({preventScroll:true})}};
+function draw(top){const[r,a]=route(),V={'':home,cities:home,ride,tours,tour,pay,done,my,help,ops}[r]||home,op=opn()&&opn().id;document.documentElement.lang={tw:'zh-Hant',cn:'zh-Hans'}[U.lang]||U.lang;document.body.className='v-'+(r||'home');paint($('header'),head());const m=$('main');if(top)m._h='';paint(m,r==='ops'?ko(()=>ops(a||'')):V(a));paint($('footer'),foot());if(op&&!top&&$('#'+op)){$('#'+op).hidden=false;rep()}document.title=(r==='ops'?'운영 화면':r==='tour'&&Core.tour(a)?L(Core.tour(a).n):T({ride:'ride',tours:'tours',my:'my',help:'help',pay:'pay'}[r]||'h1').replace('<br>',' '))+' - AirportTour';if(top)scrollTo(0,r==='cities'?$('#cities').getBoundingClientRect().top+scrollY-80:0)}
+const go=h=>{if(location.hash==='#/'+h)draw(1);else location.hash='#/'+h};
+const dlg=h=>{const d=$('dialog');d.innerHTML=`<button class="ib cx" data-a="cx" aria-label="X">${I('x',22)}</button>${h}`;d.open||d.showModal()},cx=()=>$('dialog').open&&$('dialog').close();
+const hold=r=>{const q=ca('hold',{r,cur:U.cur});if(q.err){toast(er(q));draw();return}U.h={id:q.id,r};U.ci={pay:'card',...(mem()?{n:mem().n,m:mem().m,t:mem().t}:{n:U.ci.n,m:U.ci.m,t:U.ci.t})};go('pay')};
+const csvq=s=>'"'+String(s??'').replace(/"/g,'""').replace(/^([=+\-@])/,"'$1")+'"';
+const A={cx,nav(){document.body.classList.toggle('nv')},tab(e){U.tab=e.dataset.k;shut();draw()},pop(e){const p=$('#'+e.dataset.k),o=p.hidden;shut();if(o){p.hidden=false;rep()}},mon(e){U.mo=e.dataset.k;opn()?rep():draw()},
+ day(e){const k=e.dataset.k,p=opn();if(p){if(p.id==='d1'){U.f.date=k;if(U.f.date2<=k)U.f.date2=Core.ymd(Date.parse(k+'T00:00Z')+3*864e5,'UTC')}if(p.id==='d2')U.f.date2=k;if(p.id==='d3'){U.t.date=k;shut()}draw()}else if(route()[0]==='ops')aa('shut',{id:U.o.t,date:k},'판매 상태를 바꿨습니다.');else{U.d.date=k;draw()}},anyd(){U.t.date='';shut();draw()},
+ zone(e){const z=Core.apt(U.f.ap).z.find(z=>z.id===e.dataset.k);U.f.zone=z.id;U.f.zq=L(z.n);shut();draw()},dir(e){U.f.dir=e.dataset.k;draw()},cty(e){U.t={...U.t,c:e.dataset.k,q:'',date:'',like:0};U.tab='tour'},like(e){ca('like',{id:e.dataset.k});draw()},
+ pickv(e){hold(req(e.dataset.k))},pickt(){hold(treq())},login(){dlg(`<form data-f="login"><h2>${T('login')}</h2><label>${T('id')}<input id="li" required autocomplete="username"></label><label>${T('pw')}<input id="lp" type="password" required autocomplete="current-password"></label><p class="nt">${T('demoid')}</p><button class="b pr bg2">${T('login')}</button></form><a class="lx" href="#/my" data-a="cx">${T('lookup')}</a>`)},me(){dlg(`<h2>${E(mem().n)}</h2><p>${E(mem().m)}</p><div class="rw"><button class="b ln" data-a="out">${T('logout')}</button><a class="b pr" href="#/my" data-a="cx">${T('my')}</a></div>`)},out(){ca('logout');cx();draw()},
+ cxq(e){const b=S.bk.find(b=>b.no===e.dataset.k),r=Core.back(b,now());U.cx=[b.no,r,b.m];dlg(`<h2>${T('cancel')}</h2><p>${E(what(b.r))}</p><p class="q">${T('cxq',{p:`<b>${P(r,b.cur)}</b>`,n:Core.pct(b,now())})}</p><p class="nt">${T(b.r.k==='ride'?'pol_ride':'pol_tour')}</p><div class="rw"><button class="b ln" data-a="cx">${T('keep')}</button><button class="b rd" data-a="cxy">${T('cancel')}</button></div>`)},cxy(){const[no,see,m]=U.cx,r=ca('cancel',{no,see,m});cx();toast(r.err?er(r):T('cxd'));draw()},
+ drv(e){aa('drv',{no:e.dataset.k,d:e.dataset.i},e.dataset.i?'기사를 배정했습니다.':'배정을 해제했습니다.')},odone(e){aa('done',{no:e.dataset.k},'이용 완료로 바꿨습니다.')},
+ csv(){const R=calc(U.o.m),a=document.createElement('a'),d=b=>10**Core.CUR[b.cur].d;a.href=URL.createObjectURL(new Blob(['\ufeff'+[['예약번호','접수일','이용 일시(현지)','상품','상태','통화','적용 환율','받은 금액','환불','순매출(USD)'],...ko(()=>R.map(x=>[x.b.no,dt(x.b.made),dt(x.b.at,tzo(x.b.r)),what(x.b.r),STK[x.b.st],x.b.cur,x.b.rate/1e4,x.b.paid/d(x.b),x.b.ref/d(x.b),x.net/100]))].map(r=>r.map(csvq).join(',')).join('\r\n')],{type:'text/csv'}));a.download=`정산 ${U.o.m}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3e3)},
+ reset(){try{localStorage.removeItem(KEY)}catch(e){}S=Core.seed(now());put();U.h=null;draw(1)}};
+const C={lang(e){U.lang=e.value;ls.s('air-l',U.lang);const z=Core.apt(U.f.ap).z.find(z=>z.id===U.f.zone);if(z)U.f.zq=L(z.n);draw()},cur(e){U.cur=e.value;ls.s('air-c',U.cur);if(route()[0]==='pay'&&U.h){hold(U.h.r);draw()}draw()},ap(e){U.f.ap=e.value;U.f.zone='';U.f.zq='';draw()},pax(e){U.f.pax=+e.value;draw()},bag(e){U.f.bag=+e.value;draw()},seat(e){U.f.seat=+e.value;draw()},time(e){U.f.time=e.value;shut();draw()},time2(e){U.f.time2=e.value;shut();draw()},tc(e){U.t.c=e.value;draw()},tp(e){U.t.pax=+e.value;draw()},ts(e){U.t.sort=e.value;draw()},tl(e){U.t.like=e.checked?1:0;draw()},
+ ad(e){U.d.ad=+e.value;draw()},ch(e){U.d.ch=+e.value;draw()},lg(e){U.d.lg=e.value;draw()},pu(e){U.d.pu=e.checked?1:0;draw()},pay(e){keepF();U.ci.pay=e.value;draw()},ag(e){U.ci.ok=e.checked},
+ role(e){U.role=e.value;draw()},ost(e){U.o.st=e.value;draw()},ok(e){U.o.k=e.value;draw()},ot(e){U.o.t=e.value;draw()},om(e){U.o.m=e.value;draw()},memo(e){aa('memo',{no:e.dataset.k,x:e.value},'메모를 저장했습니다.')}};
+const keepF=()=>{const f=$('[data-f=book]');if(f)new FormData(f).forEach((v,k)=>U.ci[k]=v)};
+const minor=(v,c)=>Math.round(+v*10**Core.CUR[c].d),bno=n=>S.bk.find(b=>b.no===n);
+const F={ride(){if(!U.f.zone){const L2=zfind($('#zq').value);if($('#zq').value.trim()&&L2.length===1){U.f.zone=L2[0].id;U.f.zq=L(L2[0].n)}else{toast(T('e_zone'));const i=$('#zq');i.focus();zlist(i);return}}shut();go('ride')},tour(){U.t.q=$('#tq').value.trim();shut();go('tours')},
+ book(f){keepF();U.ci.ok=f.ok.checked;if(!U.ci.ok)return toast(T('e_agree'));const x=S.hold[U.h.id];if(!x)return draw();const q=Core.quote(S,x.r,x.cur,now(),{rate:x.rate,skip:U.h.id}),r=ca('book',{hold:U.h.id,amt:q.amt,n:U.ci.n,m:U.ci.m,t:U.ci.t,fl:U.ci.fl,ho:U.ci.ho,re:U.ci.re,pay:U.ci.pay||'card',lang:U.lang});if(r.err){toast(er(r));draw();return}U.h=null;U.d=null;go('done/'+r.no)},
+ find(){const r=ca('find',{no:$('#fn').value,m:$('#fm').value});if(r.err)return toast(er(r));U.fd=r.b.no;go('my');draw(1)},login(){const r=ca('login',{id:$('#li').value.trim(),pw:$('#lp').value});if(r.err)return toast(er(r));cx();draw()},
+ opay(f){const b=bno(f.dataset.k);aa('pay',{no:b.no,amt:minor($('input',f).value,b.cur)},'입금을 확인했습니다.')},oref(f){const b=bno(f.dataset.k);aa('refund',{no:b.no,amt:minor($('#ra').value,b.cur),x:$('#rx').value,cx:$('#rc').checked},'환불했습니다.')},rate(f){aa('rate',{cur:f.dataset.k,v:$('input',f).value},'환율을 바꿨습니다.')},cap(){aa('cap',{id:U.o.t,n:+$('#cp').value},'정원을 저장했습니다.')}};
+const zfind=v=>{const q=v.toLowerCase().replace(/\s/g,'');return Core.apt(U.f.ap).z.filter(z=>Object.values(z.n).join(' ').toLowerCase().replace(/\s/g,'').includes(q))};
+const zlist=i=>{const z=$('#zl'),A=zfind(U.f.zone?'':i.value);z.innerHTML=A.map(x=>`<li role="option"><button type="button" data-a="zone" data-k="${x.id}">${I('pin',18)}${L(x.n)}<small>${x.km}km</small></button></li>`).join('')||`<li class="nt">${T('e_zone')}</li>`;z.hidden=false;i.setAttribute('aria-expanded','true')};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!e.target.closest('.dz'))shut();if(e.target===$('dialog'))cx();if(!e.target.closest('header'))document.body.classList.remove('nv');if(b&&!b.disabled&&A[b.dataset.a]){if(b.dataset.a==='like')e.preventDefault();A[b.dataset.a](b)}});
+document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.f;F[f]&&F[f](e.target)});
+document.addEventListener('focusin',e=>{if(e.target.id==='zq'){const p=opn();if(p)p.hidden=true;e.target.select();zlist(e.target)}});
+document.addEventListener('input',e=>{if(e.target.id==='zq'){U.f.zone='';U.f.zq=e.target.value;zlist(e.target)}if(e.target.id==='oq'){U.o.q=e.target.value;$('#ol').innerHTML=ko(()=>otab(list()))}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){shut();document.body.classList.remove('nv')}if(e.target.id==='zq'&&e.key==='ArrowDown'){e.preventDefault();const b=$('#zl button');b&&b.focus()}});
+addEventListener('hashchange',()=>{shut();U.mo='';document.body.classList.remove('nv');const r=route()[0];if(r==='ride')U.tab='ride';if(r==='tours')U.tab='tour';if(r!=='my')U.fd='';draw(1)});
+const sync=()=>{get();if(!$('main').contains(document.activeElement)||!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))draw()};if(bc)bc.onmessage=sync;
+get();if(!HOLD){if(Core.tick(S,now()))put();setInterval(()=>{get();if(Core.tick(S,now())){put();sync()}const c=$('#cd'),x=U.h&&S.hold[U.h.id];if(c){if(x)c.textContent=cdn(x);else draw()}},1000)}
+draw(1);
+</script></body></html>
