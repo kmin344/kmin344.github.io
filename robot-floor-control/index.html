@@ -1,358 +1,262 @@
 <!doctype html>
-<html lang="ko">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>보안관제로봇 평면도 관제</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#fff;--ink:#14171c;--sub:#5b6472;--line:#e3e6ea;--soft:#f5f7f9;--ac:#0b5fff;--ok:#12805c;--warn:#b86e00;--bad:#c8261d;--bad-bg:#fdecea;--warn-bg:#fff4e0;--ok-bg:#e8f6f0}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',sans-serif;font-size:13px;line-height:1.5}
-.mono{font-family:'JetBrains Mono',monospace}
-.demo-bar{background:#14171c;color:#fff;padding:7px 16px;font-size:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.demo-bar b{color:#9db8ff}
-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap;gap:10px}
-h1{font-size:16px;margin:0;font-weight:700}
-h1 small{font-weight:400;color:var(--sub);margin-left:8px}
-.hd-r{display:flex;gap:14px;align-items:center;color:var(--sub);flex-wrap:wrap}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
-.seg button{border:0;background:#fff;padding:5px 10px;font:inherit;cursor:pointer;color:var(--sub)}
-.seg button.on{background:var(--ink);color:#fff}
-nav{display:flex;gap:2px;padding:0 16px;border-bottom:1px solid var(--line);overflow-x:auto}
-nav button{border:0;background:none;padding:10px 12px;font:inherit;cursor:pointer;color:var(--sub);border-bottom:2px solid transparent;white-space:nowrap}
-nav button.on{color:var(--ink);border-color:var(--ac);font-weight:700}
-main{padding:14px 16px}
-.tab{display:none}.tab.on{display:block}
-.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:14px}
-@media(max-width:900px){.grid{grid-template-columns:1fr}}
-.card{border:1px solid var(--line);border-radius:8px;background:#fff}
-.card h2{font-size:13px;margin:0;padding:10px 12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
-.card .bd{padding:10px 12px}
-svg{display:block;width:100%;height:auto;background:#fafbfc}
-.btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 9px;font:inherit;cursor:pointer}
-.btn:hover{border-color:var(--ac);color:var(--ac)}
-.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
-.btn.bad{background:var(--bad);border-color:var(--bad);color:#fff}
-.btn:disabled{opacity:.4;cursor:not-allowed}
-.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:500}
-.p-순찰{background:#e7efff;color:var(--ac)}.p-대기{background:var(--soft);color:var(--sub)}.p-충전{background:var(--ok-bg);color:var(--ok)}.p-출동{background:var(--warn-bg);color:var(--warn)}.p-오류{background:var(--bad-bg);color:var(--bad)}.p-정지{background:var(--bad-bg);color:var(--bad)}.p-일시정지{background:var(--soft);color:var(--sub)}
-.robot{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
-.robot:last-child{border:0}.robot.sel{background:var(--soft);margin:0 -12px;padding:8px 12px}
-.bat{height:5px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:4px}.bat i{display:block;height:100%;background:var(--ok)}
-.ev{padding:8px 0;border-bottom:1px solid var(--line)}.ev:last-child{border:0}
-.lv{font-weight:700;font-size:11px;padding:1px 6px;border-radius:4px}.lv-상{background:var(--bad-bg);color:var(--bad)}.lv-중{background:var(--warn-bg);color:var(--warn)}.lv-하{background:var(--soft);color:var(--sub)}
-.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.cams{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.cams canvas{width:100%;aspect-ratio:4/3;background:#10141a;border-radius:6px}
-.cams span{font-size:11px;color:var(--sub)}
-table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);font-size:12.5px}th{color:var(--sub);font-weight:500;background:var(--soft)}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
-.kpi{border:1px solid var(--line);border-radius:8px;padding:10px 12px}.kpi b{display:block;font-size:22px;font-weight:700}.kpi span{color:var(--sub);font-size:12px}
-textarea{width:100%;min-height:300px;font-family:'JetBrains Mono',monospace;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:8px}
-.log{font-family:'JetBrains Mono',monospace;font-size:11px;color:#3b4350;max-height:150px;overflow:auto;background:var(--soft);border-radius:6px;padding:8px}
-.log div{white-space:nowrap}
-.note{color:var(--sub);font-size:12px}
-.toast{position:fixed;right:16px;bottom:16px;background:var(--ink);color:#fff;padding:9px 14px;border-radius:8px;opacity:0;transition:.2s;pointer-events:none;max-width:320px}
-.toast.on{opacity:1}
-.steps{display:flex;gap:6px;margin:8px 0}.steps span{flex:1;text-align:center;padding:5px;border:1px solid var(--line);border-radius:6px;color:var(--sub)}.steps span.on{background:var(--ac);border-color:var(--ac);color:#fff}
-</style>
-</head>
-<body>
-<div class="demo-bar"><span>로봇 통신·영상은 모의(시뮬레이션)입니다</span></div>
-<header>
-  <h1>보안관제로봇 통합 관제 <small>누리 데이터센터 A동 · 2F</small></h1>
-  <div class="hd-r">
-    <span class="mono" id="clock">02:10</span>
-    <span>접속 권한</span>
-    <div class="seg" id="roleSeg"><button data-r="viewer">열람자</button><button data-r="op" class="on">운영자</button><button data-r="admin">관리자</button></div>
-  </div>
-</header>
-<nav id="nav">
-  <button data-t="live" class="on">실시간 관제</button><button data-t="patrol">순찰 일정·이력</button><button data-t="floor">도면 구조</button><button data-t="report">운영 리포트</button>
-</nav>
-<main>
-<section class="tab on" id="t-live">
-  <div class="grid">
-    <div>
-      <div class="card"><h2><span>평면도 · 로봇 위치와 순찰 경로</span>
-        <span class="row" style="margin:0"><label><input type="checkbox" id="optHeat" checked> 온도 분포</label><label><input type="checkbox" id="optRoute" checked> 순찰 경로</label><label><input type="checkbox" id="optCov"> 순찰 커버리지</label></span></h2>
-        <svg id="map" viewBox="0 0 900 520"></svg>
-      </div>
-      <div class="card" style="margin-top:14px"><h2><span>선택 로봇 영상 <span class="note" id="camName"></span></span><span class="note">RGB / 열화상 (모의 영상)</span></h2>
-        <div class="bd cams"><div><canvas id="camRGB" width="320" height="240"></canvas><span>RGB</span></div><div><canvas id="camIR" width="320" height="240"></canvas><span>열화상 · 최고 <b id="irMax">-</b>℃</span></div></div>
-      </div>
-    </div>
-    <div>
-      <div class="card"><h2><span>로봇 (<span id="robotCnt"></span>)</span><button class="btn bad" id="estop">비상정지</button></h2>
-        <div class="bd" id="robots"></div>
-        <div class="bd" style="border-top:1px solid var(--line)">
-          <div class="row" style="margin:0"><button class="btn" id="cStart">순찰 시작</button><button class="btn" id="cPause">일시정지</button><button class="btn" id="cStop">순찰 종료</button><button class="btn" id="cHome">복귀</button></div>
-          <p class="note" style="margin:8px 0 0" id="ctrlNote"></p>
-        </div>
-      </div>
-      <div class="card" style="margin-top:14px"><h2><span>보안·설비 이벤트</span><button class="btn" id="genEv">이벤트 발생(시뮬)</button></h2>
-        <div class="bd" id="events" style="max-height:330px;overflow:auto"></div>
-      </div>
-      <div class="card" style="margin-top:14px"><h2><span>통신 어댑터 로그 (모의)</span></h2>
-        <div class="bd"><div class="log" id="log"></div><p class="note" style="margin:6px 0 0">실제 프로토콜이 정해지기 전에는 이 메시지 형식(명령·확인·상태) 뒤의 어댑터만 교체하는 구조로 진행합니다.</p></div>
-      </div>
-    </div>
-  </div>
-</section>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DC Guard - 보안관제로봇 평면도 관제</title><meta name="description" content="평면도에서 로봇 위치와 이벤트를 보고 출동부터 조치 완료, 보고서까지 관리하는 데이터센터 관제 화면"><style>@font-face{font-family:Pretendard;src:url(pretendard.woff2) format("woff2");font-weight:45 920;font-display:swap}
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+:root{--bg:#0a101c;--p1:#111a2a;--p2:#182236;--p3:#1f2b43;--ln:#24314b;--ink:#eef3fc;--sub:#a3b0c9;--blue:#4c66f0;--sky:#5aa6ff;--gr:#2fd06f;--am:#ffae2b;--rd:#ff5b62;--of:#8390aa}
+html,body{height:100%}body{font:500 15px/1.45 Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);letter-spacing:-.015em;word-break:keep-all;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;color-scheme:dark}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}button{border:0;background:none;cursor:pointer;text-align:inherit}button:disabled{opacity:.45;cursor:not-allowed}
+svg{display:block;flex:none}ul,ol{list-style:none}h1,h2,h3{font-weight:700;letter-spacing:-.03em;line-height:1.3}:focus-visible{outline:2px solid #8fb4ff;outline-offset:2px}[tabindex="-1"]:focus{outline:0}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#app{min-height:100%;display:grid;grid-template:66px 1fr/212px minmax(0,1fr)}
+header{grid-column:1/-1;display:flex;align-items:center;gap:20px;border-bottom:1px solid var(--ln);padding:0 20px 0 18px;background:#0c1322}
+.lg{display:flex;align-items:center;gap:11px;width:206px}.lg b{display:block;font-size:20px;font-weight:700;line-height:1.15}.lg small{font-size:12.5px;color:var(--sub)}
+.fl{display:flex;gap:5px}.fl button{height:42px;padding:0 19px;border-radius:8px;background:var(--p1);color:var(--sub);font-weight:600;white-space:nowrap;border-bottom:2px solid transparent;position:relative}.fl button[aria-pressed=true]{background:#24386f;color:#fff;border-color:#6f8dff}.fl i{position:absolute;right:7px;top:7px;width:7px;height:7px;border-radius:50%;background:var(--rd)}
+.hr{margin-left:auto;display:flex;align-items:center;gap:16px;white-space:nowrap}.ok{display:inline-flex;align-items:center;gap:8px;border-radius:17px;padding:5px 14px;background:#0e3a26;color:#62e596;font-weight:600}.ok::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}.ok.w{background:#46320a;color:#ffc65c}.ok.b{background:#4d1419;color:#ff9a9f}
+.hr time{color:#cfd9ec}.ib{width:40px;height:40px;border-radius:9px;display:grid;place-items:center;position:relative}.ib:hover{background:var(--p2)}.ib i{position:absolute;right:8px;top:7px;width:9px;height:9px;border-radius:50%;background:var(--rd)}.us{display:flex;align-items:center;gap:8px;height:40px;padding:0 13px 0 6px;border-radius:20px;background:var(--p2);font-weight:600;font-size:14px}.us span{width:29px;height:29px;border-radius:50%;background:var(--p3);display:grid;place-items:center}
+nav{border-right:1px solid var(--ln);padding:22px 13px;background:#0c1322}nav a{display:flex;align-items:center;gap:14px;height:46px;padding:0 15px;border-radius:8px;color:#c6d1e6;text-decoration:none;font-weight:600;margin-bottom:5px;white-space:nowrap}nav a:hover{background:var(--p1)}nav a[aria-current]{background:#22346a;color:#fff}nav a b{margin-left:auto;min-width:22px;height:22px;border-radius:11px;background:#d92f39;color:#fff;font-size:13px;display:grid;place-items:center;padding:0 6px}
+main{min-width:0;padding:14px 16px 16px}
+.lv{display:grid;gap:14px;grid-template:minmax(430px,1fr) auto/minmax(0,1fr) 384px;min-height:calc(100vh - 96px)}
+.cd{background:var(--p1);border:1px solid var(--ln);border-radius:10px;min-width:0}
+.mp{position:relative;display:flex;flex-direction:column;min-height:0;min-width:0}.mh{display:flex;align-items:baseline;gap:14px;padding:6px 6px 8px}.mh h1{font-size:25px}.mh p{color:var(--sub)}.mh .r{margin-left:auto;display:flex;gap:8px;align-self:center}
+.mw{flex:1;min-height:300px;position:relative;overflow:hidden;border-radius:8px;touch-action:none;cursor:grab;background:radial-gradient(60% 70% at 50% 45%,#101a2e,#0a101c)}.mw:active{cursor:grabbing}.mw>svg{position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-user-select:none}
+.mt{position:absolute;left:6px;top:8px;display:grid;gap:5px;z-index:3}.mt button{width:38px;height:38px;border-radius:7px;background:#1d2940;display:grid;place-items:center}.mt button:hover{background:#2a3958}.mt button:nth-child(4){margin-top:9px}
+.ly{position:absolute;left:52px;top:90px;background:var(--p2);border:1px solid #34456a;border-radius:10px;padding:8px;z-index:4;box-shadow:0 12px 30px #0008}.ly label{display:flex;gap:10px;align-items:center;padding:8px 12px 8px 8px;border-radius:7px;cursor:pointer;white-space:nowrap}.ly label:hover{background:var(--p3)}input[type=checkbox]{width:18px;height:18px;accent-color:#5b78ff}
+.lgd{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center;padding:11px 16px;margin-top:8px;font-size:14px;color:#d5deef}.lgd span{display:flex;gap:8px;align-items:center;white-space:nowrap}.lgd .d{width:12px;height:12px;border-radius:50%;background:var(--c)}.lgd .sp{margin-left:auto}
+.mt0{font-family:Pretendard;fill:#e9effb;text-anchor:middle;font-weight:600}.pin{cursor:pointer;outline:0}.pin:focus-visible .rg{stroke:#fff;stroke-width:4}
+.pn{display:flex;flex-direction:column;overflow:hidden;border-color:#2b3a59}.pe{padding:15px 18px 14px 18px;background:linear-gradient(160deg,#7a1c26,#47141f 70%,#2c1420);position:relative}.pe.m{background:linear-gradient(160deg,#5c400f,#372810 75%)}.pe.g{background:linear-gradient(160deg,#123f2c,#13271f 75%)}.pe h2{font-size:20px;display:flex;gap:10px;align-items:center;padding-right:36px}.pe p{margin:8px 0 0 34px}.pe p+p{margin-top:1px;color:#e7c9cd;font-size:14px}.pe.m p+p,.pe.g p+p{color:#d8dccb}.pe .x{position:absolute;right:8px;top:8px}.pe .pr{position:absolute;right:16px;bottom:18px;background:#a92c38;border-radius:15px;padding:4px 12px;font-size:13.5px;font-weight:600}.pe.m .pr{background:#83590f}.pe.g .pr{background:#1c6b47}
+.ps{padding:15px 18px;border-top:1px solid var(--ln)}.ps h3{font-size:17px;margin-bottom:11px}.ps h3 small{font-weight:500;color:#c8d3e8;font-size:15px}
+.rb{display:flex;gap:14px;align-items:center}.rp{width:82px;height:78px;border-radius:9px;background:#222e45 center/cover url(robot.jpg);flex:none}.rb b{font-size:18px}.tg{display:inline-flex;align-items:center;gap:7px;border-radius:14px;padding:3px 11px;font-size:13.5px;font-weight:600;white-space:nowrap}.tg::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}.t-g{background:#0f3524;color:#58e08d}.t-b{background:#15305c;color:#82bbff}.t-a{background:#47320b;color:#ffc04d}.t-r{background:#501820;color:#ff969c}.t-o{background:#2a354c;color:#b8c4da}
+.rb .bat{justify-content:flex-start}.rb p{color:#d2dcee;font-size:14px;margin-top:6px}.bn{min-height:40px;border-radius:8px;padding:0 15px;background:#2a3753;font-weight:600;font-size:14.5px;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}.bn:hover:not(:disabled){background:#354668}.bn.p{background:#4660e8;color:#fff}.bn.p:hover:not(:disabled){background:#5872f5}.bn.r{background:#b92835;color:#fff}.bn.r:hover:not(:disabled){background:#cf3744}.bn.s{min-height:34px;padding:0 12px;font-size:14px}.rw{display:flex;gap:8px;flex-wrap:wrap}.rw.e{justify-content:flex-end;margin-top:12px}.rw .bn.f{flex:1}
+.tl li{display:flex;gap:14px;align-items:flex-start;padding-bottom:13px;position:relative;color:#c3cee3}.tl li:last-child{padding-bottom:0}.tl li:not(:last-child)::before{content:"";position:absolute;left:10px;top:20px;bottom:-2px;width:2px;background:#4a5a7c}.tl li.ok0::before{background:var(--gr)!important}.tl .o{width:22px;height:22px;border-radius:50%;border:2px solid #71809f;background:var(--p1);flex:none;display:grid;place-items:center;z-index:1;color:#06140c}.tl .ok0 .o{background:var(--gr);border-color:var(--gr)}.tl .now .o{background:#4c8dff;border-color:#4c8dff;box-shadow:0 0 0 4px #4c8dff38}.tl .now{color:#fff;font-weight:700}.tl time{margin-left:auto;color:#c9d4e9;font-weight:500}.tl small{display:block;font-weight:500;color:var(--sub);font-size:13.5px}
+.do{background:var(--p2);border-radius:10px;padding:13px 14px;margin-top:14px}.do p{font-size:14px;color:#d2dcee;margin-bottom:10px}.do p b{color:#fff}.do select,.in{width:100%;height:42px;border-radius:8px;border:1px solid #3a4a6d;background:#121b2d;padding:0 11px;margin-bottom:9px}
+.bt{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.28fr) minmax(0,1.3fr);gap:14px}.bt .cd{padding:15px 16px 12px}.ch{display:flex;align-items:center;gap:10px;margin-bottom:9px;min-height:36px;flex-wrap:wrap}.ch h2{font-size:19px;white-space:nowrap}.ch h2 small{font-weight:500;font-size:17px}.ch .r{margin-left:auto}.lk{color:#93acff;font-weight:600;font-size:14.5px;text-decoration:none;padding:6px 0}.lk:hover{text-decoration:underline}
+.rl button{display:grid;grid-template-columns:36px 42px 1fr auto;gap:10px;align-items:center;width:100%;min-height:48px;padding:3px 11px 3px 9px;border-radius:8px;border:1px solid transparent}.rl li+li button{border-top-color:#202c44}.rl button:hover{background:var(--p2)}.rl button[aria-pressed=true]{background:#1b2d5a;border-color:#5f82ff}.rl .rp{width:36px;height:34px;border-radius:7px}.rl b{font-weight:600}.st{display:flex;align-items:center;gap:5px;letter-spacing:-.03em;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.st::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}.bat{display:flex;gap:7px;align-items:center;justify-content:flex-end}
+.tb{display:flex;gap:6px}.tb button{height:36px;padding:0 13px;border-radius:7px;background:var(--p2);color:#c6d1e6;font-weight:600;display:flex;gap:8px;align-items:center;border-bottom:2px solid transparent}.tb button b{min-width:22px;height:22px;border-radius:11px;background:#33425f;font-size:13px;display:grid;place-items:center;padding:0 6px;color:#fff}.tb button[aria-pressed=true]{background:#24386f;color:#fff;border-color:#6f8dff}.tb button[aria-pressed=true] b{background:#4660e8}
+.el button{display:grid;grid-template-columns:22px 30px minmax(0,1fr) 40px 76px;gap:9px;align-items:center;width:100%;min-height:50px;padding:4px 11px;border-radius:8px}.el li+li button{border-top:1px solid #202c44}.el button:hover{background:var(--p2)}.el .hi button{background:#571a23}.el .hi button:hover{background:#68202b}.el .t{letter-spacing:-.035em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}.el time{color:#cbd5e8}.sb{border-radius:15px;padding:4px 0;text-align:center;font-size:13.5px;font-weight:600;background:#2d3a55;color:#e3eaf7}.sb.r{background:#a52c37;color:#fff}.sb.a{background:#73500f;color:#ffe0a3}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.kp div{background:var(--p2);border-radius:9px;padding:11px 11px 9px;text-align:center}.kp span{display:flex;gap:7px;align-items:center;justify-content:center;font-size:14px;color:#d5deef;white-space:nowrap}.kp svg{color:#8fa6ff}.kp b{display:block;font-size:20px;font-weight:700;margin-top:3px;white-space:nowrap}.kp em{font-style:normal;font-size:13.5px;color:#58e08d;font-weight:600;display:block;min-height:20px}.ct{margin-top:8px;width:100%}.ct text{font:500 12px Pretendard;fill:#aab7d0}
+.pg h1{font-size:25px;margin:6px 4px 14px}.pg .cd{padding:17px 18px;margin-bottom:14px}.pg h2{font-size:18px}.two{display:grid;grid-template-columns:minmax(0,1fr) 384px;gap:14px;align-items:start}.two .pn{padding:0}
+.ts{overflow-x:auto}table{width:100%;border-collapse:collapse}th{text-align:left;color:var(--sub);font-weight:600;font-size:14px;padding:8px 12px 8px 0;white-space:nowrap}td{border-top:1px solid #223049;padding:11px 12px 11px 0;vertical-align:middle}td:first-child,th:first-child{padding-left:6px}tr[data-a]{cursor:pointer}tr[data-a]:hover td{background:var(--p2)}tr.on td{background:#1b2d5a}td .sb{padding:3px 12px;display:inline-block;white-space:nowrap}.nw{white-space:nowrap}
+.rg4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px}.cams{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:13px 0}.cams div{position:relative}.cams canvas{width:100%;border-radius:8px;display:block;background:#000}.cams span{position:absolute;left:8px;bottom:7px;background:#000a;border-radius:6px;padding:1px 8px;font-size:12.5px}
+.log{font:500 13px/1.75 ui-monospace,Menlo,Consolas,monospace;color:#b9c8e4;max-height:230px;overflow:auto;letter-spacing:0}.mu{color:var(--sub);font-size:14px}.ov{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;flex:1}.ov button{display:flex;flex-direction:column;background:#0e1728;border:1px solid var(--ln);border-radius:10px;padding:12px;gap:6px}.ov button:hover{border-color:#6f8dff}.ov svg.pl{width:100%;flex:1;min-height:150px}.ov b{font-size:17px}
+.rep{white-space:pre-wrap;background:#0d1525;border-radius:9px;padding:15px;margin:12px 0;line-height:1.75;font:inherit}.sp4{display:flex;gap:6px;margin:12px 0;flex-wrap:wrap}.sp4 li{flex:1;min-width:90px;text-align:center;background:var(--p2);border-radius:8px;padding:8px;color:var(--sub);font-weight:600}.sp4 .on{background:#4660e8;color:#fff}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid #223049;flex-wrap:wrap}.srow:first-of-type{border:0}.srow small{display:block;color:var(--sub);font-size:14px}.sw{width:48px;height:28px;border-radius:14px;background:#56647f;position:relative;flex:none}.sw::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}[aria-checked=true].sw{background:#4660e8}[aria-checked=true].sw::after{transform:translateX(20px)}
+textarea.js{width:100%;height:330px;background:#0d1525;border:1px solid #34456a;border-radius:9px;padding:12px;font:500 12.5px/1.6 ui-monospace,Menlo,Consolas,monospace;resize:vertical;letter-spacing:0}
+dialog{border:1px solid #34456a;border-radius:14px;background:var(--p1);color:var(--ink);padding:20px;width:min(480px,calc(100vw - 28px));margin:auto;box-shadow:0 24px 70px #000a}dialog::backdrop{background:#04070dbf}dialog h2{font-size:19px;margin-bottom:12px}dialog li button{display:grid;grid-template-columns:40px 1fr auto;gap:13px;align-items:center;width:100%;padding:10px;border-radius:9px;background:var(--p2);margin-bottom:8px;border:1px solid transparent}dialog li button:hover:not(:disabled){border-color:#6f8dff}dialog li .rp{width:40px;height:38px}dialog li small{display:block;color:var(--sub);font-size:14px}dialog label{display:block;font-size:14px;color:var(--sub);margin-top:4px}
+.to{position:fixed;left:50%;bottom:26px;transform:translate(-50%,10px);background:#e9effb;color:#0c1322;border-radius:10px;padding:12px 18px;font-weight:600;opacity:0;transition:.2s;pointer-events:none;z-index:40;max-width:calc(100vw - 28px)}.to.on{opacity:1;transform:translate(-50%,0)}
+@keyframes pu{from{transform:scale(.72);opacity:.95}to{transform:scale(1);opacity:.25}}.pu{animation:pu 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}@keyframes da{to{stroke-dashoffset:-22}}.da{animation:da .9s linear infinite}
+@media(max-width:1439px){#app{grid-template-columns:188px minmax(0,1fr)}.lg{width:182px}.lv,.two{grid-template-columns:minmax(0,1fr) 340px}.fl button{padding:0 13px}.hr{gap:10px}.kp span svg{display:none}.su{display:none}.kp{gap:7px}.kp div{padding:10px 4px 8px}.kp span{font-size:13px}.kp b{font-size:16.5px;letter-spacing:-.04em}.kp em{font-size:12.5px;white-space:nowrap;letter-spacing:-.03em}.el button{grid-template-columns:22px minmax(0,1fr) 40px 74px}.el .k{display:none}.lg small{display:none}.us{font-size:0;gap:0;padding:0 6px}}
+@media(max-width:1279px){.bt{grid-template-columns:1fr 1fr}.bt>:last-child{grid-column:1/-1}}
+@media(max-width:1060px){#app{display:block}header{flex-wrap:wrap;padding:10px 14px;gap:10px}.lg{width:auto}.fl{order:5;width:100%;overflow-x:auto}.ok{order:0}.hr time{display:none}nav{border:0;border-bottom:1px solid var(--ln);display:flex;overflow-x:auto;padding:8px 10px;gap:4px;position:sticky;top:0;z-index:8}nav a{margin:0;height:42px;padding:0 13px;gap:8px}nav a b{margin-left:2px}main{padding:12px}.lv,.two{display:flex;flex-direction:column;min-height:0}.lv .mw{aspect-ratio:952/470;flex:none;min-height:0}.lv>*,.two>*{width:100%}.mh{flex-wrap:wrap;gap:2px 10px}}
+@media(max-width:700px){.mt{grid-auto-flow:column;left:0;top:0}.mt button:nth-child(4){margin:0 0 0 7px}.ly{left:0;top:46px}.kp b{font-size:20px}.bt{display:flex;flex-direction:column}.lv .mw{aspect-ratio:auto;height:300px}.kp{grid-template-columns:1fr 1fr}.el button{grid-template-columns:22px minmax(0,1fr) 76px;gap:10px}.el .k,.el time{display:none}.ov{grid-template-columns:1fr}.lgd .sp{margin-left:0}.rg4{grid-template-columns:minmax(0,1fr)}.rl button{gap:9px}.ch .tb{width:100%}.lg svg{width:30px}.lg b{font-size:18px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body><div id="app"><header></header><nav aria-label="메뉴"></nav><main></main></div><div class="to" role="status" aria-live="polite"></div><script>const IC={"check": "<path d=\"M20 6 9 17l-5-5\" />", "x": "<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />", "minus": "<path d=\"M5 12h14\" />", "plus": "<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />", "fit": "<path d=\"M8 3H5a2 2 0 0 0-2 2v3\" /> <path d=\"M21 8V5a2 2 0 0 0-2-2h-3\" /> <path d=\"M3 16v3a2 2 0 0 0 2 2h3\" /> <path d=\"M16 21h3a2 2 0 0 0 2-2v-3\" />", "layers": "<path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\" /> <path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\" /> <path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\" />", "bell": "<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /> <path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" />", "user": "<circle cx=\"12\" cy=\"8\" r=\"5\" /> <path d=\"M20 21a8 8 0 0 0-16 0\" />", "home": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />", "bot": "<path d=\"M12 8V4H8\" /> <rect width=\"16\" height=\"12\" x=\"4\" y=\"8\" rx=\"2\" /> <path d=\"M2 14h2\" /> <path d=\"M20 14h2\" /> <path d=\"M15 13v2\" /> <path d=\"M9 13v2\" />", "cal": "<path d=\"M16 2v3\" /> <path d=\"M17 15.5v1.7l1 .625\" /> <path d=\"M21 8.936V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.935\" /> <path d=\"M3 9h9.873\" /> <path d=\"M8 2v3\" /> <circle cx=\"17\" cy=\"17\" r=\"5\" />", "clip": "<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\" /> <path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\" /> <path d=\"M12 11h4\" /> <path d=\"M12 16h4\" /> <path d=\"M8 11h.01\" /> <path d=\"M8 16h.01\" />", "chart": "<path d=\"M3 3v16a2 2 0 0 0 2 2h16\" /> <path d=\"M18 17V9\" /> <path d=\"M13 17V5\" /> <path d=\"M8 17v-3\" />", "gear": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />", "pin": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\" /> <circle cx=\"12\" cy=\"10\" r=\"3\" />", "okc": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m16 9-5.5 5.5L8 12\" />", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 6v6l4 2\" />", "zap": "<path d=\"M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z\" />", "lock": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /> <path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />"};
+const F2={name:'데이터센터 2층',sub:'서버실, 네트워크, 공조설비',view:[262,118,952,456],px:6.6,
+outline:[[362,155],[1005,155],[1005,133],[1197,133],[1197,558],[278,558],[278,322],[345,322],[345,215],[362,215]],
+rooms:[{id:'net',n:'네트워크실',b:[362,155,532,322],l:[438,232]},{id:'A',n:'서버실 A',b:[532,155,886,322],l:[708,236]},{id:'fac',n:'공조 전실',b:[886,155,1010,322],l:[948,176],sm:1},{id:'crac',n:'공조실 (CRAC)',b:[1010,133,1197,293],l:[1104,236]},{id:'st1',n:'계단',b:[278,322,420,385],l:[330,354],sm:1},{id:'pow',n:'전기실',b:[278,385,457,558],l:[369,465],lock:1},{id:'B',n:'서버실 B',b:[485,385,825,558],l:[652,470]},{id:'C',n:'서버실 C',b:[855,385,1062,558],l:[956,470]},{id:'ev',n:'승강기',b:[1100,385,1197,470],l:[1158,424],sm:1},{id:'st2',n:'계단',b:[1100,470,1197,558],l:[1148,514],sm:1},{id:'st3',n:'창고',b:[1145,293,1197,370],l:[1171,332],sm:1}],
+walls:[[345,322,886,322],[886,155,886,322],[532,155,532,322],[1010,155,1010,322],[886,322,1010,322],[1010,293,1197,293],[278,385,457,385],[420,322,420,385],[457,385,457,558],[485,385,485,558],[485,385,825,385],[825,385,825,558],[855,385,855,558],[855,385,1062,385],[1062,385,1062,558],[1100,385,1197,385],[1100,385,1100,558],[1100,470,1197,470],[1145,293,1145,370],[1145,370,1197,370]],
+doors:[[490,322,520,322],[545,322,575,322],[845,322,877,322],[900,322,932,322],[1010,220,1010,250],[425,385,453,385],[492,385,528,385],[790,385,820,385],[858,385,888,385],[1027,385,1057,385],[1100,414,1100,442],[1145,338,1145,364],[420,340,420,368]],
+racks:[],nodes:{c0:[440,353],c1:[505,353],c2:[560,353],c3:[700,353],c4:[803,353],c5:[860,353],c6:[915,353],c7:[1042,353],c8:[1082,353],c9:[1122,353],e1:[1082,428],e2:[1128,428],e3:[1082,535],n1:[505,300],n2:[385,300],n3:[385,190],n4:[505,190],a1:[560,306],a2:[560,174],a3:[711,174],a4:[862,174],a5:[862,306],a6:[711,306],f1:[915,306],f2:[915,200],f3:[985,235],k1:[1040,235],k2:[1040,160],k3:[1172,160],k4:[1172,272],k5:[1040,272],p1:[440,410],p2:[305,410],p3:[305,505],p4:[430,505],b1:[508,400],b2:[508,470],b3:[508,540],b4:[652,540],b5:[805,540],b6:[805,400],b7:[652,400],d1:[872,400],d2:[872,540],d3:[951,540],d4:[1042,540],d5:[1042,400],d6:[951,400]},
+edges:'c0-c1 c1-c2 c2-c3 c3-c4 c4-c5 c5-c6 c6-c7 c7-c8 c8-c9 c8-e1 e1-e2 e1-e3 c1-n1 n1-n2 n2-n3 n3-n4 n4-n1 c2-a1 a1-a2 a2-a3 a3-a4 a4-a5 a5-a6 a6-a1 a3-a6 c5-a5 c6-f1 f1-f2 f2-f3 f1-f3 f3-k1 k1-k2 k2-k3 k3-k4 k4-k5 k5-k1 c0-p1 p1-p2 p2-p3 p3-p4 p4-p1 c1-b1 b1-b2 b2-b3 b3-b4 b4-b5 b5-b6 b6-b7 b7-b1 b7-b4 c4-b6 c5-d1 d1-d2 d2-d3 d3-d4 d4-d5 d5-d6 d6-d1 d6-d3 c7-d5'.split(' ').map(e=>e.split('-')),
+routes:{'서버실 A 순찰':['a1','a2','a3','a6','a3','a4','a5','a6'],'중앙 통로 순찰':['c1','c4','c7','c8','e3','c8'],'서버실 B 순찰':['b1','b3','b4','b7','b4','b5','b6','b7'],'서버실 C 순찰':['d1','d2','d3','d6','d3','d4','d5','d6'],'네트워크실 순찰':['n1','n2','n3','n4']},
+dock:'b2'};
+[[583,24,5,190,102,15],[731,24,5,190,102,15],[532,23,5,416,108,14],[668,26,5,416,108,14],[889,21,3,416,108,13],[967,21,3,416,108,13],[392,26,4,196,70,15]].forEach(([x,s,n,y,h,w],g)=>{for(let i=0;i<n;i++)F2.racks.push({id:'R'+(g+1)+'-'+(i+1),x:x+i*s,y,w,h,t:24+((g*5+i*7)%7)})});
+const box=(n,sub,rooms,doors)=>{const W=[];rooms.forEach(r=>{const[a,b,c,d]=r.b;W.push([a,b,c,b],[c,b,c,d],[c,d,a,d],[a,d,a,b])});return{name:n,sub,view:[262,118,952,456],px:6.6,outline:[[278,140],[1197,140],[1197,558],[278,558]],rooms,walls:W,doors,racks:[],nodes:{},edges:[],routes:{}}};
+const F1=box('데이터센터 1층','로비, 출입 통제, 하역장',[{id:'lob',n:'로비',b:[278,330,640,558],l:[458,446]},{id:'gate',n:'출입 통제',b:[640,330,820,558],l:[730,446]},{id:'sec',n:'통합 관제실',b:[278,140,560,330],l:[418,236]},{id:'mt',n:'회의실',b:[560,140,820,330],l:[690,236]},{id:'dock',n:'하역장',b:[820,140,1197,370],l:[1008,256]},{id:'stk',n:'장비 보관실',b:[820,370,1197,558],l:[1008,466],lock:1}],[[430,330,470,330],[640,430,640,470],[820,430,820,466],[820,240,820,280],[670,330,706,330],[430,558,500,558],[1197,220,1197,300],[980,370,1020,370]]);
+const F3=box('데이터센터 3층','전력, 냉각 설비',[{id:'ups',n:'UPS실',b:[278,140,600,340],l:[438,240],lock:1},{id:'bat',n:'배터리실',b:[278,340,600,558],l:[438,450],lock:1},{id:'hall',n:'설비 통로',b:[600,140,720,558],l:[660,350]},{id:'chl',n:'냉각기실',b:[720,140,1197,340],l:[958,240]},{id:'pump',n:'펌프실',b:[720,340,960,558],l:[840,450]},{id:'off',n:'설비 사무실',b:[960,340,1197,558],l:[1078,450]}],[[600,220,600,256],[600,430,600,466],[720,220,720,256],[720,430,720,466],[960,430,960,466],[640,558,680,558]]);
+const FL={2:F2,1:F1,3:F3};
+const CT={설비:['설비 재가동','담당자 알림'],보안:['현장 통제 후 정상화','경비 인력 호출']};
+const TP=[
+{k:'설비',s:'온도 이상',t:'2층 공조실 온도 이상 (CRAC-2)',w:'2층 공조실 (CRAC-2)',f:2,x:948,y:284,at:'f1',p:'높음',c:['냉각 팬 정지','필터 막힘','센서 오류'],m:['현장 온도','38.4℃','26.1℃'],hot:1},
+{k:'보안',s:'출입문 개방',t:'서버실 B 출입문 개방 감지',w:'2층 서버실 B',f:2,x:805,y:378,at:'b6',p:'보통',c:['문 닫힘 불량','출입 후 미잠금','센서 오류'],m:['문 상태','열림','닫힘']},
+{k:'설비',s:'누수 감지',t:'서버실 C 바닥 누수 감지',w:'2층 서버실 C',f:2,x:1040,y:520,at:'d4',p:'높음',c:['배관 이음부 누수','결로','센서 오류'],m:['누수 센서','감지','정상']},
+{k:'보안',s:'비인가 인원',t:'서버실 A 비인가 인원 감지',w:'2층 서버실 A',f:2,x:711,y:182,at:'a3',p:'높음',c:['출입 등록 누락','비인가 출입','오탐'],m:['감지 인원','1명','0명']},
+{k:'설비',s:'과전류',t:'전기실 분전반 과전류 경고',w:'2층 전기실',f:2,x:330,y:420,at:'p2',p:'높음',lock:1,c:['부하 쏠림','차단기 노후','센서 오류'],m:['분전반 전류','412A','286A']},
+{k:'설비',s:'랙 온도 상승',t:'네트워크실 랙 온도 상승',w:'2층 네트워크실',f:2,x:420,y:284,at:'n2',p:'보통',c:['팬 고장','공기 흐름 막힘','센서 오류'],m:['랙 온도','34.8℃','25.6℃'],hot:1},
+{k:'설비',s:'UPS 경고',t:'UPS 상태 경고 (배터리 저전압)',w:'3층 UPS실',f:3,x:440,y:270,p:'보통',c:['배터리 노후','접촉 불량'],m:['배터리 전압','낮음','정상']},
+{k:'보안',s:'통제기 통신 끊김',t:'1층 출입 통제기 통신 끊김',w:'1층 출입 통제',f:1,x:730,y:490,p:'보통',c:['네트워크 장애','전원 불량'],m:['통신 상태','끊김','정상']}];
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const I=(n,s=20,w=1.9)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),p2=n=>String(n).padStart(2,'0');
+const C0=new Date(2026,11,16,14,28,37).getTime();let T=C0;
+const at=(h,m,s=0)=>new Date(2026,11,16,h,m,s).getTime(),hm=t=>{const d=new Date(t);return p2(d.getHours())+':'+p2(d.getMinutes())},hms=t=>hm(t)+':'+p2(new Date(t).getSeconds()),dur=s=>{s=Math.round(s);return s<60?s+'초':Math.floor(s/60)+'분 '+p2(s%60)+'초'};
+const ago=t=>{const m=Math.floor((T-t)/6e4);return m<1?'방금':m<60?m+'분 전':Math.floor(m/60)+'시간 전'};
+let role='op',speed=4,auto=false,estop=false,floor=2,sel={e:0,r:'R-02'},evf='전체',ly={heat:false,route:false,cov:false,name:true},logs=[],cov=[],pf={k:'전체',s:'전체'},rep={st:-1,tx:''};
+const RN={view:'열람자',op:'운영자',adm:'관리자'},can=a=>role==='adm'||role==='op'&&a!=='adm';
+const FD=JSON.stringify(F2);
+const log=m=>{logs.unshift(`[${hms(T)}] ${m}`);logs.length>80&&logs.pop()};
+let tt;const toast=m=>{const t=$('.to');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)};
 
-<section class="tab" id="t-patrol">
-  <div class="card"><h2><span>정기 순찰 일정</span><span class="note">완료율은 아래 이력에서 자동 집계</span></h2>
-    <table><thead><tr><th>일정</th><th>로봇</th><th>경로</th><th>체크포인트</th><th>시각</th><th>이번 주 완료율</th></tr></thead><tbody id="sched"></tbody></table></div>
-  <div class="card" style="margin-top:14px"><h2><span>순찰 이력</span></h2>
-    <table><thead><tr><th>시각</th><th>로봇</th><th>경로</th><th>결과</th><th>통과 체크포인트</th></tr></thead><tbody id="hist"></tbody></table></div>
-</section>
+/* 길 찾기: 도면의 통로 연결 정보로 벽을 지나지 않는 가장 짧은 길을 구한다 */
+const N=id=>FL[2].nodes[id],ds=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+function path(r,to){const A={};FL[2].edges.forEach(([a,b])=>{const d=ds(N(a),N(b));(A[a]??=[]).push([b,d]);(A[b]??=[]).push([a,d])});const D={},P={},Q=[];const here=[r.x,r.y],go=r.q[0]?.id;
+  [r.node,go].filter(Boolean).forEach(n=>{const d=ds(here,N(n));if(D[n]===undefined||d<D[n]){D[n]=d;Q.push(n)}});
+  while(Q.length){Q.sort((a,b)=>D[a]-D[b]);const u=Q.shift();if(u===to)break;(A[u]||[]).forEach(([v,d])=>{if(D[v]===undefined||D[u]+d<D[v]-1e-6){D[v]=D[u]+d;P[v]=u;Q.push(v)}})}
+  if(D[to]===undefined)return null;const l=[];for(let n=to;n;n=P[n])l.unshift(n);return{l,d:D[to]/FL[2].px}}
+const R=[{id:'R-01',s:'patrol',rt:'서버실 A 순찰',bat:88,x:560,y:240,node:'a1',q:[]},{id:'R-02',s:'go',rt:'중앙 통로 순찰',bat:62,x:803,y:353,node:'c4',q:[]},{id:'R-03',s:'idle',rt:'서버실 B 순찰',bat:100,x:508,y:470,node:'b2',q:[],dock:1},{id:'R-04',s:'patrol',rt:'서버실 C 순찰',bat:76,x:1042,y:430,node:'d5',q:[]}];
+R.forEach(r=>{r.i=0;r.cp=0});const rb=id=>R.find(r=>r.id===id);
+const SI={patrol:['순찰 중','#2fd06f','t-g'],go:['출동 중','#4c8dff','t-b'],work:['작업 중','#ffae2b','t-a'],idle:['대기','#8390aa','t-o'],home:['복귀 중','#4c8dff','t-b'],pause:['일시정지','#ffae2b','t-a'],err:['정지','#ff5b62','t-r'],chg:['충전 중','#2fd06f','t-g']};
+const si=r=>estop?SI.err:SI[r.s],sub=r=>estop?'(비상정지)':r.s==='go'||r.s==='work'?'(이벤트 대응)':r.dock&&(r.s==='idle'||r.s==='chg')?'(충전대)':'';
+const send=(r,to)=>{const p=path(r,to);if(!p)return null;r.q=p.l.map(id=>({id,x:N(id)[0],y:N(id)[1]}));r.dock=0;return p};
+const left=r=>{let d=0,a=[r.x,r.y];r.q.forEach(q=>{d+=ds(a,[q.x,q.y]);a=[q.x,q.y]});return d/FL[2].px};
+const V={go:.4,patrol:.5,home:.5};
 
-<section class="tab" id="t-floor">
-  <div class="grid">
-    <div class="card"><h2><span>도면 데이터 (JSON)</span><span class="row" style="margin:0"><button class="btn pri" id="applyFloor">적용</button><button class="btn" id="resetFloor">초기화</button></span></h2>
-      <div class="bd"><textarea id="floorJson" spellcheck="false"></textarea><p class="note">서버 랙·순찰 경로·체크포인트·위험구역은 코드가 아니라 이 데이터로 정의합니다. 실제 도면으로 교체할 때 같은 형식의 값만 바꾸면 관제 화면이 그대로 다시 그려집니다.</p><p id="floorMsg" class="note"></p></div></div>
-    <div class="card"><h2><span>미리보기</span></h2><svg id="map2" viewBox="0 0 900 520"></svg></div>
-  </div>
-</section>
+/* 이벤트 */
+let eid=100;const EV=[];
+const seed=(i,h,m,s,res,r,c,a)=>{const t=at(h,m,s);EV.push({...TP[i],id:++eid,t0:t,st:'done',r,cause:c,act:a,by:r?'운영자':'시설 담당자',tl:[t,t+13e3,t+res*.35e3,t+res*.6e3,t+res*1e3]})};
+seed(1,2,14,8,372,'R-03','문 닫힘 불량','현장 통제 후 정상화');seed(5,6,5,31,415,'R-01','팬 고장','담당자 알림');seed(7,9,12,2,298,'','네트워크 장애','경비 인력 호출');seed(0,9,40,46,506,'R-02','필터 막힘','담당자 알림');seed(2,10,5,19,344,'R-04','결로','담당자 알림');seed(6,11,24,10,421,'','배터리 노후','담당자 알림');seed(1,13,52,27,332,'R-03','출입 후 미잠금','현장 통제 후 정상화');
+EV.push({...TP[0],id:++eid,t0:at(14,27,12),st:'go',r:'R-02',tl:[at(14,27,12),at(14,27,25)]});sel.e=eid;rb('R-02').ev=eid;send(rb('R-02'),'f1');
+const ev=id=>EV.find(e=>e.id===id),act=()=>EV.filter(e=>e.st!=='done'),sorted=()=>EV.slice().sort((a,b)=>b.t0-a.t0);
+const ES=e=>e.st==='done'?['조치 완료','']:e.st==='wait'?['승인 대기','a']:e.st==='new'?['배정 대기','a']:['대응 중','r'];
+const free=r=>!estop&&!['go','work','err'].includes(r.s)&&r.bat>20;
+function assign(e,id,who){const l=R.filter(r=>id?r.id===id:free(r)).map(r=>({r,p:path(r,e.at)})).filter(o=>o.p).sort((a,b)=>a.p.d-b.p.d)[0];if(!l)return false;
+  if(e.r&&e.r!==l.r.id){const o=rb(e.r);if(o&&o.ev===e.id){o.ev=0;resume(o)}}
+  const r=l.r;r.s='go';r.ev=e.id;send(r,e.at);e.r=r.id;e.st='go';e.tl[1]=T;e.who=who;log(`CMD ${r.id} GOTO ${e.at} event=${e.id} dist=${l.p.d.toFixed(0)}m ack=true`);return true}
+function resume(r){if(r.bat<=20){r.s='home';send(r,FL[2].dock);return}r.s='patrol';r.i=0;r.q=[]}
+function raise(i){const t=TP[i??(Math.random()*TP.length|0)];if(act().some(e=>e.t===t.t)){toast('같은 이벤트를 이미 처리하고 있어요');return}
+  const e={...t,id:++eid,t0:T,st:'new',r:'',tl:[T]};EV.push(e);log(`EVENT ${e.id} ${e.k}/${e.s} floor=${e.f} priority=${e.p}`);
+  if(e.f!==2){e.st='man'}else if(e.lock){e.st='wait'}else if(!assign(e,0,'자동 배정'))e.st='new';
+  sel.e=e.id;sel.m='e';floor=e.f;toast(`새 이벤트: ${e.t}`);draw(1);return e}
+function finish(e){e.st='done';e.tl[4]=T;e.by=RN[role];const r=rb(e.r);if(r&&r.ev===e.id){r.ev=0;resume(r)}const k=FL[e.f].racks;k.forEach(x=>{if(x.h0){x.t=x.h0;delete x.h0}});log(`EVENT ${e.id} RESOLVED resp=${Math.round((e.tl[4]-e.t0)/1e3)}s cause=${e.cause}`);toast('조치를 완료했어요. 보고서에 반영했습니다')}
 
-<section class="tab" id="t-report">
-  <div class="kpis" id="kpis"></div>
-  <div class="card"><h2><span>운영 보고서</span><button class="btn pri" id="mkReport">주간 보고서 생성</button></h2>
-    <div class="bd"><div class="steps" id="steps"><span class="on">초안</span><span>검토</span><span>승인</span><span>발행</span></div>
-      <pre id="reportBody" class="mono" style="white-space:pre-wrap;margin:8px 0 0;font-size:12px">위 버튼으로 현재 이벤트·순찰 기록을 집계한 보고서를 만듭니다.</pre>
-      <div class="row"><button class="btn" id="rvw" disabled>검토 완료</button><button class="btn" id="apv" disabled>승인</button><button class="btn" id="pub" disabled>발행(텍스트 다운로드)</button></div></div></div>
-</section>
-</main>
-<div class="toast" id="toast"></div>
+/* 순찰 일정 */
+const SC=[{id:1,n:'오전 서버실 A',r:'R-01',rt:'서버실 A 순찰',t:'09:00',on:1},{id:2,n:'오후 중앙 통로',r:'R-02',rt:'중앙 통로 순찰',t:'14:00',on:1},{id:3,n:'오후 서버실 B',r:'R-03',rt:'서버실 B 순찰',t:'14:40',on:1},{id:4,n:'오후 서버실 C',r:'R-04',rt:'서버실 C 순찰',t:'14:10',on:1},{id:5,n:'야간 네트워크실',r:'R-01',rt:'네트워크실 순찰',t:'22:00',on:0}];
+const PH=[{t:at(14,10),r:'R-04',rt:'서버실 C 순찰',res:'완료',c:'8/8'},{t:at(13,20),r:'R-01',rt:'서버실 A 순찰',res:'완료',c:'8/8'},{t:at(12,0),r:'R-03',rt:'서버실 B 순찰',res:'완료',c:'8/8'},{t:at(10,6),r:'R-04',rt:'서버실 C 순찰',res:'중단 (이벤트 출동)',c:'5/8'},{t:at(9,0),r:'R-01',rt:'서버실 A 순찰',res:'완료',c:'8/8'},{t:at(6,0),r:'R-02',rt:'중앙 통로 순찰',res:'완료',c:'6/6'}];
+const startP=(r,rt)=>{r.rt=rt||r.rt;r.s='patrol';r.i=0;r.cp=0;r.q=[];r.dock=0;log(`CMD ${r.id} PATROL_START route=${r.rt}`)};
 
-<script>
-(function(){
-var DEFAULT_FLOOR={
- name:"A동 2F 전산실",
- size:[900,520],
- zones:[
-  {id:"Z1",name:"서버홀 A",x:20,y:20,w:640,h:300,type:"normal"},
-  {id:"Z2",name:"서버홀 B",x:20,y:340,w:640,h:160,type:"normal"},
-  {id:"Z3",name:"배터리실",x:690,y:20,w:190,h:150,type:"danger"},
-  {id:"Z4",name:"고전압 설비실",x:690,y:340,w:190,h:160,type:"danger"},
-  {id:"Z5",name:"통제실·충전소",x:690,y:190,w:190,h:130,type:"normal"}
- ],
- racks:[],
- routes:{
-  A:[[60,60],[620,60],[620,150],[60,150],[60,60]],
-  B:[[60,200],[620,200],[620,290],[60,290],[60,200]],
-  C:[[60,380],[620,380],[620,470],[60,470],[60,380]],
-  D:[[40,40],[640,40],[640,310],[40,310],[40,40]]
- },
- checkpoints:{A:[[60,60],[340,60],[620,60],[620,150],[340,150],[60,150]],B:[[60,200],[340,200],[620,200],[620,290],[340,290],[60,290]],C:[[60,380],[340,380],[620,380],[620,470],[340,470],[60,470]],D:[[40,40],[640,40],[640,310],[40,310]]},
- charge:[780,255]
-};
-(function genRacks(){var r=[],i=0;[[100,90,"A"],[100,230,"B"]].forEach(function(row){for(var k=0;k<2;k++){for(var c=0;c<10;c++){r.push({id:"R"+(++i),x:100+c*52,y:(row[1]===90?85:225)+k*24,w:44,h:18,t:26+((i*7)%9)})}}});
- for(var c=0;c<10;c++){r.push({id:"R"+(++i),x:100+c*52,y:395+0,w:44,h:18,t:25+((i*5)%8)});r.push({id:"R"+(++i),x:100+c*52,y:419,w:44,h:18,t:25+((i*3)%8)})}
- DEFAULT_FLOOR.racks=r})();
-var floor=JSON.parse(JSON.stringify(DEFAULT_FLOOR));
-var NS="http://www.w3.org/2000/svg";
-function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
-function $(i){return document.getElementById(i)}
-function pad(n){return (n<10?"0":"")+n}
-var simMin=130; // 02:10
-function clock(){var m=simMin%1440;return pad(Math.floor(m/60))+":"+pad(m%60)}
-var role="op";
-var robots=[
- {id:"R-01",name:"순찰견 01",route:"A",s:0,speed:2.4,state:"순찰",bat:82,x:60,y:60,target:null,paused:false},
- {id:"R-02",name:"순찰견 02",route:"B",s:0,speed:2.2,state:"순찰",bat:67,x:60,y:200,target:null,paused:false},
- {id:"R-03",name:"순찰견 03",route:"C",s:0,speed:2.2,state:"대기",bat:94,x:60,y:380,target:null,paused:false},
- {id:"R-04",name:"순찰견 04",route:"D",s:0,speed:0,state:"충전",bat:31,x:780,y:255,target:null,paused:false}
-];
-var sel=0,events=[],evSeq=100,hist=[],logs=[],estopped=false,covered={},uptimeTicks=0,totalTicks=0;
-var evTemplates=[
- {type:"비인가 인원 탐지",lv:"상",zone:"Z1",desc:"출입 기록 없는 인원이 서버홀 A 통로에서 감지되었습니다."},
- {type:"열 이상",lv:"중",zone:"Z1",desc:"서버 랙 상단 온도가 기준값(45℃)을 넘었습니다.",hot:true},
- {type:"랙 도어 개방",lv:"중",zone:"Z2",desc:"서버홀 B 랙 도어가 열린 상태로 3분 이상 유지되었습니다."},
- {type:"누수 감지",lv:"상",zone:"Z2",desc:"바닥 센서에서 수분이 감지되었습니다."},
- {type:"전력설비 과전류",lv:"상",zone:"Z4",desc:"고전압 설비실 분전반 과전류 신호가 들어왔습니다."},
- {type:"연기 탐지",lv:"상",zone:"Z3",desc:"배터리실 연기 탐지 센서가 반응했습니다."}
-];
-function zoneOf(id){return floor.zones.filter(function(z){return z.id===id})[0]}
-function zoneAt(x,y){return floor.zones.filter(function(z){return x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h})[0]}
-function log(m){logs.unshift("["+clock()+"] "+m);if(logs.length>60)logs.pop();$("log").innerHTML=logs.slice(0,12).map(function(l){return "<div>"+l+"</div>"}).join("")}
-function toast(m){var t=$("toast");t.textContent=m;t.className="toast on";clearTimeout(toast.h);toast.h=setTimeout(function(){t.className="toast"},2600)}
+/* 시간 진행 */
+let lastM=hm(T);
+function step(dt){T+=dt*1e3;const m=hm(T);if(m!==lastM){lastM=m;SC.forEach(s=>{if(s.on&&s.t===m){const r=rb(s.r);if(free(r)&&r.s!=='patrol'){startP(r,s.rt);toast(`${r.id} ${s.rt}을 시작했어요`)}}});if(auto&&act().length<2&&Math.random()<.5)raise()}
+  if(!estop)R.forEach(r=>{
+    if(r.dock&&(r.s==='idle'||r.s==='chg')){r.bat=Math.min(100,r.bat+dt*.02);r.s=r.bat>=99.5?'idle':'chg';return}
+    if(r.s==='idle'||r.s==='pause'||r.s==='work')return;
+    r.bat=Math.max(0,r.bat-dt*.0035);
+    if(r.s==='patrol'){if(r.bat<=20){r.s='home';send(r,FL[2].dock);log(`AUTO ${r.id} LOW_BATTERY RETURN`)}else if(!r.q.length){const L=FL[2].routes[r.rt];if(!L)return;if(r.i>=L.length){PH.unshift({t:T,r:r.id,rt:r.rt,res:'완료',c:`${L.length}/${L.length}`});r.i=0;log(`PATROL ${r.id} ${r.rt} COMPLETE`)}send(r,L[r.i]);r.i++}}
+    let mv=V[r.s]*FL[2].px*dt;while(mv>0&&r.q.length){const q=r.q[0],d=ds([r.x,r.y],[q.x,q.y]);if(d<=mv){r.x=q.x;r.y=q.y;r.node=q.id;r.q.shift();mv-=d}else{r.x+=(q.x-r.x)/d*mv;r.y+=(q.y-r.y)/d*mv;mv=0}}
+    const k=Math.round(r.x/16)*16+','+Math.round(r.y/16)*16;if(!cov.includes(k)){cov.push(k);cov.length>400&&cov.shift()}
+    if(!r.q.length&&r.s==='home'){r.dock=1;r.s='chg';log(`ACK ${r.id} DOCKED`)}
+    if(!r.q.length&&r.s==='go'){const e=ev(r.ev);r.s='work';if(e){e.st='check';e.tl[2]=T;log(`ACK ${r.id} ARRIVED event=${e.id}`);if(e.hot)FL[2].racks.filter(x=>Math.hypot(x.x-e.x,x.y+50-e.y)<90).forEach(x=>{x.h0=x.t;x.t=41})}}
+  });
+  EV.forEach(e=>{if(e.st==='run'&&T-e.tl[3]>2e4)e.st='verify'})}
 
-function routeLen(pts){var l=0;for(var i=1;i<pts.length;i++)l+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);return l}
-function posOn(pts,s){var L=routeLen(pts);s=((s%L)+L)%L;for(var i=1;i<pts.length;i++){var d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);if(s<=d){var f=d?s/d:0;return[pts[i-1][0]+(pts[i][0]-pts[i-1][0])*f,pts[i-1][1]+(pts[i][1]-pts[i-1][1])*f]}s-=d}return pts[0]}
+/* 도면 그리기 */
+const bot=(s=1)=>`<g transform="scale(${s})"><path d="M-11-1C-11-9-6-13 0-13S11-9 11-1v3a4 4 0 0 1-4 4H-7a4 4 0 0 1-4-4z" fill="#f4f6fa"/><rect x="-8.500" y="-7" width="17" height="8.500" rx="4.200" fill="#0b1220"/><circle cx="-3.800" cy="-2.800" r="1.900" fill="#7fb6ff"/><circle cx="3.800" cy="-2.800" r="1.900" fill="#7fb6ff"/><path d="M-8 7.500H8L9.500 13h-19z" fill="#dfe4ee"/></g>`;
+const heat=t=>{const f=Math.max(0,Math.min(1,(t-22)/20));return`rgb(${40+210*f|0},${110-20*f|0},${210-170*f|0})`};
+function plan(f,mini){const w=mini?5:6.5,o=f.outline.map(p=>p.join()).join(' ');
+  return`<polygon points="${o}" fill="#141f34"/>${f.rooms.map(r=>{const[a,b,c,d]=r.b;return`<rect x="${a}" y="${b}" width="${c-a}" height="${d-b}" fill="${r.lock?'#2a1c2b':'#17243c'}"${r.lock?' fill-opacity=".75"':''}/>`}).join('')}${f===FL[2]&&!mini?deco:''}<g class="rk">${f.racks.map(r=>`<g><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="1.500" fill="${ly.heat&&!mini?heat(r.t):'#22314e'}" stroke="#4a5d85" stroke-width="1"/>${mini?'':`<path d="${Array.from({length:Math.floor(r.h/13)},(_,i)=>`M${r.x+1} ${r.y+(i+1)*13-3}h${r.w-2}`).join('')}" stroke="#4a5d85" stroke-width=".8" opacity=".7"/>`}</g>`).join('')}</g><g stroke="#8497bd" stroke-width="${w}" stroke-linecap="square" fill="none"><polygon points="${o}" stroke-linejoin="miter"/>${f.walls.map(l=>`<path d="M${l[0]} ${l[1]}L${l[2]} ${l[3]}"/>`).join('')}</g><g stroke="#1b2a46" stroke-width="${w+1.5}">${f.doors.map(l=>`<path d="M${l[0]} ${l[1]}L${l[2]} ${l[3]}"/>`).join('')}</g>${mini?'':`<g stroke="#6f82a8" stroke-width="1.300" fill="none">${f.doors.map(([a,b,c,d])=>b===d?`<path d="M${a} ${b}v${-(c-a)}A${c-a} ${c-a} 0 0 1 ${c} ${d}"/>`:`<path d="M${a} ${b}h${d-b}A${d-b} ${d-b} 0 0 1 ${c} ${d}"/>`).join('')}</g>`}${ly.name||mini?f.rooms.filter(r=>!mini||!r.sm).map(r=>{const z=mini?24:r.sm?11:14.500,W=r.n.length*z*.92+(r.lock&&!mini?24:8);return`<g transform="translate(${r.l[0]} ${r.l[1]})"><rect x="${-W/2}" y="${-z}" width="${W}" height="${z*1.900}" rx="4" fill="#141f34" fill-opacity="${r.sm?0:.86}"/><text class="mt0" y="${z*.36}" font-size="${z}"${r.sm?' style="fill:#b4c1da"':''}${r.lock&&!mini?' x="9"':''}>${E(r.n)}</text>${r.lock&&!mini?`<g transform="translate(${-W/2+4} -7) scale(.58)" stroke="#ff9a9f" fill="none" stroke-width="2.400">${IC.lock}</g>`:''}</g>`}).join(''):''}`}
+const deco=(()=>{const st=(x,y,w,h,n,v)=>Array.from({length:n},(_,i)=>v?`M${x} ${y+i*h/n}h${w}`:`M${x+i*w/n} ${y}v${h}`).join('');const fan=(x,y)=>`<g transform="translate(${x} ${y})"><circle r="17"/><circle r="3"/>${[0,72,144,216,288].map(a=>`<path transform="rotate(${a})" d="M0-3C7-6 8-13 3-15-1-13-3-8 0-3z" fill="#2b3b5c"/>`).join('')}</g>`;return`<g stroke="#50638c" stroke-width="1.100" fill="none"><path d="${st(296,334,62,40,9)}M296 354h62${st(1112,482,70,66,9,1)}M1147 482v66"/><path d="M1106 400h30v30h-30zM1106 400l30 30m0-30-30 30"/>${fan(1073,186)}${fan(1135,186)}<rect x="376" y="168" width="70" height="14"/><rect x="286" y="440" width="12" height="70"/><rect x="366" y="517" width="88" height="38"/><rect x="936" y="165" width="28" height="0"/><rect x="965" y="258" width="34" height="46" fill="#22314e"/><path d="M965 273h34M965 288h34"/></g>`})();
+let vb=null;
+function over(){const f=FL[floor];let h='';
+  if(floor===2){if(ly.cov)h+=cov.map(k=>{const[x,y]=k.split(',');return`<circle cx="${x}" cy="${y}" r="13" fill="#2fd06f" opacity=".13"/>`}).join('');
+    if(ly.route)h+=Object.values(f.routes).map(l=>`<polyline points="${[...l,l[0]].filter(n=>f.nodes[n]).map(n=>f.nodes[n].join()).join(' ')}" fill="none" stroke="#7fb0ff" stroke-width="1.500" stroke-dasharray="3 5" opacity=".75"/>`).join('')}
+  const A=act().filter(e=>e.f===floor);
+  h+=A.map(e=>{const c=e.p==='높음'?'#ff3b45':'#ffae2b';return`<circle cx="${e.x}" cy="${e.y}" r="78" fill="${c}" opacity=".13"/><circle class="pu" cx="${e.x}" cy="${e.y}" r="52" fill="${c}" opacity=".25"/>`}).join('');
+  if(floor===2)R.forEach(r=>{if((r.s==='go'||r.s==='home')&&r.q.length)h+=`<polyline class="da" points="${r.x},${r.y} ${r.q.map(q=>q.x+','+q.y).join(' ')}" fill="none" stroke="#4fa3ff" stroke-width="3" stroke-dasharray="7 4"/>`});
+  h+=A.map(e=>{const c=e.p==='높음'?'#ff4a53':'#ffae2b',w=Math.max(92,e.s.length*13+30);return`<g class="pin" role="button" tabindex="0" data-a="ev" data-id="${e.id}" data-k="m${e.id}" aria-label="${E(e.t)}, ${ES(e)[0]}"><g transform="translate(${e.x} ${e.y})"><path d="M0-14 15 12h-30z" fill="${c}33" stroke="${c}" stroke-width="2.600" stroke-linejoin="round"/><path d="M0-5v8M0 7.500v.1" stroke="#fff" stroke-width="2.800" stroke-linecap="round"/></g><g transform="translate(${Math.min(e.x,1200-w/2)} ${e.y-(e.y<200?-44:64)})"><rect x="${-w/2}" y="-19" width="${w}" height="42" rx="6" fill="${e.p==='높음'?'#4a1119':'#3f2c08'}" fill-opacity=".95" stroke="${c}"/><text class="mt0" y="-2" font-size="13.500">${e.k} 이벤트</text><text class="mt0" y="15" font-size="12">(${E(e.s)})</text></g></g>`}).join('');
+  if(floor===2)h+=R.map(r=>{const[n,c]=si(r),on=sel.r===r.id;return`<g class="pin" role="button" tabindex="0" data-a="rb" data-id="${r.id}" data-k="p${r.id}" aria-label="${r.id} ${n}" transform="translate(${r.x.toFixed(1)} ${r.y.toFixed(1)})"><circle r="25" fill="${c}" opacity="${on?.38:.2}"/><circle class="rg" r="18.500" fill="#0d1626" stroke="${c}" stroke-width="${on?3.600:2.600}"/><g transform="translate(0 1)">${bot(.88)}</g><rect x="-21" y="24" width="42" height="18" rx="5" fill="#0d1626" fill-opacity=".92"/><text class="mt0" y="37.500" font-size="12.500">${r.id}</text></g>`}).join('');
+  return h}
+const put=(q,h)=>{const n=typeof q==='string'?$(q):q;if(!n||n._h===h)return;const a=document.activeElement,k=n.contains(a)?a.dataset?.k:null;n._h=h;n.innerHTML=h;if(k)$$('[data-k]',n).find(x=>x.dataset.k===k)?.focus({preventScroll:true})};
+const tri=(c,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22.500 21h-21z" fill="${c}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v5M12 18v.1" stroke="${c==='#ffae2b'?'#2a1a00':'#fff'}" stroke-width="2.400" stroke-linecap="round"/></svg>`;
+const bat=r=>`<span class="bat"><svg width="25" height="13" viewBox="0 0 25 13" aria-hidden="true"><rect x=".7" y=".7" width="21" height="11.600" rx="2.500" fill="none" stroke="#8fa0c0" stroke-width="1.300"/><rect x="2.600" y="2.600" width="${17.200*r.bat/100}" height="7.800" rx="1.200" fill="${r.bat<=20?'#ff5b62':r.bat<=40?'#ffae2b':'#2fd06f'}"/><path d="M23.700 4.500v4" stroke="#8fa0c0" stroke-width="1.600"/></svg>${r.dock?`<span style="color:#2fd06f">${I('zap',15,2.4)}</span>`:''}${Math.round(r.bat)}%</span>`;
 
-function heatColor(t){var f=Math.max(0,Math.min(1,(t-24)/26));var r=Math.round(60+195*f),g=Math.round(150-110*f),b=Math.round(235-205*f);return "rgb("+r+","+g+","+b+")"}
+/* 오른쪽 패널 */
+const ST=['이벤트 감지','로봇 출동','현장 확인','조치 수행','조치 완료'];
+function panel(){if(sel.m==='r')return rpanel();const e=ev(sel.e);if(!e)return`<div class="ps" style="border:0"><h3>선택한 이벤트가 없어요</h3><p class="mu">평면도의 로봇이나 아래 이벤트를 누르면 자세한 내용이 나옵니다.</p></div>`;
+  const r=rb(e.r),man=e.f!==2,d=e.st==='done',n=d?5:{new:1,wait:1,man:1,go:1,check:2,run:3,verify:3,mgo:1}[e.st];
+  const now=d?-1:e.st==='go'||e.st==='mgo'?1:e.st==='check'?2:e.st==='run'||e.st==='verify'?3:-1;
+  let dis='';if(e.st==='wait')dis=`<p class="mu" style="color:#ffc9cc">전기실은 진입 제한구역입니다. 관리자가 승인해야 로봇이 출동합니다.</p><div class="rw e"><button class="bn p" data-a="appr" data-id="${e.id}" data-k="ap"${can('adm')?'':' disabled'}>출동 승인</button>${can('adm')?'':`<button class="bn" data-a="role" data-k="rl">권한 바꾸기</button>`}</div>`;
+  else if(man)dis=`<p class="mu">${e.f}층에는 로봇이 없어 ${d?'시설 담당자가 확인했습니다.':'담당자가 직접 확인합니다.'}</p>${e.st==='man'?`<div class="rw e"><button class="bn p" data-a="call" data-id="${e.id}" data-k="cl"${can()?'':' disabled'}>담당자 호출</button></div>`:''}`;
+  else if(e.st==='new')dis=`<p class="mu">지금 출동할 수 있는 로봇이 없습니다.</p><div class="rw e"><button class="bn" data-a="chg" data-id="${e.id}" data-k="cg"${can()?'':' disabled'}>로봇 고르기</button></div>`;
+  else if(r){const L=e.st==='go'?left(r):0;dis=`<div class="rb"><span class="rp"></span><div><b>${r.id}</b> <span class="tg ${d?'t-o':si(r)[2]}" style="margin-left:8px">${d?'대응 완료':si(r)[0]}</span>${d?`<p>${dur((e.tl[4]-e.t0)/1e3)} 만에 조치</p>`:e.st==='go'?`<p>${I('pin',15).replace('<svg','<svg style="display:inline;vertical-align:-2px"')} 거리 ${Math.max(1,Math.round(L))} m <span style="color:#51618a;margin:0 5px">|</span> 도착 예정 ${estop?'정지됨':L/.4<45?Math.max(1,Math.ceil(L/.4/10)*10)+'초':'약 '+Math.max(1,Math.round(L/.4/60))+'분'}</p>`:`<p>현장에 도착해 확인하고 있습니다</p>`}</div></div>${e.st==='go'?`<div class="rw e"><button class="bn s" data-a="chg" data-id="${e.id}" data-k="cg"${can()?'':' disabled'}>다른 로봇으로 변경</button></div>`:''}`}
+  let act='';const no=can()?'':' disabled';
+  if(e.st==='mgo')act=`<div class="do"><p>담당자가 현장으로 이동했습니다.</p><button class="bn p" style="width:100%" data-a="marr" data-id="${e.id}" data-k="ar"${no}>현장 도착 확인</button></div>`;
+  if(e.st==='check')act=`<div class="do"><p><b>${e.m[0]} ${e.m[1]}</b> 로 확인됐습니다. 원인을 고르고 조치를 시작하세요.</p><label class="vh" for="cz">원인</label><select id="cz" data-k="cz"${no}>${e.c.map(c=>`<option${e.pc===c?' selected':''}>${c}</option>`).join('')}</select><div class="rw">${CT[e.k].map((c,i)=>`<button class="bn f${i?'':' p'}" data-a="run" data-id="${e.id}" data-v="${c}" data-k="ru${i}"${no}>${c}</button>`).join('')}</div></div>`;
+  if(e.st==='run')act=`<div class="do"><p style="margin:0"><b>${e.act}</b> 진행 중입니다. 상태가 돌아오는지 확인하고 있습니다.</p></div>`;
+  if(e.st==='verify')act=`<div class="do"><p><b>${e.m[0]} ${e.m[2]}</b> 로 돌아왔습니다.</p><button class="bn p" style="width:100%" data-a="fin" data-id="${e.id}" data-k="fi"${no}>조치 완료</button></div>`;
+  if(d)act=`<div class="do"><p style="margin:0">원인: <b>${E(e.cause)}</b><br>조치: <b>${E(e.act)}</b><br>처리: ${E(e.by)}</p></div>`;
+  if(!can()&&!d)act+=`<p class="mu" style="margin-top:10px">열람자는 조치할 수 없습니다.</p>`;
+  return`<div class="pe ${d?'g':e.p==='높음'?'':'m'}"><h2>${d?`<span style="color:#58e08d">${I('okc',24,2.2)}</span>`:tri(e.p==='높음'?'#ff4a53':'#ffae2b',25)}${e.k} 이벤트 · ${E(e.s)}</h2><p>${E(e.w)}</p><p>발생 ${hms(e.t0)} (${ago(e.t0)})</p><span class="pr">${d?'조치 완료':'우선순위: '+e.p}</span><button class="ib x" data-a="cl0" data-k="x" aria-label="닫기">${I('x',22)}</button></div><div class="ps" style="border:0"><h3>${man?'담당자 대응':'출동 로봇'} ${e.st==='go'?`<small>(${e.who||'자동 배정'})</small>`:''}</h3>${dis}</div><div class="ps"><h3>조치 진행</h3><ol class="tl">${ST.map((s,i)=>`<li class="${i===now?'now':i<n?'ok0':''}"${i===now?' aria-current="step"':''}><span class="o">${i<n&&i!==now?I('check',13,3.6):''}</span><div>${i===1?(man?'담당자 출동':`로봇 출동${e.r?` (${e.r})`:''}`):s}${i===2&&n<3?'<small>이상 원인 점검</small>':i===3&&!e.act?`<small>${CT[e.k].join(' / ')}</small>`:i===3&&e.act?`<small>${E(e.act)}</small>`:i===2&&e.cause?`<small>${E(e.cause)}</small>`:''}</div><time>${e.tl[i]?hms(e.tl[i]):'-'}</time></li>`).join('')}</ol>${act}</div>`}
+function rpanel(){const r=rb(sel.r),s=si(r),no=can()&&!estop?'':' disabled',rm=FL[2].rooms.find(m=>r.x>=m.b[0]&&r.x<=m.b[2]&&r.y>=m.b[1]&&r.y<=m.b[3]);
+  return`<div class="ps" style="border:0;position:relative"><button class="ib" style="position:absolute;right:8px;top:8px" data-a="cl0" data-k="x" aria-label="닫기">${I('x',22)}</button><div class="rb"><span class="rp"></span><div><b>${r.id}</b> <span class="tg ${s[2]}" style="margin-left:8px">${s[0]}</span><p>${rm?rm.n:'중앙 통로'} · ${E(r.rt)}</p><p>${bat(r)}</p></div></div></div><div class="ps"><h3>로봇 카메라 <small>(모의 영상)</small></h3><div class="cams" style="margin:0"><div><canvas width="320" height="220" data-cam="${r.id}" data-ir=""></canvas><span>일반</span></div><div><canvas width="320" height="220" data-cam="${r.id}" data-ir="1"></canvas><span>열화상</span></div></div></div><div class="ps"><h3>제어</h3>${ctl(r,no)}${r.ev?`<button class="lk" data-a="ev" data-id="${r.ev}" data-k="ge">대응 중인 이벤트 보기</button>`:''}${can()?'':'<p class="mu" style="margin-top:10px">열람자는 로봇을 제어할 수 없습니다.</p>'}</div>`}
+const ctl=(r,no)=>{const b=r.ev?' disabled':no;return`<div class="rw">${r.s==='patrol'||r.s==='pause'?`<button class="bn" data-a="pz" data-id="${r.id}" data-k="pz${r.id}"${b}>${r.s==='pause'?'순찰 계속':'일시정지'}</button><button class="bn" data-a="sp" data-id="${r.id}" data-k="sp${r.id}"${b}>순찰 종료</button>`:`<button class="bn p" data-a="go" data-id="${r.id}" data-k="go${r.id}"${b}>순찰 시작</button>`}<button class="bn" data-a="hm" data-id="${r.id}" data-k="hm${r.id}"${r.dock||r.s==='home'?' disabled':b}>충전대로 복귀</button></div>`};
 
-function drawMap(svg,live){
- svg.innerHTML="";
- floor.zones.forEach(function(z){
-  el("rect",{x:z.x,y:z.y,width:z.w,height:z.h,rx:6,fill:z.type==="danger"?"#fdf3f2":"#fff",stroke:z.type==="danger"?"#e9a8a3":"#cfd5dc","stroke-width":1.2,"stroke-dasharray":z.type==="danger"?"5 4":"0"},svg);
-  var t=el("text",{x:z.x+8,y:z.y+14,"font-size":11,fill:z.type==="danger"?"#c8261d":"#5b6472"},svg);t.textContent=z.name+(z.type==="danger"?" · 진입 제한":"")});
- var showHeat=$("optHeat").checked;
- floor.racks.forEach(function(r){el("rect",{x:r.x,y:r.y,width:r.w,height:r.h,rx:2,fill:showHeat?heatColor(r.t):"#e8ecf0",stroke:"#aeb6c0","stroke-width":.6,opacity:showHeat?.85:1},svg)});
- if($("optRoute").checked)Object.keys(floor.routes).forEach(function(k){el("polyline",{points:floor.routes[k].map(function(p){return p.join(",")}).join(" "),fill:"none",stroke:"#0b5fff","stroke-width":1,"stroke-dasharray":"4 4",opacity:.45},svg)});
- if(live&&$("optCov").checked){Object.keys(covered).forEach(function(k){var p=k.split(",");el("circle",{cx:p[0],cy:p[1],r:14,fill:"#12805c",opacity:.12},svg)})}
- Object.keys(floor.checkpoints||{}).forEach(function(k){floor.checkpoints[k].forEach(function(p){el("circle",{cx:p[0],cy:p[1],r:3,fill:"#fff",stroke:"#0b5fff","stroke-width":1.2},svg)})});
- if(floor.charge){el("rect",{x:floor.charge[0]-16,y:floor.charge[1]-10,width:32,height:20,rx:4,fill:"#e8f6f0",stroke:"#12805c"},svg);var ct=el("text",{x:floor.charge[0],y:floor.charge[1]+4,"font-size":10,"text-anchor":"middle",fill:"#12805c"},svg);ct.textContent="충전"}
- if(!live)return;
- events.filter(function(e){return e.status!=="해결"}).forEach(function(e){
-  var c=e.lv==="상"?"#c8261d":e.lv==="중"?"#b86e00":"#5b6472";
-  var g=el("g",{style:"cursor:pointer","data-ev":e.id},svg);
-  el("circle",{cx:e.x,cy:e.y,r:11,fill:c,opacity:.18},g);el("circle",{cx:e.x,cy:e.y,r:5,fill:c},g);
-  var t=el("text",{x:e.x+9,y:e.y-8,"font-size":10,fill:c},g);t.textContent=e.type;
-  g.addEventListener("click",function(){focusEvent(e.id)})});
- robots.forEach(function(r,i){
-  var g=el("g",{style:"cursor:pointer"},svg);
-  var col=r.state==="오류"||estopped?"#c8261d":r.state==="출동"?"#b86e00":r.state==="충전"?"#12805c":"#0b5fff";
-  el("circle",{cx:r.x,cy:r.y,r:i===sel?13:9,fill:col,opacity:.18},g);
-  el("circle",{cx:r.x,cy:r.y,r:6,fill:col,stroke:"#fff","stroke-width":1.5},g);
-  var t=el("text",{x:r.x+10,y:r.y+14,"font-size":10,fill:"#14171c","font-weight":700},g);t.textContent=r.id;
-  g.addEventListener("click",function(){sel=i;renderAll()})})
-}
+/* 아래 카드 */
+const rlist=()=>R.map(r=>{const s=si(r);return`<li><button data-a="rb" data-id="${r.id}" data-k="r${r.id}" aria-pressed="${sel.r===r.id}"><span class="rp"></span><b>${r.id}</b><span class="st" style="--c:${s[1]}"><span style="color:${r.s==='go'&&!estop?'#7db8ff':'inherit'}">${s[0]}</span><span class="su" style="color:#b9c6de">${sub(r)}</span></span>${bat(r)}</button></li>`}).join('');
+const rec=()=>sorted().filter(e=>e.st!=='done'||T-e.t0<4*36e5);
+const elist=()=>{const l=rec().filter(e=>evf==='전체'||e.k===evf).sort((a,b)=>(a.st==='done')-(b.st==='done')||b.t0-a.t0).slice(0,4);return l.map(e=>`<li class="${e.st!=='done'&&e.p==='높음'?'hi':''}"><button data-a="ev" data-id="${e.id}" data-k="e${e.id}">${tri(e.st!=='done'&&e.p==='높음'?'#ff4a53':'#ffae2b')}<span class="k">${e.k}</span><span class="t">${E(e.t)}</span><time>${hm(e.t0)}</time><span class="sb ${ES(e)[1]}">${ES(e)[0]}</span></button></li>`).join('')||'<li class="mu" style="padding:20px 8px">최근 이벤트가 없어요</li>'};
+const etabs=()=>['전체','보안','설비'].map(k=>`<button data-a="ef" data-v="${k}" data-k="f${k}" aria-pressed="${evf===k}">${k}<b>${rec().filter(e=>k==='전체'||e.k===k).length}</b></button>`).join('');
+function stat(){const d=EV.filter(e=>e.st==='done'),a=d.reduce((s,e)=>s+(e.tl[4]-e.t0)/1e3,0)/(d.length||1);return{n:EV.length,g:EV.filter(e=>e.r).length,d:d.length,a}}
+const kpi=()=>{const s=stat(),D=(v,u)=>v===0?'어제와 같음':`${v<0?'▼':'▲'} ${u(Math.abs(v))}`,c=v=>v>0?' style="color:#ffc04d"':'';return`<div><span>${I('okc',18)}이벤트 발생</span><b>${s.n}건</b><em${c(s.n-10)}>${D(s.n-10,v=>v+'건')}</em></div><div><span>${I('bot',18)}로봇 출동</span><b>${s.g}건</b><em style="color:var(--sub)">담당자 ${s.n-s.g}건</em></div><div><span>${I('check',18,2.4)}조치 완료</span><b>${s.d}건 (${Math.round(s.d/s.n*100)}%)</b><em style="color:var(--sub)">진행 ${s.n-s.d}건</em></div><div><span>${I('clock',18)}평균 조치 시간</span><b>${dur(s.a)}</b><em${c(s.a-515)}>${D(Math.round(s.a-515),dur)}</em></div>`};
+const chart=(H=96,W=600)=>{const n=Array(24).fill(0);EV.forEach(e=>n[new Date(e.t0).getHours()]++);const m=Math.max(4,...n),x=i=>26+i*(W-34)/24,y=v=>H-22-v/m*(H-34);return`<svg class="ct" viewBox="0 0 ${W} ${H}" role="img" aria-label="시간대별 이벤트 수. ${n.map((v,i)=>v?i+'시 '+v+'건':'').filter(Boolean).join(', ')}">${[0,m/2,m].map(v=>`<path d="M24 ${y(v)}H${W}" stroke="#2a3854"/><text x="14" y="${y(v)+4}" text-anchor="middle">${v}</text>`).join('')}${n.map((v,i)=>(v?`<rect x="${x(i)+5}" y="${y(v)}" width="14" height="${y(0)-y(v)}" rx="2" fill="#5f78f5"><title>${i}시 ${v}건</title></rect>`:'')+(i%3===0?`<text x="${x(i)+12}" y="${H-5}" text-anchor="middle">${p2(i)}시</text>`:'')).join('')}</svg>`};
 
-function can(a){if(role==="viewer")return false;if(a==="admin")return role==="admin";return true}
-function robotHtml(){
- $("robotCnt").textContent=robots.length+"대";
- $("robots").innerHTML=robots.map(function(r,i){
-  var st=estopped?"정지":(r.paused?"일시정지":r.state);
-  return '<div class="robot'+(i===sel?" sel":"")+'" data-i="'+i+'"><div class="mono" style="font-weight:500">'+r.id+'</div><div>'+r.name+' <span class="note">· '+(zoneAt(r.x,r.y)?zoneAt(r.x,r.y).name:"이동 중")+'</span><div class="bat"><i style="width:'+Math.round(r.bat)+'%;background:'+(r.bat<25?"#c8261d":"#12805c")+'"></i></div></div><div style="text-align:right"><span class="pill p-'+st+'">'+st+'</span><div class="note mono">'+Math.round(r.bat)+'%</div></div></div>'}).join("");
- Array.prototype.forEach.call($("robots").querySelectorAll(".robot"),function(d){d.addEventListener("click",function(){sel=+d.getAttribute("data-i");renderAll()})});
- $("ctrlNote").textContent=role==="viewer"?"열람자는 상태만 볼 수 있고 제어 명령은 보낼 수 없습니다.":(role==="op"?"운영자: 순찰 제어와 이벤트 출동 가능 · 진입 제한구역 출동은 관리자 승인이 필요합니다.":"관리자: 제한구역 출동 승인·비상정지 해제 가능");
- ["cStart","cPause","cStop","cHome","estop"].forEach(function(i){$(i).disabled=!can()});
- $("estop").textContent=estopped?"비상정지 해제":"비상정지";
-}
-function evHtml(){
- var list=events.slice().sort(function(a,b){return (a.status==="해결")-(b.status==="해결")||b.id-a.id});
- $("events").innerHTML=list.length?list.map(function(e){
-  var z=zoneOf(e.zone);
-  return '<div class="ev" id="ev'+e.id+'"><div><span class="lv lv-'+e.lv+'">'+e.lv+'</span> <b>'+e.type+'</b> <span class="note">· '+(z?z.name:"")+' · '+e.time+'</span> <span class="pill '+(e.status==="해결"?"p-충전":e.status==="대응 중"?"p-출동":"p-오류")+'" style="float:right">'+e.status+'</span></div><div class="note">'+e.desc+(e.dispatched?' · 출동 '+e.dispatched:'')+'</div>'+(e.status==="해결"?'<div class="note">조치: '+e.note+' · 대응시간 '+e.resp+'분</div>':'<div class="row"><button class="btn" data-a="go" data-id="'+e.id+'">가장 가까운 로봇 출동</button>'+(e.status==="대응 중"?'<button class="btn pri" data-a="fix" data-id="'+e.id+'">조치 완료</button>':'')+'</div>')+'</div>'}).join(""):'<p class="note">이벤트가 없습니다.</p>';
- Array.prototype.forEach.call($("events").querySelectorAll("button"),function(b){b.addEventListener("click",function(){var id=+b.getAttribute("data-id");if(b.getAttribute("data-a")==="go")dispatch(id);else resolve(id)})})
-}
-function focusEvent(id){var d=$("ev"+id);if(d){d.scrollIntoView({block:"nearest"});d.style.background="#f5f7f9";setTimeout(function(){d.style.background=""},900)}}
-function newEvent(t){
- var tpl=t||evTemplates[Math.floor(Math.random()*evTemplates.length)];
- var z=zoneOf(tpl.zone)||floor.zones[0];
- var x=z.x+30+Math.random()*(z.w-60),y=z.y+30+Math.random()*(z.h-60);
- var e={id:++evSeq,type:tpl.type,lv:tpl.lv,zone:z.id,x:x,y:y,desc:tpl.desc,time:clock(),t0:simMin,status:"신규"};
- if(tpl.hot){var near=floor.racks.slice().sort(function(a,b){return Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y)})[0];if(near){near.t=47+Math.round(Math.random()*5);e.x=near.x+near.w/2;e.y=near.y+near.h/2;e.rack=near}}
- events.push(e);log("EVENT "+e.id+" "+e.type+" lv="+e.lv+" zone="+e.zone);toast("새 이벤트: "+e.type);renderAll();return e
-}
-function dispatch(id){
- var e=events.filter(function(x){return x.id===id})[0];if(!e)return;
- if(!can()){toast("열람자는 출동 명령을 보낼 수 없습니다");return}
- if(estopped){toast("비상정지 상태입니다. 해제 후 출동하세요");return}
- var z=zoneOf(e.zone);
- if(z&&z.type==="danger"&&!can("admin")){toast("진입 제한구역입니다. 관리자 승인이 필요합니다(권한을 관리자로 바꿔 보세요)");log("DENY GOTO "+e.zone+" role="+role);return}
- var cand=robots.filter(function(r){return r.state!=="오류"&&r.state!=="출동"&&r.bat>20}).sort(function(a,b){return Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y)})[0];
- if(!cand){toast("출동 가능한 로봇이 없습니다");return}
- cand.state="출동";cand.paused=false;cand.target={x:e.x,y:e.y,ev:e.id};e.status="대응 중";e.dispatched=cand.id;e.disp0=simMin;
- log("CMD "+cand.id+" GOTO x="+Math.round(e.x)+" y="+Math.round(e.y)+" ack=true");toast(cand.id+" 출동");renderAll()
-}
-function resolve(id){
- var e=events.filter(function(x){return x.id===id})[0];if(!e)return;
- var r=robots.filter(function(x){return x.id===e.dispatched})[0];
- if(r&&r.target){toast("로봇이 아직 이동 중입니다");return}
- e.status="해결";e.resp=Math.max(1,simMin-e.t0);e.note=e.type==="열 이상"?"냉각 점검 요청":"현장 확인 후 정상 처리";
- if(e.rack)e.rack.t=30;
- if(r){r.state="대기"}
- log("EVENT "+e.id+" RESOLVED resp="+e.resp+"min");renderAll()
-}
-function ctrl(a){
- if(!can())return;var r=robots[sel];
- if(r.state==="오류"){toast("오류 상태 로봇입니다");return}
- if(a==="start"){r.state="순찰";r.paused=false;r.speed=2.3;r.target=null;log("CMD "+r.id+" PATROL_START route="+r.route)}
- if(a==="pause"){r.paused=!r.paused;log("CMD "+r.id+(r.paused?" PAUSE":" RESUME"))}
- if(a==="stop"){r.state="대기";r.target=null;r.paused=false;hist.unshift({t:clock(),r:r.id,route:r.route,res:"사용자 종료",cp:Math.min(6,Math.floor(r.s/80))+"/6"});log("CMD "+r.id+" PATROL_STOP")}
- if(a==="home"){r.state="충전";r.target={x:floor.charge[0],y:floor.charge[1],home:true};log("CMD "+r.id+" RETURN_HOME")}
- renderAll()
-}
-$("cStart").onclick=function(){ctrl("start")};$("cPause").onclick=function(){ctrl("pause")};$("cStop").onclick=function(){ctrl("stop")};$("cHome").onclick=function(){ctrl("home")};
-$("estop").onclick=function(){
- if(!can())return;
- if(estopped){if(!can("admin")){toast("비상정지 해제는 관리자만 할 수 있습니다");return}estopped=false;log("CMD ALL E_STOP_RELEASE by admin");toast("비상정지 해제")}
- else{estopped=true;log("CMD ALL E_STOP");toast("전 로봇 비상정지")}
- renderAll()
-};
-$("genEv").onclick=function(){newEvent()};
-Array.prototype.forEach.call(document.querySelectorAll("#roleSeg button"),function(b){b.onclick=function(){role=b.getAttribute("data-r");Array.prototype.forEach.call(document.querySelectorAll("#roleSeg button"),function(x){x.className=x===b?"on":""});log("AUTH role="+role);renderAll()}});
-Array.prototype.forEach.call(document.querySelectorAll("#nav button"),function(b){b.onclick=function(){Array.prototype.forEach.call(document.querySelectorAll("#nav button"),function(x){x.className=x===b?"on":""});Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(t){t.className="tab"});$("t-"+b.getAttribute("data-t")).className="tab on";if(b.getAttribute("data-t")==="floor")drawMap($("map2"),false);if(b.getAttribute("data-t")==="report")kpi();if(b.getAttribute("data-t")==="patrol")patrolTables()}});
-["optHeat","optRoute","optCov"].forEach(function(i){$(i).onchange=function(){drawMap($("map"),true)}});
+/* 화면 */
+const G={};
+const dot=(c,t)=>`<span><i class="d" style="--c:${c}"></i>${t}</span>`;
+G.live=()=>floor?`<div class="lv"><section class="mp"><div class="mh"><h1 tabindex="-1">${FL[floor].name}</h1><p>${FL[floor].sub}</p><div class="r"><button class="bn s" data-a="sim">모의 이벤트</button><button class="bn s ${estop?'p':'r'}" data-a="es" id="esb">${estop?'비상정지 해제':'비상정지'}</button></div></div><div class="mw"><svg id="map" aria-label="${FL[floor].name} 평면도"><g id="pl"></g><g id="ov"></g></svg><div class="mt"><button data-a="zi" aria-label="확대">${I('plus')}</button><button data-a="zo" aria-label="축소">${I('minus')}</button><button data-a="zf" aria-label="전체 맞춤">${I('fit',18)}</button><button data-a="ly" aria-label="표시 항목" aria-expanded="false">${I('layers')}</button></div><div class="ly" hidden>${[['name','구역 이름'],['route','순찰 경로'],['heat','랙 온도'],['cov','순찰한 곳']].map(([k,t])=>`<label><input type="checkbox" data-c="ly" data-v="${k}"${ly[k]?' checked':''}>${t}</label>`).join('')}</div></div><div class="cd lgd">${dot('#2fd06f','정상')}${dot('#4c8dff','이동 중')}${dot('#ffae2b','작업 중')}${dot('#ff5b62','이상')}${dot('#8390aa','대기')}<span class="sp"><svg width="24" height="24" viewBox="-14 -15 28 30">${bot()}</svg>로봇</span><span>${tri('#ff4a53',19)}이벤트</span><span><svg width="26" height="6"><path d="M0 3h26" stroke="#4fa3ff" stroke-width="3" stroke-dasharray="7 3"/></svg>이동 경로</span><span><svg width="20" height="20"><circle cx="10" cy="10" r="10" fill="#ff3b45" opacity=".35"/><circle cx="10" cy="10" r="4" fill="#ff5b62"/></svg>영향 범위</span></div></section><aside class="cd pn" id="pn" aria-label="상세 정보"></aside>${bottom()}</div>`:`<div class="lv"><section class="mp"><div class="mh"><h1 tabindex="-1">전체 층 보기</h1><p>층을 누르면 평면도로 이동합니다</p></div><div class="ov" id="ova"></div></section><aside class="cd pn" id="pn" aria-label="상세 정보"></aside>${bottom()}</div>`;
+const bottom=()=>`<div class="bt"><section class="cd"><div class="ch"><h2>로봇 현황 <small>(${R.length}대)</small></h2><a class="lk r" href="#/robots">전체 보기</a></div><ul class="rl" id="rl"></ul></section><section class="cd"><div class="ch"><h2>실시간 이벤트</h2><div class="tb r" id="et"></div></div><ul class="el" id="el"></ul></section><section class="cd"><div class="ch"><h2>운영 보고서 <small>(오늘)</small></h2><a class="lk r" href="#/report">상세 보기</a></div><div class="kp" id="kp"></div><div id="ch"></div></section></div>`;
+const ovh=()=>[2,1,3].map(f=>{const a=act().filter(e=>e.f===f);return`<button data-a="fl" data-v="${f}" data-k="o${f}"><b>${f}층</b><span class="mu">${FL[f].sub}</span><svg class="pl" viewBox="${FL[f].view.join(' ')}" aria-hidden="true">${plan(FL[f],1)}${a.map(e=>`<circle cx="${e.x}" cy="${e.y}" r="34" fill="#ff3b45" opacity=".3"/><circle cx="${e.x}" cy="${e.y}" r="15" fill="#ff4a53"/>`).join('')}${f===2?R.map(r=>`<circle cx="${r.x|0}" cy="${r.y|0}" r="13" fill="${si(r)[1]}" stroke="#0a101c" stroke-width="4"/>`).join(''):''}</svg><span>${a.length?`<span class="tg t-r">이벤트 ${a.length}건</span>`:'<span class="tg t-g">정상</span>'} <span class="mu" style="margin-left:8px">로봇 ${f===2?R.length:0}대</span></span></button>`}).join('');
+G.events=()=>`<div class="pg"><h1 tabindex="-1">이벤트 관리</h1><div class="two"><section class="cd"><div class="ch"><div class="tb">${['전체','보안','설비'].map(k=>`<button data-a="pk" data-v="${k}" aria-pressed="${pf.k===k}">${k}</button>`).join('')}</div><div class="tb">${['전체','진행','완료'].map(k=>`<button data-a="pt" data-v="${k}" aria-pressed="${pf.s===k}">${k==='전체'?'모든 상태':k}</button>`).join('')}</div><button class="bn s r" style="margin-left:auto;background:#2a3753" data-a="sim">모의 이벤트</button></div><div class="ts"><table><thead><tr><th>발생<th>종류<th>내용<th>우선순위<th>대응<th>상태</tr></thead><tbody id="et2"></tbody></table></div></section><aside class="cd pn" id="pn" aria-label="상세 정보"></aside></div></div>`;
+const erow=()=>sorted().filter(e=>(pf.k==='전체'||e.k===pf.k)&&(pf.s==='전체'||(pf.s==='완료')===(e.st==='done'))).map(e=>`<tr data-a="ev" data-id="${e.id}" class="${sel.e===e.id&&sel.m!=='r'?'on':''}"><td class="nw">${hms(e.t0)}<td>${e.k}<td><button data-k="b${e.id}" style="font-weight:600">${E(e.t)}</button><td>${e.p}<td class="nw">${e.r||(e.f===2?'-':'담당자')}<td><span class="sb ${ES(e)[1]}">${ES(e)[0]}</span></tr>`).join('')||'<tr><td colspan="6" class="mu">조건에 맞는 이벤트가 없어요</td></tr>';
+G.robots=()=>`<div class="pg"><h1 tabindex="-1">로봇 운영</h1><div class="cd srow" style="padding:14px 18px"><div><b id="esm"></b><small>비상정지는 운영자도 누를 수 있고, 해제는 관리자만 할 수 있습니다.</small></div><button class="bn ${estop?'p':'r'}" data-a="es">${estop?'비상정지 해제':'전체 비상정지'}</button></div><div class="rg4">${R.map(r=>`<section class="cd" style="margin:0"><div id="rc-${r.id}"></div><div class="cams"><div><canvas width="320" height="220" data-cam="${r.id}" data-ir=""></canvas><span>일반 (모의)</span></div><div><canvas width="320" height="220" data-cam="${r.id}" data-ir="1"></canvas><span>열화상 (모의)</span></div></div><div id="rx-${r.id}"></div></section>`).join('')}</div><section class="cd" style="margin-top:14px"><h2>통신 기록 <small class="mu">(모의)</small></h2><p class="mu" style="margin:4px 0 10px">명령, 확인, 상태 메시지 형식을 고정해 두어 실제 로봇의 통신 규격이 정해지면 연결 부분만 바꿉니다.</p><div class="log" id="lg" tabindex="0" aria-label="통신 기록"></div></section></div>`;
+G.patrol=()=>`<div class="pg"><h1 tabindex="-1">순찰 스케줄</h1><section class="cd"><div class="ch"><h2>정기 순찰</h2><button class="bn s p" style="margin-left:auto" data-a="sadd"${can()?'':' disabled'}>일정 추가</button></div><div class="ts"><table><thead><tr><th>시각<th>일정<th>로봇<th>경로<th>확인 지점<th>사용<th></tr></thead><tbody>${SC.slice().sort((a,b)=>a.t.localeCompare(b.t)).map(s=>`<tr><td>${s.t}<td style="font-weight:600">${E(s.n)}<td>${s.r}<td>${E(s.rt)}<td>${FL[2].routes[s.rt]?.length||0}곳<td><button class="sw" role="switch" aria-checked="${!!s.on}" aria-label="${E(s.n)} 사용" data-a="stg" data-id="${s.id}" data-k="sw${s.id}"${can()?'':' disabled'}></button><td><button class="lk" style="color:#ff969c" data-a="sdel" data-id="${s.id}"${can()?'':' disabled'}>삭제</button></tr>`).join('')}</tbody></table></div></section><section class="cd"><h2 style="margin-bottom:8px">순찰 이력 <small class="mu">(오늘)</small></h2><div class="ts"><table><thead><tr><th>시각<th>로봇<th>경로<th>확인 지점<th>결과</tr></thead><tbody id="ph"></tbody></table></div></section></div>`;
+G.history=()=>`<div class="pg"><h1 tabindex="-1">조치 이력</h1><section class="cd"><div class="ch"><p class="mu">완료된 이벤트의 원인과 조치, 걸린 시간입니다.</p><button class="bn s" style="margin-left:auto" data-a="csv">CSV 내려받기</button></div><div class="ts"><table><thead><tr><th>발생<th>내용<th>원인<th>조치<th>대응<th>처리<th>걸린 시간</tr></thead><tbody id="hi"></tbody></table></div></section></div>`;
+G.report=()=>`<div class="pg"><h1 tabindex="-1">운영 보고서</h1><section class="cd"><div class="kp" id="kp"></div><h2 style="margin-top:18px">시간대별 이벤트</h2><div id="ch" data-h="150"></div></section><div class="two" style="grid-template-columns:1fr 1fr"><section class="cd"><h2 style="margin-bottom:8px">종류별</h2><div id="bk"></div></section><section class="cd"><h2 style="margin-bottom:8px">로봇별 출동</h2><div id="br"></div></section></div><section class="cd"><div class="ch"><h2>일일 보고서</h2><button class="bn s p" style="margin-left:auto" data-a="mk"${can()?'':' disabled'}>${rep.st<0?'보고서 만들기':'다시 만들기'}</button></div><ol class="sp4">${['초안','검토','승인','발행'].map((s,i)=>`<li class="${i<=rep.st?'on':''}">${s}</li>`).join('')}</ol>${rep.tx?`<pre class="rep">${E(rep.tx)}</pre>`:'<p class="mu">보고서를 만들면 지금까지의 이벤트, 조치, 순찰 기록을 모아 초안을 작성합니다.</p>'}${rep.st>=0?`<div class="rw"><button class="bn" data-a="rs" data-v="1"${rep.st===0&&can()?'':' disabled'}>검토 완료</button><button class="bn" data-a="rs" data-v="2"${rep.st===1&&can('adm')?'':' disabled'}>승인 (관리자)</button><button class="bn" data-a="rs" data-v="3"${rep.st===2&&can()?'':' disabled'}>발행하고 내려받기</button></div>`:''}</section></div>`;
+const bars=l=>{const m=Math.max(1,...l.map(x=>x[1]));return l.map(([n,v])=>`<div style="display:grid;grid-template-columns:64px 1fr 40px;gap:12px;align-items:center;padding:7px 0"><span>${n}</span><span style="height:12px;border-radius:6px;background:var(--p2)"><i style="display:block;height:100%;border-radius:6px;width:${v/m*100}%;background:#5f78f5"></i></span><b>${v}건</b></div>`).join('')};
+G.settings=()=>`<div class="pg"><h1 tabindex="-1">설정</h1><section class="cd"><div class="srow"><div><b>접속 권한</b><small>열람자는 보기만, 운영자는 제어와 조치, 관리자는 제한구역 출동 승인과 비상정지 해제까지 할 수 있습니다.</small></div><div class="tb">${Object.entries(RN).map(([k,t])=>`<button data-a="sr" data-v="${k}" aria-pressed="${role===k}">${t}</button>`).join('')}</div></div><div class="srow"><div><b>모의 운영 속도</b><small>로봇 이동과 시계가 함께 빨라집니다.</small></div><div class="tb">${[1,4,10].map(v=>`<button data-a="sd" data-v="${v}" aria-pressed="${speed===v}">${v}배</button>`).join('')}</div></div><div class="srow"><div><b>이벤트 자동 발생</b><small>모의 이벤트가 가끔 저절로 생깁니다.</small></div><button class="sw" role="switch" aria-checked="${auto}" aria-label="이벤트 자동 발생" data-a="au"></button></div></section><section class="cd"><h2>2층 도면 데이터</h2><p class="mu" style="margin:5px 0 11px">구역, 벽, 서버 랙, 이동 통로, 순찰 경로를 데이터로 관리합니다. 값을 바꾸고 적용하면 평면도와 로봇 이동 경로에 바로 반영됩니다.</p><label class="vh" for="fj">도면 데이터</label><textarea class="js" id="fj" spellcheck="false">${E(fj??JSON.stringify(FL[2],null,1))}</textarea><p id="fm" role="status" style="margin:9px 0;min-height:22px"></p><div class="rw"><button class="bn p" data-a="fa"${can('adm')?'':' disabled'}>적용</button><button class="bn" data-a="fr"${can('adm')?'':' disabled'}>처음 도면으로</button>${can('adm')?'':'<span class="mu" style="align-self:center">도면은 관리자만 바꿀 수 있습니다.</span>'}</div></section><p class="mu" style="padding:0 4px">시설, 로봇, 이벤트는 모두 예시이며 실제 장비와 연결되지 않습니다.</p></div>`;
+let fj=null;
 
-function patrolTables(){
- var sch=[["야간 정기 순찰 1","R-01","A","6","02:00"],["야간 정기 순찰 2","R-02","B","6","02:30"],["하층 순찰","R-03","C","6","03:00"],["외곽 순찰","R-04","D","4","03:30"]];
- $("sched").innerHTML=sch.map(function(s){var done=hist.filter(function(h){return h.route===s[2]&&h.res==="완료"}).length,tot=Math.max(done,1)+hist.filter(function(h){return h.route===s[2]&&h.res!=="완료"}).length;var base=[96,92,88,100][sch.indexOf(s)];var pct=hist.filter(function(h){return h.route===s[2]}).length?Math.round(done/tot*100):base;return "<tr><td>"+s[0]+"</td><td class='mono'>"+s[1]+"</td><td>경로 "+s[2]+"</td><td>"+s[3]+"개</td><td class='mono'>"+s[4]+"</td><td>"+pct+"%</td></tr>"}).join("");
- var seed=[{t:"01:30",r:"R-01",route:"A",res:"완료",cp:"6/6"},{t:"01:00",r:"R-02",route:"B",res:"완료",cp:"6/6"},{t:"00:30",r:"R-03",route:"C",res:"중단(배터리)",cp:"4/6"}];
- var all=hist.concat(seed);
- $("hist").innerHTML=all.slice(0,10).map(function(h){return "<tr><td class='mono'>"+h.t+"</td><td class='mono'>"+h.r+"</td><td>경로 "+h.route+"</td><td>"+h.res+"</td><td>"+h.cp+"</td></tr>"}).join("")
-}
-function kpi(){
- var up=totalTicks?Math.round(uptimeTicks/totalTicks*1000)/10:100;
- var res=events.filter(function(e){return e.status==="해결"});
- var avg=res.length?Math.round(res.reduce(function(a,e){return a+e.resp},0)/res.length*10)/10:0;
- var done=hist.filter(function(h){return h.res==="완료"}).length+2,tot=hist.length+3;
- $("kpis").innerHTML=[["로봇 가동률",up+"%"],["순찰 수행률",Math.round(done/tot*100)+"%"],["이벤트 발생",events.length+"건"],["해결",res.length+"건"],["평균 대응시간",avg+"분"]].map(function(k){return '<div class="kpi"><b>'+k[1]+'</b><span>'+k[0]+'</span></div>'}).join("")
-}
-var stage=0,rep="";
-function steps(){Array.prototype.forEach.call($("steps").children,function(s,i){s.className=i<=stage?"on":""});$("rvw").disabled=stage!==0||!rep;$("apv").disabled=stage!==1||role!=="admin";$("pub").disabled=stage!==2}
-$("mkReport").onclick=function(){kpi();var k=Array.prototype.map.call($("kpis").children,function(c){return c.querySelector("span").textContent+": "+c.querySelector("b").textContent}).join("\n");
- rep="[주간 운영 보고서]\n기준 시각 "+clock()+"\n\n"+k+"\n\n[이벤트 대응 결과]\n"+(events.map(function(e){return "- "+e.time+" "+e.type+" (위험 "+e.lv+") "+e.status+(e.resp?" · 대응 "+e.resp+"분 · "+e.note:"")}).join("\n")||"- 없음");
- $("reportBody").textContent=rep;stage=0;steps();log("REPORT draft")};
-$("rvw").onclick=function(){stage=1;steps()};$("apv").onclick=function(){stage=2;steps()};
-$("pub").onclick=function(){stage=3;steps();var a=document.createElement("a");a.href="data:text/plain;charset=utf-8,"+encodeURIComponent(rep);a.download="weekly-report-demo.txt";a.click()};
-$("t-report").addEventListener("click",function(){steps()});
+/* 카메라 모의 영상 */
+function cams(){$$('canvas[data-cam]').forEach(c=>{const r=rb(c.dataset.cam),x=c.getContext('2d'),ir=!!c.dataset.ir,W=320,H=220,h0=r.x*.9+r.y*1.3,o=(h0%40)/40;const e=r.ev&&ev(r.ev),near=r.s==='work'&&e;
+  const g=x.createLinearGradient(0,0,0,H);(ir?[[0,'#180b3c'],[.55,'#3b1466'],[1,'#22104e']]:[[0,'#0c131f'],[.5,'#2b3850'],[1,'#141c2b']]).forEach(([p,k])=>g.addColorStop(p,k));x.fillStyle=g;x.fillRect(0,0,W,H);
+  const P=(d,s,y)=>{const k=1/(d*.55+.55);return[W/2+s*150*k,96+(y-96)*k*.95]};
+  for(let i=9;i>=0;i--){const d=i-o;if(d<-.6)continue;const D=Math.max(d,-.5);[-1,1].forEach(s=>{const a=P(D,s,-30),b=P(D+.82,s,-30),c1=P(D+.82,s,232),d1=P(D,s,232);const t=ir?`hsl(${270+((i*37+(h0/40|0)*13)%60)} 70% ${22+((i*7)%14)}%)`:`rgb(${26+i*5},${36+i*6},${54+i*8})`;x.fillStyle=t;x.beginPath();x.moveTo(...a);x.lineTo(...b);x.lineTo(...c1);x.lineTo(...d1);x.fill();x.strokeStyle=ir?'#5a2b8c':'#4d6188';x.lineWidth=1;x.stroke();
+    for(let q=0;q<7;q++){const y=10+q*28,m=P(D+.2,s,y),n=P(D+.62,s,y);if(ir){const hot=near&&e.hot&&i<3&&s>0&&q<5;x.fillStyle=hot?`hsla(${22+q*7},100%,${58+q*3}%,.85)`:`hsla(${305+((i+q)*23)%50},80%,52%,.4)`;x.fillRect(Math.min(m[0],n[0]),Math.min(m[1],n[1])-3,Math.abs(n[0]-m[0])+1,hot?11:5)}else{x.fillStyle=(i*5+q*3+(T/900|0))%7<2?'#5ef2a0':'#5f88c9';x.fillRect(m[0]-1,m[1],2.200,2.200);x.fillStyle=near&&e.p==='높음'&&i===1&&s>0?'#ff4a53':'#42557c';x.fillRect(n[0]-1,n[1],2.200,2.200)}}})}
+  x.fillStyle='#000a';x.fillRect(0,0,W,30);x.fillStyle='#fff';x.font='600 17px Pretendard';x.fillText(`${r.id}  ${hms(T)}`,9,21);if(ir){const t=near&&e.hot?e.st==='verify'?'26.1':'38.4':(25.2+((h0|0)%17)/10).toFixed(1);x.textAlign='right';x.fillText(`최고 ${t}℃`,W-9,21);x.textAlign='left'}})}
 
-$("floorJson").value=JSON.stringify(DEFAULT_FLOOR,null,1);
-$("applyFloor").onclick=function(){try{var f=JSON.parse($("floorJson").value);if(!f.zones||!f.racks||!f.routes)throw new Error("zones, racks, routes 필드가 필요합니다");floor=f;robots.forEach(function(r){var p=floor.routes[r.route];if(p){r.x=p[0][0];r.y=p[0][1];r.s=0}});covered={};$("floorMsg").textContent="적용했습니다. 랙 "+floor.racks.length+"개 · 구역 "+floor.zones.length+"개 · 경로 "+Object.keys(floor.routes).length+"개";drawMap($("map2"),false);drawMap($("map"),true)}catch(err){$("floorMsg").textContent="형식 오류: "+err.message}};
-$("resetFloor").onclick=function(){floor=JSON.parse(JSON.stringify(DEFAULT_FLOOR));$("floorJson").value=JSON.stringify(DEFAULT_FLOOR,null,1);$("floorMsg").textContent="초기화했습니다.";drawMap($("map2"),false);drawMap($("map"),true)};
-
-function cams(){
- var r=robots[sel];$("camName").textContent="· "+r.id;
- var a=$("camRGB").getContext("2d"),b=$("camIR").getContext("2d");
- a.fillStyle="#10141a";a.fillRect(0,0,320,240);
- for(var i=0;i<9;i++){a.fillStyle="rgba(180,190,205,"+(0.10+0.04*(i%3))+")";a.fillRect(10+i*34,40+((i*37)%50),26,150-((i*23)%40))}
- a.fillStyle="rgba(11,95,255,.35)";a.fillRect(0,196,320,3);
- a.fillStyle="#9db8ff";a.font="11px monospace";a.fillText(r.id+" "+clock()+" SIM",8,16);
- b.fillStyle="#1b0f3a";b.fillRect(0,0,320,240);
- var mx=26;
- floor.racks.forEach(function(k){var d=Math.hypot(k.x-r.x,k.y-r.y);if(d<150){var cx=160+(k.x-r.x)*1.2,cy=120+(k.y-r.y)*1.2;var gr=b.createRadialGradient(cx,cy,2,cx,cy,34);var f=Math.max(0,Math.min(1,(k.t-24)/26));gr.addColorStop(0,"rgba("+Math.round(255*f+60)+","+Math.round(200*f)+","+Math.round(60*(1-f))+",.9)");gr.addColorStop(1,"rgba(27,15,58,0)");b.fillStyle=gr;b.fillRect(cx-40,cy-40,80,80);if(k.t>mx)mx=k.t}});
- $("irMax").textContent=mx
-}
-
-var cov=0;
-function tick(){
-
- robots.forEach(function(r){
-  totalTicks++;
-  if(r.state!=="오류"&&!estopped)uptimeTicks++;
-  if(r.state==="충전"&&!r.target){r.bat=Math.min(100,r.bat+0.15);r.x=floor.charge[0];r.y=floor.charge[1];if(r.bat>=99&&r.id==="R-04"){}return}
-  if(estopped||r.paused||r.state==="오류"||r.state==="대기")return;
-  r.bat-=0.012;
-  if(r.bat<=15&&r.state!=="출동"){r.state="충전";r.target={x:floor.charge[0],y:floor.charge[1],home:true};log("AUTO "+r.id+" LOW_BATTERY -> RETURN_HOME")}
-  if(r.target){
-   var dx=r.target.x-r.x,dy=r.target.y-r.y,d=Math.hypot(dx,dy),sp=3.4;
-   if(d<=sp){r.x=r.target.x;r.y=r.target.y;if(r.target.home){r.target=null;r.state="충전"}else{log("ACK "+r.id+" ARRIVED event="+r.target.ev);r.target=null}}
-   else{r.x+=dx/d*sp;r.y+=dy/d*sp}
-  }else if(r.state==="순찰"){
-   var pts=floor.routes[r.route];if(!pts)return;
-   var before=r.s;r.s+=r.speed;var p=posOn(pts,r.s);r.x=p[0];r.y=p[1];covered[Math.round(r.x/14)*14+","+Math.round(r.y/14)*14]=1;
-   var L=routeLen(pts);if(Math.floor(before/L)<Math.floor(r.s/L)){hist.unshift({t:clock(),r:r.id,route:r.route,res:"완료",cp:"6/6"});log("PATROL "+r.id+" route="+r.route+" COMPLETE")}
-  }
- });
- if(Math.random()<0.012&&events.filter(function(e){return e.status!=="해결"}).length<4)newEvent();
- drawMap($("map"),true);if(tick.n%4===0){cams();robotHtml()}tick.n++
-}
-tick.n=0;
-setInterval(function(){simMin++;$("clock").textContent=clock()},1500);
-function renderAll(){robotHtml();evHtml();drawMap($("map"),true);cams();steps()}
-newEvent({type:"랙 도어 개방",lv:"중",zone:"Z2",desc:"서버홀 B 랙 도어가 열린 상태로 3분 이상 유지되었습니다."});
-newEvent({type:"열 이상",lv:"중",zone:"Z1",desc:"서버 랙 상단 온도가 기준값(45℃)을 넘었습니다.",hot:true});
-robots[3].bat=31;
-log("SYS adapter=mock-v0 robots="+robots.length+" floor="+floor.name);
-renderAll();patrolTables();
-setInterval(tick,100);
-})();
-</script>
-</body>
-</html>
+/* 화면 갱신 */
+let pg='live',last='';const K=['live','events','robots','patrol','history','report','settings'];
+const cur=()=>{const h=location.hash.slice(2);return K.includes(h)?h:'live'};
+function draw(full,foc){pg=cur();const k=pg+'|'+(pg==='live'?floor:'')+'|'+role+'|'+estop;if(full||k!==last){if(pg==='settings'&&$('#fj')&&last.startsWith('settings'))fj=$('#fj').value;last=k;$('main').innerHTML=G[pg]();document.body.dataset.p=pg;
+    $$('nav a').forEach(a=>a.getAttribute('href')==='#/'+pg?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$$('.fl button').forEach(b=>b.setAttribute('aria-pressed',pg==='live'&&+b.dataset.v===floor));
+    if($('#map')){vb=FL[floor].view.slice();$('#pl').innerHTML=plan(FL[floor]);zoomset();mapin()}if(foc)$('main h1')?.focus({preventScroll:true})}
+  tickui()}
+function tickui(){const d=new Date(T);put('#ck',`${d.getFullYear()}.${p2(d.getMonth()+1)}.${p2(d.getDate())} (${'일월화수목금토'[d.getDay()]}) ${hms(T)}`);
+  const a=act(),h=a.some(e=>e.p==='높음');put('#sy',`<span class="ok ${estop?'b':a.length?(h?'b':'w'):''}">${estop?'비상정지':a.length?(h?'긴급 대응 중':'대응 중'):'정상 운영'}</span>`);put('#nb',a.length?`<b>${a.length}</b>`:'');put('#bl',a.length?'<i></i>':'');put('#ur',RN[role]);[1,2,3].forEach(f=>$(`.fl [data-v="${f}"] i`).hidden=!a.some(e=>e.f===f));
+  if($('#ov')){put('#ov',over());const m=FL[2].racks.map(r=>r.t).join()+ly.heat+ly.name;if(ly.heat&&m!==tickui.m){$('#pl').innerHTML=plan(FL[floor])}tickui.m=m}
+  put('#ova',ovh());const pn=$('#pn');if(pn&&!(document.activeElement?.id==='cz'))put(pn,panel());put('#rl',rlist());put('#et',etabs());put('#el',elist());put('#kp',kpi());const c=$('#ch');if(c)put(c,c.dataset.h?chart(170,innerWidth>900?1150:600):chart());put('#et2',erow());
+  put('#lg',logs.map(E).join('<br>'));put('#esm',estop?'모든 로봇이 멈췄습니다':'모든 로봇이 정상 동작 중입니다');R.forEach(r=>{const s=si(r);put('#rc-'+r.id,`<div class="rb"><span class="rp"></span><div><b>${r.id}</b> <span class="tg ${s[2]}" style="margin-left:8px">${s[0]}</span><p>${E(r.rt)}</p><p>${bat(r)}</p></div></div>`);put('#rx-'+r.id,ctl(r,can()&&!estop?'':' disabled'))});
+  put('#ph',PH.map(p=>`<tr><td>${hm(p.t)}<td>${p.r}<td>${E(p.rt)}<td>${p.c}<td>${p.res}</tr>`).join(''));
+  put('#hi',sorted().filter(e=>e.st==='done').map(e=>`<tr><td class="nw">${hms(e.t0)}<td style="font-weight:600">${E(e.t)}<td>${E(e.cause)}<td>${E(e.act)}<td class="nw">${e.r||'담당자'}<td class="nw">${E(e.by)}<td class="nw">${dur((e.tl[4]-e.t0)/1e3)}</tr>`).join(''));
+  if($('#bk')){put('#bk',bars(['설비','보안'].map(k=>[k,EV.filter(e=>e.k===k).length])));put('#br',bars(R.map(r=>[r.id,EV.filter(e=>e.r===r.id).length])))}cams()}
+function zoomset(){$('#map').setAttribute('viewBox',vb.map(v=>v.toFixed(1)).join(' '))}
+function zoom(k,cx=.5,cy=.5){const f=FL[floor].view,w=Math.max(f[2]/5,Math.min(f[2]*1.15,vb[2]/k)),h=w*f[3]/f[2];vb=[vb[0]+(vb[2]-w)*cx,vb[1]+(vb[3]-h)*cy,w,h];zoomset()}
+function mapin(){const m=$('.mw'),s=$('#map'),pt=new Map();let d0=0,mv=0;m.onpointerdown=e=>{if(e.target.closest('.mt,.ly'))return;pt.set(e.pointerId,[e.clientX,e.clientY]);mv=0};m.onpointermove=e=>{const a=pt.get(e.pointerId);if(!a)return;const dx=e.clientX-a[0],dy=e.clientY-a[1];if(pt.size===2){pt.set(e.pointerId,[e.clientX,e.clientY]);const[p,q]=[...pt.values()],d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d0)zoom(d/d0);d0=d;return}
+    mv+=Math.hypot(dx,dy);if(mv<5)return;if(!m.hasPointerCapture(e.pointerId))m.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY]);const k=1/s.getScreenCTM().a;vb[0]-=dx*k;vb[1]-=dy*k;zoomset()};m.onpointerup=m.onpointercancel=e=>{pt.delete(e.pointerId);d0=0};m.onwheel=e=>{if(!e.ctrlKey&&!e.metaKey&&innerWidth<1061)return;e.preventDefault();const b=m.getBoundingClientRect();zoom(e.deltaY<0?1.12:.89,(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height)}}
+function dlg(h){const d=document.createElement('dialog');d.innerHTML=h;document.body.append(d);d.onclose=()=>d.remove();d.onclick=e=>{if(e.target===d||e.target.closest('[data-x]'))d.close()};d.showModal();return d}
+const dl=(n,t,ty)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:ty}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2e3)};
+const A={ev(b){const e=ev(+b.dataset.id);sel.e=e.id;sel.m='e';if(e.r&&rb(e.r).ev===e.id)sel.r=e.r;if(pg!=='events'){if(pg!=='live')location.hash='#/live';if(floor!==e.f&&floor){floor=e.f;draw(1);return}}tickui()},rb(b){sel.r=b.dataset.id;sel.m='r';if(pg==='live'&&floor!==2&&floor){floor=2;draw(1)}else tickui()},cl0(){sel.m='e';sel.e=0;tickui()},
+ ef(b){evf=b.dataset.v;tickui()},pk(b){pf.k=b.dataset.v;draw(1)},pt(b){pf.s=b.dataset.v;draw(1)},fl(b){floor=+b.dataset.v;if(cur()!=='live')location.hash='#/live';else draw(1)},
+ zi(){zoom(1.35)},zo(){zoom(.74)},zf(){vb=FL[floor].view.slice();zoomset()},ly(b){const l=$('.ly');l.hidden=!l.hidden;b.setAttribute('aria-expanded',!l.hidden)},
+ sim(){const i=TP.map((t,i)=>i).filter(i=>!act().some(e=>e.t===TP[i].t));const d=dlg(`<h2>모의 이벤트 발생</h2><ul>${i.map(n=>`<li><button data-n="${n}">${tri(TP[n].p==='높음'?'#ff4a53':'#ffae2b',24)}<span><b>${E(TP[n].t)}</b><small>${TP[n].k}, 우선순위 ${TP[n].p}${TP[n].lock?', 진입 제한구역':''}</small></span></button></li>`).join('')}</ul><div class="rw e"><button class="bn" data-x>닫기</button></div>`);$$('[data-n]',d).forEach(b=>b.onclick=()=>{d.close();raise(+b.dataset.n)})},
+ es(){if(!can()){toast('열람자는 비상정지를 쓸 수 없어요');return}if(estop&&!can('adm')){toast('비상정지 해제는 관리자만 할 수 있어요');return}estop=!estop;log('CMD ALL '+(estop?'E_STOP':'E_STOP_RELEASE')+' by='+role);toast(estop?'모든 로봇을 멈췄어요':'비상정지를 해제했어요');draw(1)},
+ appr(b){const e=ev(+b.dataset.id);log(`AUTH APPROVE zone=${e.w} by=${role}`);if(!assign(e,0,'관리자 승인'))toast('출동할 수 있는 로봇이 없어요');tickui()},call(b){const e=ev(+b.dataset.id);e.st='mgo';e.tl[1]=T;tickui()},marr(b){const e=ev(+b.dataset.id);e.st='check';e.tl[2]=T;tickui()},
+ chg(b){const e=ev(+b.dataset.id),l=R.map(r=>({r,p:path(r,e.at)})).sort((a,b)=>a.p.d-b.p.d);const d=dlg(`<h2>출동 로봇 바꾸기</h2><ul>${l.map(({r,p})=>{const me=r.id===e.r,ok=free(r);return`<li><button data-n="${r.id}"${ok?'':' disabled'}><span class="rp"></span><span><b>${r.id}</b><small>${me?'지금 출동 중':si(r)[0]}, 거리 ${Math.round(p.d)} m, 약 ${Math.max(1,Math.round(p.d/.4/60))}분</small></span>${bat(r)}</button></li>`}).join('')}</ul><div class="rw e"><button class="bn" data-x>닫기</button></div>`);$$('[data-n]',d).forEach(b=>b.onclick=()=>{d.close();if(e.st!=='go'&&e.st!=='new'){toast('로봇이 이미 현장에 도착했어요');return}assign(e,b.dataset.n,'직접 선택');sel.r=b.dataset.n;toast(`${b.dataset.n}(으)로 바꿨어요`.replace('(으)',''));tickui()})},
+ run(b){const e=ev(+b.dataset.id);e.cause=$('#cz').value;e.act=b.dataset.v;e.st='run';e.tl[3]=T;log(`ACTION event=${e.id} ${e.act}`);tickui()},fin(b){finish(ev(+b.dataset.id));tickui()},
+ go(b){startP(rb(b.dataset.id));tickui()},pz(b){const r=rb(b.dataset.id);r.s=r.s==='pause'?'patrol':'pause';log(`CMD ${r.id} ${r.s==='pause'?'PAUSE':'RESUME'}`);tickui()},sp(b){const r=rb(b.dataset.id),n=FL[2].routes[r.rt]?.length||0;PH.unshift({t:T,r:r.id,rt:r.rt,res:'사용자 종료',c:`${Math.min(n,Math.max(0,r.i-1))}/${n}`});r.s='idle';log(`CMD ${r.id} PATROL_STOP`);tickui()},hm(b){const r=rb(b.dataset.id);r.s='home';send(r,FL[2].dock);log(`CMD ${r.id} RETURN_HOME`);tickui()},
+ role(){const d=dlg(`<h2>접속 권한</h2><ul>${[['view','보기만 할 수 있습니다'],['op','로봇 제어와 이벤트 조치를 할 수 있습니다'],['adm','제한구역 출동 승인, 비상정지 해제, 도면 변경까지 할 수 있습니다']].map(([k,t])=>`<li><button data-n="${k}" style="grid-template-columns:1fr auto"><span><b>${RN[k]}</b><small>${t}</small></span>${role===k?I('check',20,2.6):''}</button></li>`).join('')}</ul>`);$$('[data-n]',d).forEach(b=>b.onclick=()=>{d.close();A.sr({dataset:{v:b.dataset.n}})})},
+ sr(b){role=b.dataset.v;log('AUTH role='+role);toast(`${RN[role]} 권한으로 바꿨어요`);draw(1)},sd(b){speed=+b.dataset.v;draw(1)},au(){auto=!auto;draw(1)},bell(){const e=act()[0]||sorted()[0];A.ev({dataset:{id:e.id}})},
+ stg(b){const s=SC.find(s=>s.id===+b.dataset.id);s.on=!s.on;b.setAttribute('aria-checked',s.on)},sdel(b){SC.splice(SC.findIndex(s=>s.id===+b.dataset.id),1);draw(1);toast('일정을 지웠어요')},
+ sadd(){const d=dlg(`<h2>순찰 일정 추가</h2><form><label>일정 이름<input class="in" name="n" required maxlength="20" placeholder="예: 저녁 서버실 A"></label><label>시각<input class="in" name="t" type="time" required value="18:00"></label><label>로봇<select class="in" name="r">${R.map(r=>`<option>${r.id}</option>`).join('')}</select></label><label>경로<select class="in" name="rt">${Object.keys(FL[2].routes).map(r=>`<option>${E(r)}</option>`).join('')}</select></label><div class="rw e"><button type="button" class="bn" data-x>취소</button><button class="bn p">추가</button></div></form>`);$('form',d).onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));if(!f.n.trim())return;SC.push({...f,id:Date.now(),on:1});d.close();draw(1);toast('순찰 일정을 추가했어요')}},
+ csv(){const q=s=>'"'+String(s).replace(/"/g,'""')+'"';dl('조치 이력.csv',[['발생','종류','내용','원인','조치','대응','처리','걸린 시간(초)'],...sorted().filter(e=>e.st==='done').map(e=>[hms(e.t0),e.k,e.t,e.cause,e.act,e.r||'담당자',e.by,Math.round((e.tl[4]-e.t0)/1e3)])].map(r=>r.map(q).join()).join('\r\n'),'text/csv')},
+ mk(){const s=stat();rep={st:0,tx:`DC Guard 일일 운영 보고서\n작성 2026.12.16 ${hm(T)}, ${RN[role]}\n\n이벤트 발생 ${s.n}건, 로봇 출동 ${s.g}건, 조치 완료 ${s.d}건\n평균 조치 시간 ${dur(s.a)} (어제 8분 35초)\n순찰 완료 ${PH.filter(p=>p.res==='완료').length}회 / 전체 ${PH.length}회\n\n이벤트별 조치\n${sorted().map(e=>`- ${hm(e.t0)} ${e.t}: ${e.st==='done'?`${e.cause}, ${e.act} (${dur((e.tl[4]-e.t0)/1e3)})`:ES(e)[0]}`).join('\n')}`};log('REPORT draft');draw(1)},
+ rs(b){rep.st=+b.dataset.v;log('REPORT '+['draft','review','approve','publish'][rep.st]);if(rep.st===3)dl('운영 보고서 2026-12-16.txt',rep.tx,'text/plain');draw(1)},
+ fa(){const m=$('#fm');try{const f=JSON.parse($('#fj').value);['rooms','walls','doors','racks','nodes','edges','routes','outline','view','px','dock'].forEach(k=>{if(!f[k])throw Error(`${k} 항목이 필요합니다`)});f.edges.flat().concat(Object.values(f.routes).flat(),f.dock,TP.map(t=>t.at).filter(Boolean)).forEach(n=>{if(!f.nodes[n])throw Error(`통로 지점 ${n}이(가) nodes에 없습니다`)});
+   FL[2]=f;cov=[];R.forEach(r=>{r.q=[];const n=f.nodes[r.node]?r.node:f.dock;r.node=n;r.x=f.nodes[n][0];r.y=f.nodes[n][1];if(r.s==='go'&&r.ev)send(r,ev(r.ev).at);if(r.s==='home')send(r,f.dock)});fj=null;log(`FLOOR APPLY rooms=${f.rooms.length} racks=${f.racks.length}`);m.style.color='#58e08d';m.textContent=`적용했습니다. 구역 ${f.rooms.length}개, 랙 ${f.racks.length}개, 순찰 경로 ${Object.keys(f.routes).length}개`}catch(e){m.style.color='#ff969c';m.textContent='적용하지 못했습니다. '+(e instanceof SyntaxError?'괄호나 쉼표가 맞는지 확인해 주세요':e.message)}},
+ fr(){$('#fj').value=JSON.stringify(JSON.parse(FD),null,1);A.fa()}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a])A[b.dataset.a](b);else if(!e.target.closest('.ly')&&$('.ly'))$('.ly').hidden=true});
+document.addEventListener('keydown',e=>{const b=e.target.closest?.('g.pin');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();A[b.dataset.a](b)}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.c==='ly'){ly[t.dataset.v]=t.checked;$('#pl').innerHTML=plan(FL[floor]);tickui()}if(t.id==='cz'){const x=ev(sel.e);if(x)x.pc=t.value;t.blur()}});
+addEventListener('hashchange',()=>{fj=null;draw(1,1)});
+$('nav').innerHTML=[['live','실시간 관제','home'],['events','이벤트 관리','bell'],['robots','로봇 운영','bot'],['patrol','순찰 스케줄','cal'],['history','조치 이력','clip'],['report','운영 보고서','chart'],['settings','설정','gear']].map(([k,t,i])=>`<a href="#/${k}">${I(i,21)}${t}${k==='events'?'<span id="nb" style="margin-left:auto"></span>':''}</a>`).join('');
+$('header').innerHTML=`<div class="lg"><svg width="38" height="40" viewBox="0 0 38 40" aria-hidden="true"><path d="M19 1 36 10.500v19L19 39 2 29.500v-19z" fill="#3f5bea"/><path d="M19 1 36 10.500 19 20 2 10.500z" fill="#8aa0ff"/><path d="M19 20v19L2 29.500v-19z" fill="#5873f2"/><path d="M19 9.500 27.500 14v9L19 28l-8.500-5v-9z" fill="#0c1322"/><path d="M19 13.500l5 2.700v5L19 24l-5-2.800v-5z" fill="#b5c3ff"/></svg><div><b>DC Guard</b><small>데이터센터 통합 관제</small></div></div><div class="fl" role="group" aria-label="층">${[[2,'2층 (서버실)'],[1,'1층 (로비·출입)'],[3,'3층 (전력·냉각)'],[0,'전체 보기']].map(([v,t])=>`<button data-a="fl" data-v="${v}">${t}${v?'<i hidden></i>':''}</button>`).join('')}</div><div class="hr"><span id="sy" role="status"></span><time id="ck"></time><button class="ib" data-a="bell" aria-label="진행 중인 이벤트 보기">${I('bell',23)}<span id="bl"></span></button><button class="us" data-a="role" aria-label="접속 권한 바꾸기"><span>${I('user',18)}</span><em id="ur" style="font-style:normal"></em></button></div>`;
+log(`SYS adapter=mock robots=${R.length} floor=2`);R.forEach(r=>log(`STATE ${r.id} ${r.s} bat=${Math.round(r.bat)}`));
+let hold=/[?&]hold/.test(location.search);draw(1);setInterval(()=>{if(!hold&&!document.hidden){for(let i=0;i<speed;i++)step(.2);tickui()}},200);
+</script></body></html>
