@@ -1,349 +1,697 @@
 <!doctype html>
-<html lang="ko">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>대관 공동 리뷰 데모</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400;600;700&display=swap">
-<style>
-/* Concept: a printed catalogue page you read together. White ground, hairlines instead of boxes,
-   one ultramarine accent for "my" marks, grey for everyone else's. Comments live in the paper's margin, level with the line they discuss. */
-:root{
-  --bg:#ffffff; --ink:#0e0e10; --ink2:#55585e; --mut:#8b8f96; --line:#e4e5e7; --tint:#f6f6f7;
-  --acc:#2a46ff; --acc-bg:rgba(42,70,255,.13); --oth-bg:rgba(14,14,16,.09); --oth-ln:rgba(14,14,16,.45);
-  --ok:#12794a; --bad:#c4281c; --bad-bg:rgba(196,40,28,.08);
-  --sans:"IBM Plex Sans KR",-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
-  --serif:"Noto Serif KR","Nanum Myeongjo",Georgia,serif;
-  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
-}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0b0b0c; --ink:#f1f1f2; --ink2:#aeb1b7; --mut:#7b7f86; --line:#26282b; --tint:#141416;
-  --acc:#8394ff; --acc-bg:rgba(131,148,255,.22); --oth-bg:rgba(255,255,255,.1); --oth-ln:rgba(255,255,255,.45);
-  --ok:#5fd39a; --bad:#ff8f86; --bad-bg:rgba(255,143,134,.12); color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0b0b0c; --ink:#f1f1f2; --ink2:#aeb1b7; --mut:#7b7f86; --line:#26282b; --tint:#141416;
-  --acc:#8394ff; --acc-bg:rgba(131,148,255,.22); --oth-bg:rgba(255,255,255,.1); --oth-ln:rgba(255,255,255,.45);
-  --ok:#5fd39a; --bad:#ff8f86; --bad-bg:rgba(255,143,134,.12); color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
-button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.mono{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
-/* top */
-.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;padding:14px max(20px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line)}
-.brand{font-family:var(--serif);font-weight:700;font-size:19px;letter-spacing:-.02em;margin-right:auto;display:flex;align-items:baseline;gap:12px}
-.brand .mono{font-weight:400}
-.tabs{display:flex;gap:4px}
-.tabs button{border:0;background:none;padding:8px 12px;font-weight:500;color:var(--ink2);border-bottom:2px solid transparent;border-radius:0;white-space:nowrap;transition:color .15s,border-color .15s}
-.tabs button:hover{color:var(--ink)}
-.tabs button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--acc)}
-.demo{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--ink2);white-space:nowrap}
-/* shell */
-.wrap{display:grid;grid-template-columns:272px minmax(0,1fr);min-height:calc(100vh - 56px)}
-@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}.side{border-right:0!important;border-bottom:1px solid var(--line)}}
-.side{border-right:1px solid var(--line);padding:24px 20px;display:flex;flex-direction:column;gap:6px;min-width:0}
-.side .mono{margin-bottom:10px}
-.item{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:10px;margin:0 -10px;border-radius:10px;transition:background .15s}
-.item:hover{background:var(--tint)}
-.item[aria-current=true]{background:var(--tint)}
-.item .art{width:64px;height:48px;border:1px solid var(--line);border-radius:6px;color:var(--ink);background:var(--bg);overflow:hidden}
-.item b{display:block;font-family:var(--serif);font-size:16px;line-height:1.3;font-weight:600}
-.item small{font-family:var(--mono);font-size:10.5px;color:var(--mut);display:flex;flex-wrap:wrap;gap:2px 10px;white-space:nowrap;align-items:center;margin-top:3px}
-.st{display:inline-flex;align-items:center;gap:5px}
-.st i{width:6px;height:6px;border-radius:50%;background:var(--line);display:inline-block}
-.st.done i{background:var(--ok)}
-.st.done{color:var(--ok)}
-.log{margin-top:auto;padding-top:24px}
-.log div{display:flex;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-family:var(--mono);font-size:10.5px;color:var(--ink2)}
-.log .y{color:var(--ok);font-weight:500}.log .n{color:var(--bad);font-weight:500}
-/* stage */
-.main{min-width:0}
-.stage{position:relative;display:grid;grid-template-columns:minmax(0,700px) 300px;gap:44px;justify-content:center;padding:44px max(24px,3vw) 28px}
-@media(max-width:1180px){.stage{grid-template-columns:minmax(0,700px)}}
-.paper{border:1px solid var(--line);background:var(--bg);padding:clamp(24px,5vw,60px) clamp(20px,5.5vw,68px) 40px;font-family:var(--serif);font-size:17px;line-height:2.05;min-width:0}
-.paper .meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--ink);margin-bottom:30px}
-.paper h1{font-size:clamp(30px,5vw,46px);line-height:1.18;font-weight:700;letter-spacing:-.03em;margin:0 0 22px;word-break:keep-all}
-.paper figure{margin:0 0 34px}
-.paper figure .art{height:210px;border:1px solid var(--line);color:var(--ink);background:var(--tint)}
-.paper figcaption{font-family:var(--sans);font-size:12px;color:var(--mut);margin-top:8px}
-.paper h4{font-family:var(--mono);font-weight:500;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:34px 0 4px}
-.paper p{margin:0;word-break:keep-all;user-select:text}
-.paper .pg{text-align:center;font-family:var(--mono);font-size:11px;color:var(--mut);margin-top:44px}
-mark.hl{background:var(--oth-bg);color:inherit;border-bottom:1.5px solid var(--oth-ln);cursor:pointer;padding:1px 0;transition:background .15s}
-mark.hl.mine{background:var(--acc-bg);border-bottom-color:var(--acc)}
-mark.hl:hover,mark.hl.act{background:var(--acc-bg);border-bottom-width:2.5px;border-bottom-color:var(--acc)}
-/* margin threads */
-.margin{position:relative;min-width:0}
-@media(max-width:1180px){.margin{display:flex;flex-direction:column;gap:12px}}
-.thr{position:absolute;left:0;right:0;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:12px 14px;cursor:pointer;transition:top .2s ease,border-color .15s,box-shadow .15s;animation:rise .25s ease both}
-@media(max-width:1180px){.thr{position:static}}
-.thr:hover{border-color:var(--oth-ln)}
-.thr.act{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 8px 24px rgba(0,0,0,.07);cursor:default}
-@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.msg{display:grid;grid-template-columns:22px 1fr;gap:9px;font-size:13.5px;line-height:1.55}
-.msg+.msg{margin-top:10px}
-.av{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:600;background:var(--ink);color:var(--bg)}
-.av.me{background:var(--acc);color:#fff}
-.who{font-size:11.5px;color:var(--mut);display:block;line-height:1.3}
-.more{font-family:var(--mono);font-size:10.5px;color:var(--mut);margin-top:6px}
-.quote{font-family:var(--serif);font-size:12.5px;color:var(--ink2);margin:0 0 9px;padding-left:9px;border-left:2px solid var(--oth-ln);line-height:1.6}
-.thr textarea,.thr input{width:100%;border:1px solid var(--line);background:var(--tint);border-radius:8px;padding:8px 10px;margin-top:10px;resize:vertical;min-height:38px}
-.row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
-.btn{border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:8px;padding:7px 14px;font-weight:600;font-size:13px;transition:opacity .15s}
-.btn:hover{opacity:.85}
-.btn.ghost{background:none;color:var(--ink);border-color:var(--line)}
-.btn.acc{background:var(--acc);border-color:var(--acc);color:#fff}
-#fab{position:absolute;display:none;z-index:5}
-#fab .btn{box-shadow:0 6px 20px rgba(0,0,0,.18);display:flex;align-items:center;gap:7px}
-/* ledger */
-.ledger{border-top:1px solid var(--line);margin:8px max(24px,3vw) 0;padding:30px 0 56px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;max-width:1120px;margin-left:auto;margin-right:auto}
-@media(max-width:960px){.ledger{grid-template-columns:minmax(0,1fr);padding-left:max(24px,3vw);padding-right:max(24px,3vw)}}
-.ledger h5{margin:0 0 14px}
-.big{font-family:var(--serif);font-weight:700;font-size:76px;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
-.big small{font-family:var(--mono);font-size:13px;font-weight:400;letter-spacing:0;color:var(--mut);margin-left:6px}
-.score{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin-top:18px}
-.score button{aspect-ratio:1;min-width:0;padding:0;border:1px solid var(--line);background:none;border-radius:8px;font-family:var(--mono);font-size:13px;transition:background .12s,transform .12s}
-.score button:hover{background:var(--tint);transform:translateY(-2px)}
-.score button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.note{color:var(--mut);font-size:12.5px;margin-top:12px}
-.probe{display:flex;gap:8px;flex-wrap:wrap}
-.res{display:flex;gap:10px;margin-top:14px;padding:10px 12px;border-radius:8px;font-size:13px;background:var(--tint);color:var(--ink2)}
-.res.no{background:var(--bad-bg);color:var(--bad)}
-.res.ok{color:var(--ok)}
-dl.kv{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 18px;font-size:14px}
-dl.kv dt{color:var(--mut)}dl.kv dd{margin:0;font-family:var(--mono);font-size:13px;overflow-wrap:anywhere}
-.stats{display:flex;gap:22px;margin-top:14px;font-family:var(--mono);font-size:12px;color:var(--ink2)}
-.stats b{display:block;font-size:18px;color:var(--ink);font-weight:500}
-.hist{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;align-items:end;height:64px;margin-top:20px}
-.hist div{background:var(--line);min-height:3px;border-radius:2px 2px 0 0}
-.hist div.on{background:var(--acc)}
-.axis{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;text-align:center;font-family:var(--mono);font-size:10px;color:var(--mut);margin-top:4px}
-.seg2{display:flex;gap:6px;margin-bottom:12px}
-.seg2 button{flex:1;border:1px solid var(--line);background:none;border-radius:8px;padding:8px 6px;font-weight:600;transition:background .12s}
-.seg2 button:hover{background:var(--tint)}
-.seg2 button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.mail{border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:12.5px}
-.mail .h{padding:10px 14px;border-bottom:1px solid var(--line);background:var(--tint);display:grid;grid-template-columns:auto 1fr;gap:2px 12px;color:var(--ink2);font-size:12px}
-.mail .h span:nth-child(odd){color:var(--mut)}
-.mail .b{padding:14px;font-family:var(--serif);font-size:14px;line-height:1.85;white-space:pre-wrap}
-.mail .f{padding:8px 14px;border-top:1px solid var(--line);font-family:var(--mono);font-size:10.5px;color:var(--mut)}
-.csv{font-family:var(--mono);font-size:11.5px;background:var(--tint);border-radius:8px;padding:10px 12px;white-space:pre;overflow:auto;margin-top:12px}
-.foot{padding:0 max(24px,3vw) 32px;text-align:center;color:var(--mut);font-size:12px}
-/* applicant */
-.apply{max-width:600px;margin:0 auto;padding:56px max(20px,env(safe-area-inset-left,0px)) 80px}
-.apply h2{font-family:var(--serif);font-size:clamp(34px,7vw,52px);line-height:1.12;letter-spacing:-.03em;margin:10px 0 10px}
-.langs{display:inline-flex;gap:4px;margin-bottom:30px}
-.langs button{border:0;border-bottom:2px solid transparent;background:none;padding:4px 2px;margin-right:14px;font-weight:500;color:var(--ink2)}
-.langs button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--acc)}
-.field{margin:26px 0}
-.field>label,.field>.l{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin-bottom:4px}
-.field input[type=text],.field select{width:100%;border:0;border-bottom:1px solid var(--ink);background:none;padding:8px 0;font-size:17px;border-radius:0;font-family:var(--serif)}
-.dates{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.drop{border:1px dashed var(--oth-ln);border-radius:10px;padding:22px;text-align:center;color:var(--mut);margin-top:8px}
-.drop input{margin-top:8px;max-width:100%}
-.consent{display:flex;gap:10px;align-items:flex-start;font-size:13.5px}
-.btn.lg{padding:12px 26px;font-size:15px;border-radius:10px}
-.receipt{margin-top:22px;padding-top:16px;border-top:1px solid var(--ink);font-family:var(--serif);font-size:20px}
-.receipt.bad{color:var(--bad);font-size:15px;font-family:var(--sans)}
-</style>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>신청서 리뷰 - SpaceReview</title><meta name="description" content="공간 대관 신청서를 여러 리뷰어가 함께 하이라이트하고 의견을 나누며 점수를 매기고, 운영진이 집계해 결과 메일을 보내는 공동 리뷰 플랫폼"><style>@font-face{font-family:P;src:url(pretendard.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{--bg:#f2f4fa;--ln:#e5e8f0;--tx:#161b2e;--mu:#68708a;--pr:#4b4ff0;--pb:#eceeff;--gn:#16a34a;--gnb:#e5f6ea;--yw:#b7791f;--ywb:#fdf1d2;--rd:#d9344a;--rdb:#fdecee}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font:14px/1.5 P,system-ui,sans-serif;color:var(--tx);background:var(--bg);word-break:keep-all;overflow-wrap:break-word;font-feature-settings:'tnum'}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0}button:disabled{cursor:default;opacity:.5}a{color:inherit;text-decoration:none}
+h1,h2,h3,h4,p{margin:0}.i{width:18px;height:18px;flex:none}.i.sm{width:15px;height:15px}.i.xs{width:13px;height:13px}
+:focus-visible{outline:2px solid var(--pr);outline-offset:2px;border-radius:6px}
+.mut{color:var(--mu)}.sm{font-size:12.5px}.pad{padding:14px}.sp{flex:1}.er{color:var(--rd);font-size:13px;margin:6px 0}
+/* 머리 */
+header{height:56px;background:#fff;border-bottom:1px solid var(--ln);display:flex;align-items:center;gap:24px;padding:0 20px;position:sticky;top:0;z-index:30}
+.lg{display:flex;align-items:center;gap:10px;flex:none}.lgm{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#6b6ff6,#3b40d8);color:#fff;display:grid;place-items:center}.lgm .i{width:21px;height:21px}.lg b{font-size:21px;font-weight:800;letter-spacing:-.5px;color:#1e2048}.lg>i{width:1px;height:18px;background:var(--ln);margin:0 4px}.lg small{font-size:13.5px;color:#3e4560}
+header nav{display:flex;gap:4px;margin:0 auto;overflow-x:auto;scrollbar-width:none}header nav a{padding:8px 16px;border-radius:9px;font-size:15.5px;font-weight:600;color:#2d3348;white-space:nowrap;position:relative}header nav a:hover{background:#f4f5fa}
+header nav a.on{background:var(--pb);color:var(--pr)}header nav a.on:after{content:'';position:absolute;left:12px;right:12px;bottom:-1px;height:2.5px;border-radius:2px;background:var(--pr)}
+.hr{display:flex;align-items:center;gap:14px;flex:none}.lng{display:flex;align-items:center;gap:6px;border:1px solid var(--ln);border-radius:9px;padding:6px 12px;color:var(--mu);font-weight:600}.lng .on{color:var(--tx)}
+.dd{position:relative}.bell{position:relative;width:38px;height:38px;display:grid;place-items:center}.bell .i{width:22px;height:22px}.bell em{position:absolute;top:2px;right:2px;background:#e5484d;color:#fff;font-style:normal;font-size:11px;border-radius:9px;padding:0 5px;line-height:16px}
+.me{display:flex;align-items:center;gap:8px;border:1px solid var(--ln);border-radius:20px;padding:3px 10px 3px 3px}.me b{font-size:14.5px}
+.av{--c:#888;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,var(--c) 18%,#fff);color:var(--c);font-weight:800;font-size:12.5px;flex:none;border:1.5px solid #fff}.av.md{width:32px;height:32px;background:var(--c);color:#fff}.av.xs{width:22px;height:22px;font-size:11px}
+.pop{position:absolute;right:0;top:calc(100% + 8px);background:#fff;border:1px solid var(--ln);border-radius:12px;box-shadow:0 14px 34px rgba(20,25,50,.16);padding:8px;min-width:280px;z-index:40}.pop.wide{width:320px}
+.pop .ph{font-size:12px;color:var(--mu);padding:4px 10px}.pop button,.pop a{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:8px 10px;border-radius:8px}.pop button:hover,.pop a:hover,.pop button.on{background:#f3f4fb}.pop small{display:block;font-size:12px;color:var(--mu)}.pop hr{border:0;border-top:1px solid var(--ln);margin:6px 0}.pop a .i{color:var(--pr)}
+main{padding:12px}
+.to{position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);background:#161b2e;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;z-index:80;max-width:calc(100vw - 32px)}.to.on{opacity:1;transform:translate(-50%,0)}.to.bad{background:#a3172b}
+.cdb{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:16px 18px;min-width:0}.cdb h2{font-size:18px;font-weight:800;letter-spacing:-.3px}.cdb h2 small{font-size:14px;font-weight:600;color:var(--mu)}
+.bt,.bt2{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;padding:0 14px;border-radius:9px;font-weight:700;white-space:nowrap}.bt{background:var(--pr);color:#fff}.bt:hover:not(:disabled){filter:brightness(1.08)}.bt2{border:1px solid #d9ddea;background:#fff}.bt2:hover{border-color:#b9bff0}.bt.sm,.bt2.sm{height:32px;padding:0 10px;font-size:13px}.bt2.gn{color:#15803d;border-color:#bfe5cb}
+.bts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.bts.end{justify-content:flex-end}
+.ib{width:38px;height:38px;border:1px solid var(--ln);border-radius:9px;display:grid;place-items:center;background:#fff}.ib.sm{width:28px;height:28px;border:0}
+.pl{display:inline-flex;align-items:center;border-radius:7px;padding:2px 8px;font-size:12.5px;font-weight:700;white-space:nowrap}.pl.wait{background:#fdeedd;color:#c2410c}.pl.review{background:var(--ywb);color:#a16207}.pl.done{background:var(--gnb);color:#15803d}.pl.approve{background:#e1f2ff;color:#1d6fb8}.pl.cond{background:#eeeaff;color:#5b45d6}.pl.reject{background:var(--rdb);color:var(--rd)}
+select{height:36px;border:1px solid #d9ddea;border-radius:9px;padding:0 8px;background:#fff;min-width:0}
+/* 리뷰 화면 배치 */
+.rg{display:grid;grid-template-columns:300px minmax(0,1fr) 400px;gap:12px;align-items:start}
+.lst{padding:14px;position:sticky;top:68px}.lh{display:flex;align-items:center;gap:8px;margin-bottom:12px}.lh h2{font-size:20px}.cnt{margin-left:auto;background:#eef0f6;border-radius:12px;padding:1px 10px;font-weight:600;font-size:13px}.lx{display:none}
+.srow{display:flex;gap:8px}.sch{flex:1;display:flex;align-items:center;gap:8px;border:1px solid #d9ddea;border-radius:9px;height:38px;padding:0 10px;min-width:0}.sch input{border:0;outline:0;flex:1;min-width:0;background:none}.sch .i{color:var(--mu)}
+.frow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}.frow select{font-size:13px;padding:0 4px}
+.cards{list-style:none;margin:0;padding:0;display:grid;gap:8px}.ac{display:block;border:1px solid var(--ln);border-radius:12px;padding:10px 12px}.ac:hover{border-color:#c5c9f5}.ac.on{border-color:#8f92f6;background:#f7f7ff;box-shadow:0 0 0 1px #8f92f6}
+.at{display:flex;align-items:center;gap:8px}.at b{font-size:15.5px}.sc{margin-left:auto;font-weight:800;font-size:13.5px;border-radius:7px;padding:1px 7px}.sc.hi{background:var(--gnb);color:#15803d}.sc.mid{background:var(--ywb);color:#a16207}.sc.lo{background:#fdeedd;color:#c2410c}.sc.na{background:#f1f2f6;color:var(--mu)}
+.ab{display:flex;gap:10px;margin-top:8px;align-items:center}.ab img{width:58px;height:52px;border-radius:8px;object-fit:cover;flex:none}.ab small{color:var(--mu);font-size:12.5px}.ab p{font-weight:600;font-size:14px;line-height:1.35}
+.af{display:flex;justify-content:flex-end;gap:12px;font-size:12.5px;color:var(--mu);margin-top:2px}.af span{display:inline-flex;align-items:center;gap:3px}.af .i{width:14px}
+.pgn{display:flex;justify-content:center;gap:6px;margin-top:12px}.pgn button{min-width:32px;height:32px;border:1px solid var(--ln);border-radius:8px;display:grid;place-items:center;font-weight:600}.pgn button.on{background:var(--pr);color:#fff;border-color:var(--pr)}
+.cen{display:grid;gap:12px;min-width:0}.cw{padding:0;overflow:hidden}
+.bc{display:flex;align-items:center;gap:8px;padding:12px 18px;border-bottom:1px solid var(--ln);flex-wrap:wrap}.bc h1{font-size:20px;font-weight:800}.bc .nn{font-size:13px}.lsb{display:none}
+.ctabs{display:none}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.dp{border-right:1px solid var(--ln);display:flex;flex-direction:column;min-width:0}.dh{display:flex;align-items:center;gap:8px;padding:12px 16px}.dh h2{font-size:17px}
+.zm{display:flex;align-items:center;border:1px solid var(--ln);border-radius:8px;height:32px}.zm button{width:30px;height:100%;display:grid;place-items:center}.zm span{min-width:46px;text-align:center;font-size:13px;font-weight:600}
+.dsc{height:560px;overflow:auto;padding:4px 16px 16px;background:#f7f8fb;margin:0 12px;border-radius:10px;border:1px solid var(--ln)}
+.doc{background:#fff;padding:20px 18px;margin-top:12px;zoom:var(--z);font-size:13.5px;box-shadow:0 1px 3px rgba(20,25,50,.08)}.doc h3{text-align:center;font-size:19px;padding-bottom:12px;border-bottom:2px solid #2d3a6a;margin-bottom:6px}.doc h4{font-size:14.5px;margin:16px 0 6px}
+.doc table{width:100%;border-collapse:collapse}.doc th,.doc td{border:1px solid #e2e5ee;padding:6px 9px;text-align:left;vertical-align:top}.doc th{background:#f5f6fa;font-weight:600;width:32%;font-size:12.5px}.doc td{position:relative}
+.lock,.lock2{display:inline-flex;align-items:center;gap:6px;color:var(--mu);font-size:12.5px}.lock2{display:flex;margin-top:10px;font-size:14px;background:#f5f6fa;border-radius:10px;padding:12px}
+.warn{background:var(--rdb);color:var(--rd);font-size:11.5px;border-radius:5px;padding:0 5px;font-weight:700}
+.eqs{display:flex;flex-wrap:wrap;gap:6px}.eq{border:1px solid #d8dcea;border-radius:7px;padding:3px 8px;font-size:12.5px;position:relative}.etc{border:1px solid #e2e5ee;padding:8px 10px;white-space:pre-line;position:relative}
+.fx{cursor:text}mark.hl{border-radius:3px;padding:0 1px;cursor:pointer;color:inherit}mark.y{background:#ffeaa0}mark.g{background:#c9f0d5}mark.p{background:#e5dcff}mark.b{background:#d5e6ff}mark.act{outline:2px solid var(--pr);outline-offset:1px}
+.mk{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:5px 5px 5px 0;background:#f6c33b;color:#3b2e00;font-size:11px;font-weight:800;margin-left:4px;vertical-align:top}
+.hint{font-size:12px;color:var(--mu);padding:8px 16px 12px;display:flex;align-items:center;gap:5px}
+.rv{display:flex;flex-direction:column;min-width:0}.rh{display:flex;align-items:center;gap:8px;padding:12px 16px}.rh h2{font-size:17px}.ppl{margin-left:auto;display:flex;align-items:center;gap:6px;background:#f1f2f8;border-radius:16px;padding:3px 10px;font-size:13px;color:#3e4560}.ppl .i{width:15px}
+.cfl{display:flex;gap:6px;align-items:center;padding:0 16px 8px;flex-wrap:wrap}.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--ln);border-radius:16px;padding:2px 8px;font-size:12.5px;font-weight:600;height:28px}.chip.u{padding:2px}.chip.on{border-color:var(--pr);background:var(--pb)}.chip .sq{width:11px;height:11px;border-radius:3px;background:#f6c33b}.cfl select{height:30px;font-size:13px}
+.cms{list-style:none;margin:0;padding:4px 12px;height:470px;overflow:auto;display:grid;align-content:start;gap:10px}
+.cm{display:flex;gap:10px;border:1px solid var(--ln);border-radius:12px;padding:10px 12px;border-left-width:3px}.cm.b-y{border-left-color:#f6c33b}.cm.b-g{border-left-color:#43b56a}.cm.b-p{border-left-color:#8b7cf6}.cm.b-b{border-left-color:#4f8ff7}
+.cm.ch{border:0;padding:8px 0 0;border-top:1px dashed var(--ln);border-radius:0}.cb{flex:1;min-width:0}.who{display:flex;align-items:baseline;gap:8px}.who time{color:var(--mu);font-size:12.5px}
+.qt{display:inline-flex;align-items:center;gap:6px;border-radius:6px;padding:2px 8px;font-size:12.5px;font-weight:700;margin:4px 0;text-align:left}.qt.y{background:#fff3c6;color:#6b5100}.qt.g{background:#dff5e6;color:#155f2e}.qt.p{background:#ece6ff;color:#4b35b8}.qt.b{background:#e1edff;color:#1f4fa0}.qt i{font-style:normal;font-size:11px;background:#fff;border-radius:4px;padding:0 4px}
+.tx{font-size:13.5px;line-height:1.55;margin:2px 0 4px}.mn2{color:var(--pr);font-weight:600}
+.ca{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--mu)}.ca button{display:inline-flex;align-items:center;gap:3px}.ca button:hover{color:var(--tx)}.lk.on{color:var(--pr)}.ca .i{width:14px}
+.kids{list-style:none;margin:6px 0 0;padding:0 0 0 4px;display:grid;gap:4px}.rp{display:grid;gap:6px;padding-top:8px}.rp textarea,.ed textarea{width:100%;border:1px solid #d9ddea;border-radius:8px;padding:7px 9px;resize:vertical}
+.cmp{border-top:1px solid var(--ln);padding:10px 12px;position:relative}.cmp textarea{width:100%;border:1px solid #d9ddea;border-radius:10px;padding:9px 11px;resize:vertical;min-height:58px}
+.pq{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;border-radius:7px;padding:4px 8px;margin-bottom:6px}.pq.y{background:#fff3c6}.pq.g{background:#dff5e6}.pq.p{background:#ece6ff}.pq.b{background:#e1edff}.pq button{margin-left:auto}
+.tb{display:flex;align-items:center;gap:6px;margin-top:6px}.tb>button:not(.bt){width:28px;height:28px;display:grid;place-items:center;border-radius:6px}.tb>button:hover{background:#f1f2f8}.cl{display:flex;gap:4px;padding:0 4px;border-left:1px solid var(--ln);border-right:1px solid var(--ln)}
+.sw{width:18px;height:18px;border-radius:5px;border:2px solid #fff;box-shadow:0 0 0 1px #d0d4e2}.sw.y{background:#f6c33b}.sw.g{background:#43b56a}.sw.p{background:#8b7cf6}.sw.b{background:#4f8ff7}.sw.on{box-shadow:0 0 0 2px var(--tx)}
+.mn{position:absolute;left:12px;bottom:calc(100% - 4px);background:#fff;border:1px solid var(--ln);border-radius:10px;box-shadow:0 10px 24px rgba(20,25,50,.14);padding:4px;z-index:5}.mn button{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:7px;width:100%}.mn button:hover{background:#f3f4fb}
+/* 점수 줄 */
+.scb{display:grid;grid-template-columns:auto 1fr auto;gap:12px 18px;align-items:center}.scb .st h2{font-size:18px}.scb .st p{font-size:12.5px}
+.crs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.cr{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#3e4560;font-weight:600;text-align:center}
+.sbx{display:flex;align-items:center;border:1px solid #d9ddea;border-radius:9px;height:42px;padding:0 4px 0 8px;background:#fff}.sbx input{width:100%;min-width:0;border:0;outline:0;font-size:19px;font-weight:800;text-align:center;background:none}.sbx small{color:var(--mu);white-space:nowrap;font-weight:500}.ud{display:flex;flex-direction:column}.ud button{height:16px;display:grid;place-items:center}
+.my{background:var(--pb);border-radius:12px;padding:8px 18px;text-align:center}.my small{font-weight:700;color:#3e4560}.my b{display:block;font-size:28px;color:var(--pr);font-weight:800;line-height:1.1}.my b span{font-size:18px}
+.sf{grid-column:1/-1;display:flex;align-items:center;gap:6px;flex-wrap:wrap;border-top:1px solid var(--ln);padding-top:12px}.rp2{font-weight:700;margin-right:4px}.avw{position:relative}.avw.dn:after{content:'✓';position:absolute;right:-3px;bottom:-3px;width:13px;height:13px;border-radius:50%;background:var(--gn);color:#fff;font-size:9px;display:grid;place-items:center}
+.avadd{width:28px;height:28px;border-radius:50%;border:1.5px dashed #b8bdd0;display:grid;place-items:center;color:var(--mu)}.rsum{font-size:12.5px;color:var(--mu);margin-left:8px}
+/* 오른쪽 */
+.rc{display:grid;gap:12px;min-width:0}.sh{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}.sh>button,.sh>.seg{margin-left:auto}.sh h2{display:flex;align-items:center;gap:8px}
+.kp4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.kp4 div{background:#f3f4fa;border-radius:10px;padding:8px 6px;text-align:center}.kp4 small{font-size:12px;color:#3e4560;font-weight:600}.kp4 b{display:block;font-size:22px;font-weight:800;letter-spacing:-.5px;white-space:nowrap}.kp4 i{font-style:normal;font-size:13px;margin-left:2px}
+.sx h3{font-size:14px;margin:12px 0 6px}.dist{list-style:none;margin:0;padding:0;display:grid;gap:6px}.dist li{display:grid;grid-template-columns:70px 1fr 40px 46px;align-items:center;gap:8px;font-size:13px}.dist i{height:12px;background:#f0f1f6;border-radius:2px;overflow:hidden}.dist em{display:block;height:100%}.dist b{text-align:right;font-weight:600}.dist small{text-align:right;color:#3e4560}
+.dr{display:flex;align-items:center;gap:10px;margin:10px 0}.dr>span{font-weight:700;font-size:13.5px}
+.seg{display:inline-flex;border:1px solid #d9ddea;border-radius:9px;overflow:hidden}.seg button{padding:6px 12px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:4px;border-right:1px solid #e5e8f0}.seg button:last-child{border:0}.seg .on.approve{background:#e5f6ea;color:#15803d}.seg .on.cond{background:#eeeaff;color:#5b45d6}.seg .on.reject{background:var(--rdb);color:var(--rd)}.seg [aria-pressed=true]{background:var(--pr);color:#fff}.seg.sm button{padding:4px 12px}
+.fl{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:13.5px;margin-top:8px}.fl small{font-weight:500;color:var(--mu)}.fl input,.fl textarea{border:1px solid #d9ddea;border-radius:9px;padding:7px 10px;font-weight:400;font-size:13.5px;width:100%}
+.mb{display:grid;grid-template-columns:1fr 96px;gap:8px}.vars{display:flex;flex-direction:column;gap:4px;margin-top:28px}.vars small{font-weight:700}.vars button{border:1px solid var(--ln);border-radius:6px;padding:2px 4px;font-size:12px;text-align:left}.vars button:hover{border-color:var(--pr);color:var(--pr)}.vars.row{flex-direction:row;flex-wrap:wrap;margin:8px 0}
+.note{font-size:12.5px;background:#f3f4fa;border-radius:8px;padding:6px 9px}.sent{display:inline-flex;gap:4px;align-items:center;color:#15803d;font-size:12.5px;margin-right:auto}.mx .bts{margin-top:10px}
+.ik .sh h2 .i{width:20px}.no{display:flex;align-items:center;gap:8px;background:#f3f4fb;border-radius:10px;padding:8px 12px;margin-bottom:10px}.no span:first-child{color:var(--pr);font-weight:700}.no b{font-size:17px}.badge{margin-left:auto;background:var(--gnb);color:#15803d;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:700}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}.fg label{display:flex;flex-direction:column;gap:3px;font-weight:700;font-size:13px}.fg label i{color:var(--rd);font-style:normal}.fg input,.fg select,.fg textarea{border:1px solid #d9ddea;border-radius:8px;height:36px;padding:0 9px;font-weight:400;width:100%;min-width:0;background:#fff}.fg textarea{height:auto;padding:7px 9px}
+.fg [aria-invalid=true]{border-color:var(--rd);background:#fff8f9}.fe{color:var(--rd);font-weight:500;font-size:12px}.tr{display:flex;gap:6px;flex-wrap:wrap}.tr>input{flex:1 1 130px}.tt{display:flex;align-items:center;gap:4px;flex:1 1 170px}.tt em{font-style:normal}.fg .span{grid-column:1/-1}
+.fg fieldset{border:1px solid var(--ln);border-radius:9px;display:flex;flex-wrap:wrap;gap:6px 14px;padding:8px 10px}.fg legend{font-weight:700;font-size:13px;padding:0 4px}.ck{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:6px!important;font-weight:500!important}.ck input{width:16px!important;height:16px!important;accent-color:var(--pr)}
+.fb2{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:10px}
+/* 다른 페이지 */
+.ip{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:12px;max-width:1200px;margin:0 auto;align-items:start}.ik.full .fg{gap:12px 16px}
+.spl{list-style:none;margin:10px 0;padding:0;display:grid;gap:10px}.spl li{display:flex;gap:10px}.spl img{width:64px;height:56px;border-radius:8px;object-fit:cover}.spl small{color:var(--mu);margin-left:6px}.spl p{font-size:12.5px;color:#3e4560}
+.pt{font-size:22px;font-weight:800;margin-bottom:8px}.tabs2{display:flex;gap:4px;border-bottom:1px solid var(--ln);margin:6px 0 12px}.tabs2 button{padding:8px 14px;font-weight:600;color:#3e4560;border-bottom:2px solid transparent;margin-bottom:-1px}.tabs2 [aria-selected=true]{color:var(--pr);border-color:var(--pr)}
+.t{width:100%;border-collapse:collapse;font-size:13.5px}.t th{background:#f3f4f9;padding:8px 10px;text-align:right;font-size:12.5px;white-space:nowrap}.t td{padding:8px 10px;border-bottom:1px solid #eef0f5;text-align:right;white-space:nowrap}.t .l{text-align:left}.t a{color:var(--pr);font-weight:600}.sc{overflow-x:auto}.lnk{color:var(--pr);font-weight:600;font-size:12.5px}.avs{display:inline-flex}.avs .av{margin-left:-5px}
+.g2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;align-items:start}.mpv{border:1px solid var(--ln);border-radius:10px;padding:12px;margin-top:8px;background:#fbfbfe}.mpv pre{white-space:pre-wrap;font:inherit;margin:8px 0 0}.g2 h3{margin-top:14px}
+.ctr{text-align:center;padding:40px}.ctr .lock2{justify-content:center}
+.mdl{position:fixed;inset:0;background:rgba(15,20,40,.45);display:grid;place-items:center;z-index:70;padding:16px}.mdl[hidden]{display:none}.mbx{background:#fff;border-radius:14px;padding:20px;width:min(560px,100%);max-height:85vh;overflow:auto;display:grid;gap:10px}
+.hl2{list-style:none;margin:0;padding:0;display:grid;gap:6px}.hl2 li{display:grid;grid-template-columns:120px 90px 1fr;gap:8px;font-size:13px;border-bottom:1px solid #f0f1f6;padding-bottom:6px}.hl2 time{color:var(--mu)}.asg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* 전체 화면 */
+.fullv .lst,.fullv .rc,.fullv .scb{display:none}.fullv{grid-template-columns:minmax(0,1fr)}.fullv .dsc,.fullv .cms{height:calc(100vh - 260px)}
+/* 반응형 */
+@media(max-width:1500px){.rg{grid-template-columns:280px minmax(0,1fr)}.rc{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}.lg small,.lg>i{display:none}}
+@media(max-width:1180px){.rg{grid-template-columns:minmax(0,1fr)}.lst{display:none;position:fixed;inset:56px auto 0 0;width:min(340px,92vw);z-index:25;border-radius:0;overflow:auto;box-shadow:0 0 0 100vmax rgba(15,20,40,.35)}.lst.open{display:block}.lx,.lsb{display:grid;place-items:center;width:32px;height:32px;border:1px solid var(--ln);border-radius:8px}
+ .rc{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rc>.ik{grid-column:1/-1}.scb{grid-template-columns:1fr auto}.scb .crs{grid-column:1/-1;grid-row:2}.ip,.g2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){header{gap:10px;padding:0 12px}.lg b{font-size:18px}header nav{margin:0}header nav a{padding:6px 10px;font-size:14px}.lng{display:none}.me b{display:none}
+ .ctabs{display:flex;border-bottom:1px solid var(--ln)}.ctabs button{flex:1;padding:10px;font-weight:700;color:var(--mu);border-bottom:2px solid transparent}.ctabs [aria-selected=true]{color:var(--pr);border-color:var(--pr)}
+ .two{grid-template-columns:minmax(0,1fr)}.two.t-doc .rv,.two.t-rv .dp{display:none}.dp{border:0}.dsc,.cms{height:auto;max-height:70vh}.rc{grid-template-columns:minmax(0,1fr)}.crs{grid-template-columns:repeat(3,minmax(0,1fr))}.fg{grid-template-columns:minmax(0,1fr)}.kp4{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){header{height:auto;flex-wrap:wrap;padding:8px 12px}header nav{order:3;width:100%}header{position:static}.lst{inset:0 auto 0 0}main{padding:8px}.crs{grid-template-columns:1fr 1fr}.mb{grid-template-columns:minmax(0,1fr)}.vars{flex-direction:row;flex-wrap:wrap;margin:0}.hl2 li{grid-template-columns:1fr}.fb2{grid-template-columns:1fr}.dist li{grid-template-columns:64px 1fr 36px 42px}}
+</style></head>
+<body><header></header><main></main><div class="mdl" hidden></div><div class="to" role="status" aria-live="polite"></div><script>const IC={"at-sign": "<circle cx=\"12\" cy=\"12\" r=\"4\" /> <path d=\"M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8\" />", "bell": "<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /> <path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" />", "bold": "<path d=\"M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8\" />", "building-2": "<path d=\"M10 12h4\" /> <path d=\"M10 8h4\" /> <path d=\"M14 21v-3a2 2 0 0 0-4 0v3\" /> <path d=\"M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2\" /> <path d=\"M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16\" />", "check": "<path d=\"M20 6 9 17l-5-5\" />", "chevron-down": "<path d=\"m6 9 6 6 6-6\" />", "chevron-left": "<path d=\"m15 18-6-6 6-6\" />", "chevron-right": "<path d=\"m9 18 6-6-6-6\" />", "chevron-up": "<path d=\"m18 15-6-6-6 6\" />", "circle-check": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m16 9-5.5 5.5L8 12\" />", "copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\" /> <path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\" />", "download": "<path d=\"M12 15V3\" /> <path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /> <path d=\"m7 10 5 5 5-5\" />", "eye": "<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />", "file-check": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\" /> <path d=\"M14 2v5a1 1 0 0 0 1 1h5\" /> <path d=\"m9 15 2 2 4-4\" />", "file-text": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\" /> <path d=\"M14 2v5a1 1 0 0 0 1 1h5\" /> <path d=\"M10 9H8\" /> <path d=\"M16 13H8\" /> <path d=\"M16 17H8\" />", "highlighter": "<path d=\"m9 11-6 6v3h9l3-3\" /> <path d=\"m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4\" />", "history": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /> <path d=\"M3 3v5h5\" /> <path d=\"M12 7v5l4 2\" />", "inbox": "<polyline points=\"22 12 16 12 14 15 10 15 8 12 2 12\" /> <path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11\" />", "italic": "<line x1=\"19\" x2=\"10\" y1=\"4\" y2=\"4\" /> <line x1=\"14\" x2=\"5\" y1=\"20\" y2=\"20\" /> <line x1=\"15\" x2=\"9\" y1=\"4\" y2=\"20\" />", "languages": "<path d=\"m5 8 6 6\" /> <path d=\"m4 14 6-6 2-3\" /> <path d=\"M2 5h12\" /> <path d=\"M7 2h1\" /> <path d=\"m22 22-5-10-5 10\" /> <path d=\"M14 18h6\" />", "list": "<path d=\"M3 5h.01\" /> <path d=\"M3 12h.01\" /> <path d=\"M3 19h.01\" /> <path d=\"M8 5h13\" /> <path d=\"M8 12h13\" /> <path d=\"M8 19h13\" />", "lock": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /> <path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />", "maximize-2": "<path d=\"M15 3h6v6\" /> <path d=\"m21 3-7 7\" /> <path d=\"m3 21 7-7\" /> <path d=\"M9 21H3v-6\" />", "message-square": "<path d=\"M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z\" />", "minimize-2": "<path d=\"m14 10 7-7\" /> <path d=\"M20 10h-6V4\" /> <path d=\"m3 21 7-7\" /> <path d=\"M4 14h6v6\" />", "minus": "<path d=\"M5 12h14\" />", "plus": "<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />", "rotate-ccw": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /> <path d=\"M3 3v5h5\" />", "save": "<path d=\"M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z\" /> <path d=\"M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7\" /> <path d=\"M7 3v4a1 1 0 0 0 1 1h7\" />", "search": "<path d=\"m21 21-4.34-4.34\" /> <circle cx=\"11\" cy=\"11\" r=\"8\" />", "send": "<path d=\"M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z\" /> <path d=\"M20.7 3.3 9.34 14.66\" />", "sliders-horizontal": "<path d=\"M10 5H3\" /> <path d=\"M12 19H3\" /> <path d=\"M14 3v4\" /> <path d=\"M16 17v4\" /> <path d=\"M21 12h-9\" /> <path d=\"M21 19h-5\" /> <path d=\"M21 5h-7\" /> <path d=\"M8 10v4\" /> <path d=\"M8 12H3\" />", "thumbs-up": "<path d=\"M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88\" /> <path d=\"M7 10v12\" />", "underline": "<path d=\"M6 4v6a6 6 0 0 0 12 0V4\" /> <line x1=\"4\" x2=\"20\" y1=\"20\" y2=\"20\" />", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <path d=\"M16 3.128a4 4 0 0 1 0 7.744\" /> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" />", "x": "<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />"};
+// 엔진: 신청서, 하이라이트와 공동 댓글, 점수, 집계, 결정과 결과 메일, 접수. 모든 조회는 can()을 거치고 결과가 기록된다
+const HOLD = location.search.includes('hold');
+const KEY = 'spacereview-demo-v1';
+const NOW0 = Date.UTC(2026, 4, 21, 10, 40) - 9 * 36e5, T0 = Date.now();      // 데모 시각: 2026-05-21 10:40 (한국)
+const now = () => new Date(NOW0 + (HOLD ? 0 : Math.floor((Date.now() - T0) / 6e4) * 6e4));
+const kst = d => new Date(d.getTime() + 9 * 36e5).toISOString().slice(0, 16);
+const r1 = x => Math.round(x * 10 + 1e-9) / 10;
+const fmt1 = x => x == null ? '–' : r1(x).toFixed(1);
 
-<div class="top">
-  <div class="brand">공간 대관 리뷰 <span class="mono">2027 상반기 · 심사 진행 중</span></div>
-  <div class="tabs" role="group" aria-label="보는 사람">
-    <button id="r-A" aria-pressed="true">리뷰어 A</button><button id="r-B" aria-pressed="false">리뷰어 B</button><button id="r-admin" aria-pressed="false">운영진</button><button id="r-app" aria-pressed="false">신청자</button>
-  </div>
-</div>
-<div id="app"></div>
+const SPACES = [
+  { id: 'conv', name: '컨벤션홀 (3층)', en: 'Convention Hall (3F)', cap: 250, img: 'b1', eq: ['음향 (무선 마이크 4개)', '빔프로젝터 / 스크린', '조명 (기본)', '무대'] },
+  { id: 'main', name: '메인홀 (300석)', en: 'Main Hall (300 seats)', cap: 300, img: 'b5', eq: ['음향 (무선 마이크 4개)', '빔프로젝터 / 스크린', '조명 (공연용)', '무대'] },
+  { id: 'semA', name: '세미나실 A', en: 'Seminar Room A', cap: 60, img: 'b3', eq: ['빔프로젝터 / 스크린', '화이트보드'] },
+  { id: 'semB', name: '세미나실 B', en: 'Seminar Room B', cap: 40, img: 'b4', eq: ['TV 모니터', '화이트보드'] },
+  { id: 'multi', name: '다목적실', en: 'Multipurpose Room', cap: 120, img: 'b6', eq: ['음향 (기본)', '이동식 테이블'] },
+  { id: 'lounge', name: '라운지 갤러리', en: 'Lounge Gallery', cap: 80, img: 'b2', eq: ['전시 패널', '조명 (기본)'] },
+];
+const SP = id => SPACES.find(s => s.id == id);
+const USERS = [
+  { id: 'kim', name: '운영진 김관리', short: '운', role: 'admin', color: '#4f46e5' },
+  { id: 'minji', name: '민지', short: '민', role: 'reviewer', color: '#e7b416' },
+  { id: 'seoyeon', name: '서연', short: '서', role: 'reviewer', color: '#8b7cf6' },
+  { id: 'hyunwoo', name: '현우', short: '현', role: 'reviewer', color: '#22a75b' },
+  { id: 'jihun', name: '지훈', short: '지', role: 'reviewer', color: '#7c6cf0' },
+  { id: 'yuna', name: '유나', short: '유', role: 'reviewer', color: '#e0679c' },
+  { id: 'taeho', name: '태호', short: '태', role: 'reviewer', color: '#3b82f6' },
+  { id: 'eunseo', name: '은서', short: '은', role: 'reviewer', color: '#f08a3c' },
+];
+const USR = id => USERS.find(u => u.id == id);
+const CRIT = ['행사 목적 적합성', '공간 적합성', '운영 가능성', '부대설비 적절성', '전반적 적정성'];
+const ST = { wait: '검토 대기', review: '리뷰 중', done: '리뷰 완료', approve: '승인', cond: '조건부 승인', reject: '반려' };
+const DEC = { approve: '승인', cond: '조건부 승인', reject: '반려' };
 
-<script>
-/* ---------- 시드 데이터 ---------- */
-var APPS=[
-{id:'R-0001',name:'신청자 1',project:'소리의 지층',type:'5일',dates:['03-10','03-24','04-07'],art:1,cap:'도판 1. 채집한 골목 소리를 층위로 시각화한 스케치',
- contact:{email:'applicant1@example.test',phone:'010-0000-0001'},
- text:[['프로젝트 소개','본 프로젝트는 도시 재개발로 사라지는 골목의 소리를 채집해 공간 전체를 하나의 청음 장치로 바꾸는 설치 작업입니다. 관객은 헤드폰 없이 벽면의 진동으로 소리를 듣습니다.'],['공간 활용 계획','1층 전시장은 청음 구간으로, 지하는 채집 영상 상영 구간으로 사용합니다. 벽체 고정 장치는 설치 후 원상 복구하며, 소음 허용 범위는 운영 규정을 따릅니다.'],['운영 계획','대관 기간 중 하루 두 번 작가와의 대화를 진행하고, 마지막 날에는 채집 음원을 공개 아카이브에 올립니다. 관람은 무료입니다.']]},
-{id:'R-0002',name:'신청자 2',project:'느린 편지 우체국',type:'5주',dates:['05-01','05-15','06-01'],art:2,cap:'도판 1. 5주 뒤 배달될 편지의 분류대 배치도',
- contact:{email:'applicant2@example.test',phone:'010-0000-0002'},
- text:[['프로젝트 소개','관객이 쓴 편지를 5주 뒤에 다른 관객에게 전달하는 참여형 우체국입니다. 편지는 개봉하지 않고 지정된 날짜에 배달됩니다.'],['공간 활용 계획','공간 전체를 우체국 창구와 분류대로 구성하며, 5주 동안 매주 한 번 분류 워크숍을 엽니다.'],['운영 계획','자원 활동가 6명이 교대로 창구를 운영합니다. 편지 내용은 보관하지 않고 배달 후 폐기합니다.']]}];
-var USERS={A:'리뷰어 A',B:'리뷰어 B',admin:'운영진',app:'신청자'};
-var INI={A:'A',B:'B',admin:'운'};
-var db={hl:[],cm:[],score:{},decision:{},seq:1,log:[]};
-db.hl.push({id:'h0',app:'R-0001',sec:1,s:42,e:62,txt:'벽체 고정 장치는 설치 후 원상 복구',by:'B'});
-db.cm.push({id:'c0',hl:'h0',by:'B',txt:'원상 복구 방식(도장 포함 여부)을 신청자에게 확인하면 좋겠습니다.'});
-db.score['R-0001']={B:8};db.score['R-0002']={B:6,A:7};
-var st={role:'A',app:'R-0001',act:null,lang:'ko',sel:null,compose:null,probe:null,csv:null};
-/* ---------- 정책 레이어 (DB 행 수준 권한 모사) ---------- */
-function policy(role,res,act,row){
-  var ok=false;
-  if(res==='contact') ok=(role==='admin');
-  else if(res==='score') ok=(role==='admin')||(role!=='app'&&row&&row.owner===role);
-  else if(res==='comment'||res==='highlight') ok=(role==='A'||role==='B'||role==='admin');
-  else if(res==='decision') ok=(role==='admin');
-  if(!(res==='highlight'&&act==='read')){db.log.unshift({ok:ok,t:USERS[role]+' → '+res+'.'+act});if(db.log.length>5)db.log.pop()}
-  return ok;
-}
-function $(s){return document.querySelector(s)}
-function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function getApp(id){return APPS.filter(function(a){return a.id===id})[0]}
-function scoresOf(id){var s=db.score[id]||{};return Object.keys(s).map(function(k){return s[k]})}
-function stats(a){var n=a.length;if(!n)return null;var sum=a.reduce(function(x,y){return x+y},0),m=sum/n;var v=a.reduce(function(x,y){return x+(y-m)*(y-m)},0)/n;return{n:n,sum:sum,avg:m,sd:Math.sqrt(v)}}
-var LOCK='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" style="flex:none;margin-top:2px" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg>';
-/* ---------- 도판(일러스트) ---------- */
-function art(kind,w,h){
-  var s='<svg viewBox="0 0 '+w+' '+h+'" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" aria-hidden="true">',i,j;
-  if(kind===1){
-    for(i=0;i<22;i++){var y=h*0.08+i*(h*0.84/21),a=2+Math.abs(Math.sin(i*0.7))*h*0.07,d='M0 '+y;
-      for(j=0;j<=40;j++){var x=j*w/40;d+=' L'+x.toFixed(1)+' '+(y+Math.sin(j*0.55+i*0.9)*a*Math.sin(j*0.13+i)).toFixed(1)}
-      s+='<path d="'+d+'" stroke-width="'+(i===13?2.4:0.8)+'"'+(i===13?' stroke="var(--acc)"':' opacity="'+(0.3+((i*37)%7)/10)+'"')+'/>'}
-  }else{
-    var cols=9,rows=4,cw=w/cols,rh=h/rows;
-    for(i=0;i<rows;i++)for(j=0;j<cols;j++){var x0=j*cw+cw*0.16,y0=i*rh+rh*0.2,ew=cw*0.68,eh=rh*0.58,on=(i===1&&j===5);
-      s+='<g'+(on?' stroke="var(--acc)" stroke-width="1.8"':' stroke-width="0.9" opacity=".55"')+'><rect x="'+x0+'" y="'+y0+'" width="'+ew+'" height="'+eh+'" rx="2"/><path d="M'+x0+' '+y0+' L'+(x0+ew/2)+' '+(y0+eh*0.58)+' L'+(x0+ew)+' '+y0+'"/></g>'}
+// ───────── 예시 데이터 (고정 시드)
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const ORGS = [['홍길동', 'ABC대학교 총학생회', '2026 상반기 총학생회 정기 행사', 'conv'], ['김다은', '디자인학과 학생회', '졸업 작품 중간 발표회', 'lounge'], ['박서준', '연합 동아리 \'넥스트\'', '창업 아이디어 데모데이', 'multi'], ['이수빈', '경영학과 학생회', '현직자 초청 진로 특강', 'semA'],
+  ['최민호', '미디어랩 프로젝트팀', '미디어아트 시연회', 'main'], ['정하윤', '환경동아리 \'그린웨이\'', '제로웨이스트 캠페인 설명회', 'semB'], ['한지우', '국제교류센터', '교환학생 오리엔테이션', 'conv'], ['오승현', '공과대학 학생회', '캡스톤 디자인 경진대회', 'main'],
+  ['윤채원', '음악 동아리 \'하모니\'', '정기 연주회 리허설', 'main'], ['강도윤', '로봇 학회', '로봇 경진대회 예선', 'multi'], ['조예린', '사회봉사단', '봉사활동 성과 공유회', 'semA'], ['임태양', '스타트업 지원센터', '투자 유치 IR 설명회', 'conv']];
+const ETC = ['행사 당일 현장 안내 요원 10명이 배치됩니다.\n필요 시 무대 배경 배너 설치를 요청드립니다.', '발표 자료는 사전에 USB로 제출하겠습니다.', '외부 연사 2명이 참석하며 주차 2대를 요청드립니다.', '음식물 반입 없이 진행합니다.', '행사 종료 후 30분 안에 원상 복구하겠습니다.'];
+const CMT = [['참가 인원', '참가 인원이 공간 수용 인원 안에 있어 문제없어 보입니다.'], ['행사 목적', '행사 목적이 명확하고 학생 참여 효과가 기대됩니다.'], ['대관 일시', '같은 날 다른 행사와 겹치지 않는지 한 번 더 확인이 필요합니다.'], ['부대설비', '요청한 설비는 모두 보유 중이라 지원 가능합니다.'], ['기타 사항', '원상 복구 계획이 있어 운영 부담이 적습니다.'], ['주요 내용', '프로그램 구성이 구체적입니다.']];
+
+function seed() {
+  const R = rng(48), apps = [], comments = [], scores = {}, log = [];
+  const pick = a => a[Math.floor(R() * a.length)];
+  // 목록 상단 6건은 디자인과 같은 값
+  const fixed = {
+    48: { st: 'review', avg: 85.8, n: 5, sc: 5, cm: 12, date: '2026-06-20', dow: '토', org: 0 },
+    47: { st: 'done', avg: 92.5, n: 6, sc: 6, cm: 8, date: '2026-06-18', dow: '목', org: 1 },
+    46: { st: 'review', avg: 78.3, n: 4, sc: 4, cm: 15, date: '2026-06-17', dow: '수', org: 2 },
+    45: { st: 'wait', avg: null, n: 8, sc: 0, cm: 0, date: '2026-06-15', dow: '월', org: 3 },
+    44: { st: 'review', avg: 81.7, n: 5, sc: 3, cm: 10, date: '2026-06-13', dow: '토', org: 4 },
+    43: { st: 'done', avg: 88.3, n: 6, sc: 6, cm: 7, date: '2026-06-12', dow: '금', org: 5 },
+  };
+  // 평균(100점 = 5개 항목 합 × 2)이 목표와 같도록 리뷰어별 점수를 나눈다
+  function split(avg, k) {
+    const total = Math.round(avg * k);
+    const base = Math.floor(total / k), out = Array(k).fill(base); for (let i = 0; i < total - base * k; i++) out[i]++;
+    for (let i = 0; i + 1 < k; i += 2) { const d = Math.floor(R() * 3); if (out[i] + d <= 100 && out[i + 1] - d >= 40) { out[i] += d; out[i + 1] -= d; } }
+    return out;
   }
-  return s+'</svg>';
-}
-/* ---------- 렌더 ---------- */
-function render(){
-  ['A','B','admin','app'].forEach(function(k){$('#r-'+k).setAttribute('aria-pressed',st.role===k)});
-  if(st.role==='app'){$('#app').innerHTML=applicantView();bindApplicant();return}
-  var a=getApp(st.app);
-  $('#app').innerHTML='<div class="wrap"><aside class="side">'+listView()+'</aside><div class="main"><div class="stage" id="stage"><article class="paper" id="paper">'+docView(a)+'</article><div class="margin" id="margin">'+marginView(a)+'</div><div id="fab"><button class="btn acc" id="fabbtn" type="button"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 2h10v7H6l-3 3V9H2z"/></svg>댓글 달기</button></div></div>'+(st.role==='admin'?adminLedger(a):reviewerLedger(a))+'<div class="foot">서버 없이 브라우저 안에서 동작하는 데모입니다. 신청서 본문은 PDF 텍스트 레이어를 모사한 HTML이며, 실제 구현에서는 PDF.js 텍스트 레이어에 같은 선택 범위 로직을 적용합니다.</div></div></div>';
-  bind();layout();
-}
-function listView(){
-  var h='<div class="mono">신청서 '+APPS.length+'건</div>';
-  APPS.forEach(function(a){
-    var tag;if(st.role==='admin'){tag='<span class="st"><i></i>리뷰 '+scoresOf(a.id).length+'명</span>'}
-    else{var m=(db.score[a.id]||{})[st.role];tag=m!=null?'<span class="st done"><i></i>검토 완료</span>':'<span class="st"><i></i>미검토</span>'}
-    h+='<button class="item" data-app="'+a.id+'" aria-current="'+(a.id===st.app)+'"><span class="art">'+art(a.art,64,48)+'</span><span><b>'+esc(a.project)+'</b><small>'+a.id+' · '+a.type+' '+tag+'</small></span></button>';
-  });
-  h+='<div class="log"><div class="mono" style="border:0;padding:0;margin-bottom:6px">권한 검사 로그</div>';
-  if(!db.log.length)h+='<div><span>조회 시도 버튼을 눌러 보세요</span></div>';
-  db.log.forEach(function(l){h+='<div><span class="'+(l.ok?'y':'n')+'">'+(l.ok?'허용':'차단')+'</span><span>'+esc(l.t)+'</span></div>'});
-  return h+'</div>';
-}
-function docView(a){
-  var h='<div class="meta mono"><span>대관 신청서 · '+a.id+'</span><span>대관 유형 '+a.type+' · 1순위 '+a.dates[0]+'</span></div><h1>'+esc(a.project)+'</h1><figure><div class="art">'+art(a.art,700,210)+'</div><figcaption>'+esc(a.cap)+'</figcaption></figure>';
-  a.text.forEach(function(sec,i){h+='<h4>'+esc(sec[0])+'</h4><p data-sec="'+i+'">'+paint(a.id,i,sec[1])+'</p>'});
-  return h+'<div class="pg">1 / 1</div>';
-}
-function paint(app,sec,t){
-  var hs=db.hl.filter(function(x){return x.app===app&&x.sec===sec&&policy(st.role,'highlight','read')}).sort(function(a,b){return a.s-b.s});
-  var out='',pos=0;
-  hs.forEach(function(x){if(x.s<pos)return;out+=esc(t.slice(pos,x.s))+'<mark class="hl'+(x.by===st.role?' mine':'')+(st.act===x.id?' act':'')+'" data-h="'+x.id+'">'+esc(t.slice(x.s,x.e))+'</mark>';pos=x.e});
-  return out+esc(t.slice(pos));
-}
-function msgHtml(c){return '<div class="msg"><span class="av'+(c.by===st.role?' me':'')+'">'+INI[c.by]+'</span><div><span class="who">'+USERS[c.by]+'</span>'+esc(c.txt)+'</div></div>'}
-function marginView(a){
-  var h='';
-  db.hl.filter(function(x){return x.app===a.id}).forEach(function(x){
-    var cs=db.cm.filter(function(c){return c.hl===x.id}),act=st.act===x.id;
-    h+='<div class="thr'+(act?' act':'')+'" data-t="'+x.id+'">';
-    if(act){cs.forEach(function(c){h+=msgHtml(c)});h+='<input data-reply="'+x.id+'" placeholder="답글 쓰기" aria-label="답글"><div class="row"><button class="btn" data-rbtn="'+x.id+'">등록</button></div>'}
-    else{h+=msgHtml(cs[0]);if(cs.length>1)h+='<div class="more">답글 '+(cs.length-1)+'개</div>'}
-    h+='</div>';
-  });
-  if(st.compose){var q=st.compose.sel.txt;h+='<div class="thr act" data-compose="1"><div class="quote">“'+esc(q.length>40?q.slice(0,40)+'…':q)+'”</div><textarea id="cin" rows="3" placeholder="이 부분에 대한 의견을 남기세요" aria-label="댓글"></textarea><div class="row"><button class="btn ghost" id="ccancel">취소</button><button class="btn acc" id="csave">등록</button></div></div>'}
-  return h;
-}
-function reviewerLedger(a){
-  var mine=(db.score[a.id]||{})[st.role];
-  var h='<section class="ledger"><div><div class="mono">내 점수</div><div class="big" style="margin-top:12px">'+(mine!=null?mine:'–')+'<small>/ 10</small></div><div class="score" role="group" aria-label="점수">';
-  for(var n=1;n<=10;n++)h+='<button data-sc="'+n+'" aria-pressed="'+(mine===n)+'">'+n+'</button>';
-  h+='</div><div class="note">누르면 바로 저장됩니다. 본인 점수만 보입니다.</div></div>';
-  h+='<div style="grid-column:span 2;min-width:0"><div class="mono" style="margin-bottom:14px">권한 확인</div><div class="probe"><button class="btn ghost" id="try1">다른 리뷰어 점수 조회</button><button class="btn ghost" id="try2">신청자 연락처 조회</button></div>';
-  if(st.probe)h+='<div class="res '+(st.probe.ok?'ok':'no')+'">'+LOCK+'<span>'+esc(st.probe.msg)+'</span></div>';
-  else h+='<div class="res">'+LOCK+'<span>리뷰어 계정에서는 연락처와 다른 사람의 점수가 서버 정책으로 차단됩니다. 실제 서비스에서는 이 규칙을 DB 행 수준 권한으로 강제합니다.</span></div>';
-  return h+'</div></section>';
-}
-function adminLedger(a){
-  policy('admin','contact','read');
-  var arr=scoresOf(a.id),s=stats(arr),by=db.score[a.id]||{},d=db.decision[a.id]||'';
-  var h='<section class="ledger"><div><div class="mono" style="margin-bottom:14px">신청자 연락처 · 운영진 전용</div><dl class="kv"><dt>이름</dt><dd>'+esc(a.name)+'</dd><dt>이메일</dt><dd>'+esc(a.contact.email)+'</dd><dt>전화</dt><dd>'+esc(a.contact.phone)+'</dd></dl></div>';
-  h+='<div><div class="mono">점수 집계</div>';
-  if(!s)h+='<div class="note">아직 점수가 없습니다.</div>';
-  else{
-    h+='<div class="big" style="margin-top:12px">'+s.avg.toFixed(1)+'<small>평균</small></div><div class="stats"><span><b>'+s.n+'</b>건수</span><span><b>'+s.sum+'</b>합계</span><span><b>'+s.sd.toFixed(2)+'</b>편차</span></div><div class="hist">';
-    for(var n=1;n<=10;n++){var c=arr.filter(function(x){return x===n}).length;h+='<div class="'+(c?'on':'')+'" style="height:'+(c?30+c*35:6)+'%"></div>'}
-    h+='</div><div class="axis">'+[1,2,3,4,5,6,7,8,9,10].map(function(n){return'<span>'+n+'</span>'}).join('')+'</div><div class="note">'+Object.keys(by).map(function(k){return USERS[k]+' '+by[k]}).join(' · ')+'</div>';
+  function crit(total100) {  // 합이 total100/2 인 0.5 단위 5개 항목
+    const half = total100; let c = Array(5).fill(Math.floor(half / 5)); let rest = half - c.reduce((a, b) => a + b);
+    for (let i = 0; rest > 0; i = (i + 1) % 5) { if (c[i] < 20) { c[i]++; rest--; } }
+    for (let t = 0; t < 3; t++) { const a = Math.floor(R() * 5), b = Math.floor(R() * 5); if (a != b && c[a] < 20 && c[b] > 0) { c[a]++; c[b]--; } }
+    return c.map(v => v / 2);
   }
-  h+='<div style="margin-top:14px"><button class="btn ghost" id="csv">CSV 내보내기</button></div>'+(st.csv?'<div class="csv">'+esc(st.csv)+'</div>':'')+'</div>';
-  h+='<div><div class="mono" style="margin-bottom:14px">결정 · 결과 메일</div><div class="seg2">'+[['sel','선정'],['sch','일정 조율'],['no','미선정']].map(function(x){return'<button data-dec="'+x[0]+'" aria-pressed="'+(d===x[0])+'">'+x[1]+'</button>'}).join('')+'</div>';
-  if(d){var tp=TPL[d];h+='<div class="mail"><div class="h"><span>보낸 사람</span><span>공간 대관 운영팀</span><span>받는 사람</span><span>'+esc(a.contact.email)+'</span><span>제목</span><span>'+esc(fill(tp[0],a))+'</span></div><div class="b">'+esc(fill(tp[1],a))+'</div><div class="f">단체 도메인 발신 · SPF/DKIM 인증 설정 후 발송 (데모에서는 미리보기만)</div></div>'}
-  else h+='<div class="note">결정을 고르면 템플릿에 변수가 치환된 메일이 표시됩니다.</div>';
-  return h+'</div></section>';
+  for (let no = 48; no >= 1; no--) {
+    const id = 'A-2026-' + String(no).padStart(4, '0'), f = fixed[no];
+    const o = f ? ORGS[f.org] : pick(ORGS), sp = SP(o[3]);
+    const d = f ? f.date : new Date(Date.UTC(2026, 5, 20) - (48 - no) * 864e5 * 1.4 - R() * 864e5).toISOString().slice(0, 10);
+    const sub = new Date(Date.parse(d) - (28 + Math.floor(R() * 10)) * 864e5).toISOString().slice(0, 10);
+    const st = f ? f.st : no > 36 ? pick(['review', 'done', 'done']) : pick(['approve', 'approve', 'approve', 'cond', 'reject', 'done']);
+    const n = f ? f.n : 4 + Math.floor(R() * 4), revs = ['kim', ...USERS.slice(1).map(u => u.id).sort(() => R() - .5)].slice(0, n);
+    const ppl = no == 48 ? 200 : Math.max(10, Math.round(sp.cap * (.45 + R() * .5) / 10) * 10);
+    const h1 = no == 48 ? 13 : 9 + Math.floor(R() * 8), len = no == 48 ? 5 : 2 + Math.floor(R() * 4);
+    const a = { id, no, applicant: o[0], org: o[1], phone: no == 48 ? '010-1234-5678' : `010-${String(2000 + Math.floor(R() * 7999))}-${String(1000 + Math.floor(R() * 8999))}`, email: no == 48 ? 'abc@univ.ac.kr' : `contact${no}@univ.ac.kr`,
+      space: sp.id, date: d, start: `${String(h1).padStart(2, '0')}:00`, end: `${String(h1 + len).padStart(2, '0')}:00`, people: ppl, event: no == 48 ? '2026 상반기 총학생회 정기 행사' : o[2],
+      purpose: no == 48 ? '학생 커뮤니티 활성화 및 대내외 교류 증진' : '참여 학생 간 교류와 활동 성과 공유', content: no == 48 ? '개막식, 동아리 공연, 부스 체험 프로그램 등' : '발표, 질의응답, 네트워킹',
+      equip: no == 48 ? ['음향 (무선 마이크 4개)', '빔프로젝터 / 스크린', '조명 (기본)'] : sp.eq.slice(0, 1 + Math.floor(R() * sp.eq.length)), etc: no == 48 ? ETC[0] : pick(ETC),
+      submitted: sub + 'T' + String(9 + Math.floor(R() * 8)).padStart(2, '0') + ':' + String(Math.floor(R() * 60)).padStart(2, '0'), reviewers: revs, doneBy: [], status: st, decision: ['approve', 'cond', 'reject'].includes(st) ? st : null, mail: null, hl: [], history: [] };
+    if (no == 48) a.submitted = '2026-05-20T15:12';
+    a.history.push([a.submitted, 'applicant', '신청서 제출']); a.history.push([a.submitted.slice(0, 11) + '17:00', 'kim', `리뷰어 ${n}명 배정`]);
+    // 점수
+    const k = f ? f.sc : st == 'wait' ? 0 : st == 'review' ? Math.max(2, n - 2) : n;
+    const tgt = f ? f.avg : (() => { const w = [[90, 97, 16], [80, 89.9, 20], [70, 79.9, 8], [60, 69.9, 3], [52, 59.9, 1]], x = R() * 48; let acc = 0; for (const [lo, hi, n] of w) { acc += n; if (x < acc) return lo + R() * (hi - lo); } return 85; })();
+    if (k) {
+      let tot = no == 48 ? [87, 86, 84, 88, 84] : split(tgt, k);
+      revs.slice(0, k).forEach((u, i) => { (scores[id] = scores[id] || {})[u] = no == 48 && u == 'kim' ? [8.5, 9.0, 8.5, 9.0, 8.5] : crit(tot[i]); });
+      if (no == 48) { const others = ['minji', 'seoyeon', 'hyunwoo', 'jihun']; a.reviewers = ['kim', ...others]; scores[id] = { kim: [8.5, 9.0, 8.5, 9.0, 8.5] }; [86, 84, 88, 84].forEach((t, i) => scores[id][others[i]] = crit(t)); }
+    }
+    if (st != 'wait' && st != 'review') a.doneBy = a.reviewers.slice();
+    if (a.decision) { a.history.push([d.slice(0, 8) + '01T10:00', 'kim', '결정: ' + DEC[a.decision]]); if (R() < .85) { a.mail = { at: kst(new Date(Date.parse(sub) + 10 * 864e5)), to: a.email, decision: a.decision }; a.history.push([a.mail.at, 'kim', '결과 메일 발송']); } }
+    apps.push(a);
+    // 댓글
+    const cm = f ? f.cm : st == 'wait' ? 0 : 2 + Math.floor(R() * 10);
+    if (no == 48) {
+      a.hl = [{ id: 'h1', field: 'people', s: 0, e: 6, color: 'y', by: 'minji' }, { id: 'h2', field: 'eq0', s: 0, e: 14, color: 'g', by: 'hyunwoo' }, { id: 'h3', field: 'eq1', s: 0, e: 11, color: 'p', by: 'jihun' }];
+      const C = (id, hl, by, at, text, parent, likes) => comments.push({ id, app: a.id, hl, by, at: '2026-05-21T' + at, text, parent: parent || null, likes: likes || [] });
+      C('c1', 'h1', 'minji', '10:23', '참가 인원이 200명이라면 현 공간 수용 인원(최대 250명) 내라 문제없을 것 같아요.', null, ['kim', 'seoyeon', 'hyunwoo']);
+      C('c2', null, 'seoyeon', '10:28', '네, 참가 명단 기준 최대 220명까지 예상하고 있어요. 여유 있게 진행 가능할 것 같습니다.', 'c1', ['minji']);
+      C('c2b', null, 'kim', '10:30', '220명이어도 수용 인원 안이라 그대로 진행하겠습니다.', 'c1');
+      C('c3', 'h2', 'hyunwoo', '10:31', '무선 마이크 4개면 무대 발표에는 충분할 것 같습니다.\n추가로 유선 2개도 준비해 두면 좋을 것 같아요.', null, ['minji', 'jihun']);
+      C('c4', 'h3', 'jihun', '10:35', '해당 공간에 고정형 빔/스크린이 설치되어 있습니다.', null, ['kim', 'hyunwoo']);
+      for (let i = comments.filter(c => c.app == a.id).length; i < 12; i++) { const t = CMT[i % CMT.length], by = a.reviewers[1 + i % 4]; comments.push({ id: `c48-${i}`, app: a.id, hl: null, by, at: `2026-05-20T${String(16 + Math.floor(i / 4)).padStart(2, '0')}:${String(10 + i * 4).padStart(2, '0')}`, text: t[1], parent: null, likes: [] }); }
+    } else for (let i = 0; i < cm; i++) { const t = CMT[(no + i) % CMT.length], by = a.reviewers[(i + 1) % a.reviewers.length]; comments.push({ id: `c${no}-${i}`, app: a.id, hl: null, by, at: sub + `T${String(10 + i % 8).padStart(2, '0')}:${String((i * 7) % 60).padStart(2, '0')}`, text: t[1], parent: null, likes: [] }); }
+  }
+  return { apps, comments, scores, log: [], seq: 0, tpl: TPL(), draft: null, who: 'kim', lang: 'ko' };
 }
-var TPL={sel:['[대관 결과] {{project}} 선정 안내','{{name}} 님,\n\n「{{project}}」이(가) {{round}} 대관에 선정되었습니다.\n확정 일정은 {{date}}입니다.\n\n공간 대관 운영팀 드림'],sch:['[대관 결과] {{project}} 일정 조율 요청','{{name}} 님,\n\n「{{project}}」을(를) 긍정적으로 검토했습니다.\n{{date}} 외에 가능한 일정을 알려 주세요.\n\n공간 대관 운영팀 드림'],no:['[대관 결과] {{project}} 심사 결과','{{name}} 님,\n\n「{{project}}」은(는) 이번 {{round}} 라운드에서 선정되지 않았습니다.\n지원해 주셔서 감사합니다.\n\n공간 대관 운영팀 드림']};
-function fill(t,a){return t.replace(/\{\{name\}\}/g,a.name).replace(/\{\{project\}\}/g,a.project).replace(/\{\{round\}\}/g,'2027 상반기').replace(/\{\{date\}\}/g,a.dates[0])}
-/* ---------- 신청자 ---------- */
-var I18={ko:{t:'대관 신청서',s:'로그인 없이 작성합니다. 마감 전에는 이메일로 받은 링크로 수정할 수 있습니다.',n:'신청자 이름',p:'프로젝트 제목',ty:'대관 유형',d:'희망 일정 1~3순위',f:'신청서 PDF · 20MB 이하, 1개',c:'개인정보 수집·이용에 동의합니다',b:'접수하기',ok:'접수되었습니다. 접수번호 ',err:'이름, 제목, 동의 항목을 확인하세요.'},en:{t:'Space Rental Application',s:'No login required. You can edit your submission through the link we email you before the deadline.',n:'Applicant name',p:'Project title',ty:'Rental type',d:'Preferred dates, 1st to 3rd',f:'Application PDF · max 20MB, 1 file',c:'I agree to the collection and use of personal data',b:'Submit',ok:'Received. Reference no. ',err:'Please check name, title and consent.'}};
-var rcpt=null;
-function applicantView(){
-  var L=I18[st.lang];
-  return '<div class="apply"><div class="mono">Application · 2027 H1</div><h2>'+L.t+'</h2><div class="note" style="margin:0 0 22px">'+L.s+'</div><div class="langs" role="group" aria-label="언어"><button id="lko" aria-pressed="'+(st.lang==='ko')+'">한국어</button><button id="len" aria-pressed="'+(st.lang==='en')+'">English</button></div>'+
-  '<div class="field"><label for="an">'+L.n+'</label><input type="text" id="an"></div><div class="field"><label for="ap">'+L.p+'</label><input type="text" id="ap"></div>'+
-  '<div class="field"><label for="aty">'+L.ty+'</label><select id="aty"><option>1일</option><option>5일</option><option>5주</option></select></div>'+
-  '<div class="field"><span class="l">'+L.d+'</span><div class="dates"><input type="text" id="ad1" placeholder="03-10" aria-label="1"><input type="text" id="ad2" placeholder="03-24" aria-label="2"><input type="text" id="ad3" placeholder="04-07" aria-label="3"></div></div>'+
-  '<div class="field"><span class="l">'+L.f+'</span><div class="drop"><input type="file" id="af" accept="application/pdf" aria-label="PDF"></div></div>'+
-  '<label class="consent"><input type="checkbox" id="ac"><span>'+L.c+'</span></label><div style="margin-top:26px"><button class="btn lg" id="asub">'+L.b+'</button></div><div id="aout">'+(rcpt?'<div class="receipt">'+rcpt+'</div>':'')+'</div></div>';
-}
-function bindApplicant(){
-  $('#lko').onclick=function(){st.lang='ko';render()};$('#len').onclick=function(){st.lang='en';render()};
-  $('#asub').onclick=function(){
-    var ok=$('#ac').checked&&$('#an').value&&$('#ap').value,o=$('#aout');
-    if(!ok){o.innerHTML='<div class="receipt bad">'+I18[st.lang].err+'</div>';return}
-    var id='R-'+('000'+(APPS.length+1)).slice(-4);rcpt=I18[st.lang].ok+id;
-    APPS.push({id:id,name:$('#an').value,project:$('#ap').value,type:$('#aty').value,dates:[$('#ad1').value||'-',$('#ad2').value||'-',$('#ad3').value||'-'],art:APPS.length%2+1,cap:'도판 1. 신청자 제출 이미지',contact:{email:'(입력값)',phone:'-'},text:[['프로젝트 소개','업로드된 PDF의 텍스트가 이 자리에 표시됩니다. 데모에서는 파일을 서버로 보내지 않습니다.']]});
-    render();
+function TPL() {
+  return {
+    approve: { subject: '[대관 신청 결과] 대관 신청이 승인되었습니다. ({접수번호})', body: '안녕하세요, {신청자명}님.\n\n{접수번호} 건의 대관 신청이 승인되었습니다.\n\n■ 대관 공간: {공간명}\n■ 대관 일시: {대관일시}\n■ 행사명: {행사명}\n\n감사합니다.' },
+    cond: { subject: '[대관 신청 결과] 조건부로 승인되었습니다. ({접수번호})', body: '안녕하세요, {신청자명}님.\n\n{접수번호} 건의 대관 신청이 아래 조건으로 승인되었습니다.\n\n■ 대관 공간: {공간명}\n■ 대관 일시: {대관일시}\n■ 조건: 행사 3일 전까지 최종 참가 명단을 제출해 주세요.\n\n감사합니다.' },
+    reject: { subject: '[대관 신청 결과] 대관 신청 결과를 안내드립니다. ({접수번호})', body: '안녕하세요, {신청자명}님.\n\n아쉽게도 {접수번호} 건의 대관 신청은 승인되지 않았습니다.\n\n■ 신청 공간: {공간명}\n■ 신청 일시: {대관일시}\n\n다른 일정이나 공간으로 다시 신청해 주시면 검토하겠습니다.\n감사합니다.' },
   };
 }
-/* ---------- 여백 댓글을 해당 줄 높이에 맞춰 배치 ---------- */
-function layout(){
-  var m=$('#margin'),p=$('#paper');if(!m||!p)return;
-  var ths=[].slice.call(m.querySelectorAll('.thr'));if(!ths.length)return;
-  if(getComputedStyle(ths[0]).position!=='absolute'){m.style.height='';return}
-  var mt=m.getBoundingClientRect().top,items=ths.map(function(t){
-    var y=0;if(t.dataset.t){var mk=document.querySelector('mark[data-h="'+t.dataset.t+'"]');if(mk)y=mk.getBoundingClientRect().top-mt-6}
-    else if(st.compose)y=st.compose.y;
-    return{el:t,y:Math.max(0,y)}}).sort(function(a,b){return a.y-b.y});
-  var prev=0;items.forEach(function(it){var top=Math.max(it.y,prev);it.el.style.top=top+'px';prev=top+it.el.offsetHeight+12});
-  m.style.height=Math.max(p.offsetHeight,prev)+'px';
+const VARS = ['접수번호', '신청자명', '소속', '공간명', '대관일시', '행사명', '참가인원'];
+
+let S;
+function load() { try { S = !HOLD && JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; } if (!S || !S.apps) S = seed(); }
+function save() { if (!HOLD) try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+function reset() { S = seed(); save(); }
+const err = (code, msg) => { const e = new Error(msg); e.code = code; return e; };
+const me = () => USR(S.who), isAdmin = () => me().role == 'admin';
+const app = id => S.apps.find(a => a.id == id);
+
+// ───────── 열람 권한: 한 곳에서 판정하고 기록한다
+function can(action, a, target) {
+  const u = me(); let ok, why;
+  if (action == 'contact') { ok = u.role == 'admin'; why = ok ? '운영진' : '연락처는 운영진만 열람'; }
+  else if (action == 'score') { ok = u.role == 'admin' || target == u.id; why = ok ? (target == u.id ? '본인 점수' : '운영진') : '다른 리뷰어 점수는 비공개'; }
+  else if (action == 'review') { ok = u.role == 'admin' || a.reviewers.includes(u.id); why = ok ? '배정된 리뷰어' : '배정되지 않은 신청서'; }
+  else if (action == 'decide' || action == 'mail' || action == 'stats' || action == 'manage') { ok = u.role == 'admin'; why = ok ? '운영진' : '운영진 전용'; }
+  else if (action == 'editComment') { ok = target.by == u.id || u.role == 'admin'; why = ok ? (target.by == u.id ? '작성자' : '운영진') : '본인 댓글만 수정·삭제'; }
+  S.log.unshift({ at: kst(now()), who: u.id, action, app: a ? a.id : '', ok, why }); if (S.log.length > 300) S.log.length = 300;
+  return ok;
 }
-window.addEventListener('resize',layout);
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layout);
-/* ---------- 이벤트 ---------- */
-function bind(){
-  document.querySelectorAll('[data-app]').forEach(function(e){e.onclick=function(){st.app=e.dataset.app;st.act=null;st.compose=null;st.probe=null;st.csv=null;render()}});
-  document.querySelectorAll('mark[data-h]').forEach(function(e){e.onclick=function(){st.act=e.dataset.h;st.compose=null;render()}});
-  document.querySelectorAll('.thr[data-t]').forEach(function(e){e.onclick=function(ev){if(st.act!==e.dataset.t&&!ev.target.closest('input,button')){st.act=e.dataset.t;st.compose=null;render()}}});
-  document.querySelectorAll('[data-rbtn]').forEach(function(b){b.onclick=function(){var id=b.dataset.rbtn,i=document.querySelector('[data-reply="'+id+'"]');if(i.value.trim()&&policy(st.role,'comment','create')){db.cm.push({id:'c'+(db.seq++),hl:id,by:st.role,txt:i.value.trim()});render()}}});
-  var fb=$('#fabbtn');if(fb){fb.onmousedown=function(e){e.preventDefault()};fb.onclick=function(){
-    if(!st.sel||st.sel.app!==st.app)return;var m=$('#margin').getBoundingClientRect();
-    st.compose={sel:st.sel,y:st.sel.top-m.top-6};st.act=null;render();var c=$('#cin');if(c)c.focus();
-  }}
-  var cs=$('#csave');if(cs){var save=function(){var v=$('#cin').value.trim();if(!v||!policy(st.role,'highlight','create'))return;var sl=st.compose.sel,id='h'+(db.seq++);db.hl.push({id:id,app:st.app,sec:sl.sec,s:sl.s,e:sl.e,txt:sl.txt,by:st.role});db.cm.push({id:'c'+(db.seq++),hl:id,by:st.role,txt:v});st.compose=null;st.sel=null;st.act=id;getSelection().removeAllRanges();render()};
-    cs.onclick=save;$('#cin').onkeydown=function(e){if((e.metaKey||e.ctrlKey)&&e.key==='Enter')save()};$('#ccancel').onclick=function(){st.compose=null;render()}}
-  document.querySelectorAll('[data-sc]').forEach(function(b){b.onclick=function(){db.score[st.app]=db.score[st.app]||{};db.score[st.app][st.role]=+b.dataset.sc;render()}});
-  var t1=$('#try1');if(t1)t1.onclick=function(){var o=st.role==='A'?'B':'A';var ok=policy(st.role,'score','read',{owner:o});st.probe={ok:ok,msg:ok?'조회됨':'차단: 다른 리뷰어의 점수는 조회할 수 없습니다. (0건 반환)'};render()};
-  var t2=$('#try2');if(t2)t2.onclick=function(){var ok=policy(st.role,'contact','read');st.probe={ok:ok,msg:ok?'조회됨':'차단: 신청자 연락처는 운영진만 조회할 수 있습니다.'};render()};
-  var csv=$('#csv');if(csv)csv.onclick=function(){var rows=['접수번호,프로젝트,건수,합계,평균,편차'];APPS.forEach(function(a){var s=stats(scoresOf(a.id));if(s)rows.push([a.id,a.project,s.n,s.sum,s.avg.toFixed(2),s.sd.toFixed(2)].join(','))});st.csv=rows.join('\n');render()};
-  document.querySelectorAll('[data-dec]').forEach(function(b){b.onclick=function(){if(policy('admin','decision','write')){db.decision[st.app]=b.dataset.dec;render()}}});
+
+// ───────── 점수: 리뷰어별 5개 항목(0~10, 0.5 단위). 100점 환산 = 항목 합 × 2
+const total100 = c => c.reduce((s, v) => s + v, 0) * 2;
+const avg10 = c => c.reduce((s, v) => s + v, 0) / c.length;
+function appScore(a) { const s = S.scores[a.id] || {}, v = Object.values(s).map(total100); return v.length ? { avg: v.reduce((x, y) => x + y, 0) / v.length, n: v.length, vals: v } : { avg: null, n: 0, vals: [] }; }
+function setScore(id, i, v) {
+  const a = app(id); if (!can('review', a)) throw err('perm', '배정된 리뷰어만 점수를 입력할 수 있습니다.');
+  if (['approve', 'cond', 'reject'].includes(a.status)) throw err('state', '결정이 끝난 신청서는 점수를 바꿀 수 없습니다.');
+  if (!(v >= 0 && v <= 10) || Math.round(v * 2) != v * 2) throw err('range', '점수는 0~10 사이 0.5 단위로 입력하세요.');
+  const s = (S.scores[id] = S.scores[id] || {}), mine = s[S.who] || (s[S.who] = Array(5).fill(null)); mine[i] = v;
+  if (a.status == 'wait') { a.status = 'review'; a.history.push([kst(now()), S.who, '리뷰 시작']); }
+  save();
 }
-['A','B','admin','app'].forEach(function(k){$('#r-'+k).onclick=function(){st.role=k;st.act=null;st.compose=null;st.probe=null;st.csv=null;rcpt=null;render()}});
-/* 글자를 선택하면 떠 있는 "댓글 달기" 버튼 */
-document.addEventListener('selectionchange',function(){
-  var fab=$('#fab');if(!fab)return;var sel=getSelection();
-  if(!sel.rangeCount||sel.isCollapsed){fab.style.display='none';return}
-  var r=sel.getRangeAt(0),p=r.startContainer.nodeType===1?r.startContainer:r.startContainer.parentElement;
-  while(p&&!(p.dataset&&p.dataset.sec!=null))p=p.parentElement;
-  if(!p||!p.contains(r.endContainer)||!r.toString().trim()){fab.style.display='none';return}
-  var pre=document.createRange();pre.selectNodeContents(p);pre.setEnd(r.startContainer,r.startOffset);
-  var s0=pre.toString().length,t=r.toString(),rc=r.getBoundingClientRect(),sg=$('#stage').getBoundingClientRect();
-  st.sel={app:st.app,sec:+p.dataset.sec,s:s0,e:s0+t.length,txt:t,top:rc.top};
-  fab.style.display='block';fab.style.left=Math.max(8,Math.min(rc.left-sg.left,sg.width-150))+'px';fab.style.top=(rc.top-sg.top-46)+'px';
+function myScore(id) { const s = S.scores[id] && S.scores[id][S.who]; return s && s.every(v => v != null) ? s : s || null; }
+function finishReview(id) {
+  const a = app(id), s = myScore(id); if (!can('review', a)) throw err('perm', '배정된 리뷰어만 완료할 수 있습니다.');
+  if (!s || s.some(v => v == null)) throw err('score', '5개 항목 점수를 모두 입력해야 리뷰를 완료할 수 있습니다.');
+  if (!a.doneBy.includes(S.who)) { a.doneBy.push(S.who); a.history.push([kst(now()), S.who, `리뷰 완료 (${fmt1(avg10(s))}점)`]); }
+  if (a.status == 'review' || a.status == 'wait') a.status = a.reviewers.every(r => a.doneBy.includes(r)) ? 'done' : 'review';
+  save();
+}
+// 리뷰어별 현황(10점 평균 기준): 합계, 평균, 표준편차(모집단)
+function reviewerStats(id) {
+  const s = S.scores[id] || {}, L = Object.entries(s).filter(([, c]) => c.every(v => v != null)).map(([u, c]) => ({ u, v: avg10(c) }));
+  if (!L.length) return null; const sum = L.reduce((x, y) => x + y.v, 0), mean = sum / L.length;
+  return { L, sum, mean, sd: Math.sqrt(L.reduce((x, y) => x + (y.v - mean) ** 2, 0) / L.length) };
+}
+// 전체 집계(100점): 점수가 하나 이상 있는 신청서
+function stats() {
+  const v = S.apps.map(appScore).filter(x => x.avg != null).map(x => x.avg); if (!v.length) return null;
+  const sum = v.reduce((a, b) => a + b, 0), mean = sum / v.length, sd = Math.sqrt(v.reduce((a, b) => a + (b - mean) ** 2, 0) / v.length);
+  const bins = [[90, 101, '90점 이상'], [80, 90, '80 - 89점'], [70, 80, '70 - 79점'], [60, 70, '60 - 69점'], [0, 60, '60점 미만']].map(([lo, hi, l]) => ({ l, n: v.filter(x => r1(x) >= lo && r1(x) < hi).length }));
+  bins.forEach(b => b.p = b.n / v.length * 100);
+  return { n: v.length, sum, mean, sd, bins };
+}
+function statsCsv() {
+  const rows = [['application', 'applicant', 'organization', 'space', 'date', 'status', 'reviewers', 'scored', 'avg_100', ...CRIT.map((c, i) => 'c' + (i + 1) + '_avg')]];
+  for (const a of S.apps) { const sc = appScore(a), s = Object.values(S.scores[a.id] || {}).filter(c => c.every(v => v != null)); rows.push([a.id, a.applicant, a.org, SP(a.space).name, a.date, ST[a.status], a.reviewers.length, sc.n, sc.avg == null ? '' : r1(sc.avg), ...CRIT.map((_, i) => s.length ? r1(s.reduce((x, c) => x + c[i], 0) / s.length) : '')]); }
+  return rows;
+}
+
+// ───────── 하이라이트와 댓글
+function fieldText(a, f) {
+  if (f.startsWith('eq')) return a.equip[+f.slice(2)] || '';
+  return { people: `약 ${a.people}명`, event: a.event, purpose: a.purpose, content: a.content, etc: a.etc, date: dateText(a), space: SP(a.space).name }[f] ?? '';
+}
+const DOW = ['일', '월', '화', '수', '목', '금', '토'];
+const dateText = a => `${a.date} (${DOW[new Date(a.date).getUTCDay()]}) ${a.start} ~ ${a.end} (${(+a.end.slice(0, 2)) - (+a.start.slice(0, 2))}시간)`;
+function addHighlight(id, field, s, e, color) {
+  const a = app(id); if (!can('review', a)) throw err('perm', '배정된 리뷰어만 하이라이트할 수 있습니다.');
+  const t = fieldText(a, field); if (!(s >= 0 && e <= t.length && e > s)) throw err('range', '하이라이트할 글자를 다시 고르세요.');
+  if (a.hl.some(h => h.field == field && s < h.e && e > h.s)) throw err('overlap', '이미 하이라이트한 부분과 겹칩니다.');
+  const h = { id: 'h' + (++S.seq) + Date.now() % 1000, field, s, e, color: color || 'y', by: S.who }; a.hl.push(h); save(); return h;
+}
+function addComment(id, text, hl, parent) {
+  const a = app(id); if (!can('review', a)) throw err('perm', '배정된 리뷰어만 의견을 남길 수 있습니다.');
+  const t = (text || '').trim(); if (!t) throw err('empty', '의견을 입력하세요.'); if (t.length > 1000) throw err('long', '의견은 1,000자까지 입력할 수 있습니다.');
+  const c = { id: 'c' + (++S.seq) + '-' + Date.now() % 10000, app: id, hl: parent ? null : hl || null, by: S.who, at: kst(now()), text: t, parent: parent || null, likes: [] };
+  S.comments.push(c); if (a.status == 'wait') { a.status = 'review'; a.history.push([c.at, S.who, '리뷰 시작']); }
+  const mentions = [...t.matchAll(/@(\S+)/g)].map(m => USERS.find(u => u.name == m[1] || u.name.endsWith(m[1]))).filter(Boolean);
+  mentions.forEach(u => (S.noti = S.noti || []).unshift({ at: c.at, to: u.id, text: `${me().name}님이 ${id}에서 언급했습니다`, app: id }));
+  save(); return c;
+}
+function editComment(cid, text) { const c = S.comments.find(x => x.id == cid), a = app(c.app); if (!can('editComment', a, c)) throw err('perm', '본인 댓글만 수정할 수 있습니다.'); const t = (text || '').trim(); if (!t) throw err('empty', '내용을 입력하세요.'); c.text = t; c.edited = kst(now()); save(); }
+function deleteComment(cid) {
+  const c = S.comments.find(x => x.id == cid), a = app(c.app); if (!can('editComment', a, c)) throw err('perm', '본인 댓글만 삭제할 수 있습니다.');
+  const kids = S.comments.filter(x => x.parent == cid);
+  if (kids.length) { c.deleted = true; c.text = ''; } else S.comments = S.comments.filter(x => x.id != cid);
+  if (c.hl && !S.comments.some(x => x.hl == c.hl && x.id != cid && !x.deleted)) a.hl = a.hl.filter(h => h.id != c.hl);
+  save();
+}
+function like(cid) { const c = S.comments.find(x => x.id == cid), i = c.likes.indexOf(S.who); i < 0 ? c.likes.push(S.who) : c.likes.splice(i, 1); save(); }
+
+// ───────── 결정과 결과 메일
+function decide(id, d) {
+  const a = app(id); if (!can('decide', a)) throw err('perm', '결정은 운영진만 할 수 있습니다.');
+  if (!DEC[d]) throw err('dec', '결정을 고르세요.');
+  if (appScore(a).n == 0) throw err('score', '점수가 하나도 없는 신청서는 결정할 수 없습니다.');
+  if (d != 'reject') { const c = conflict(a); if (c) throw err('conflict', `${c.id}(${DEC[c.decision]})와 같은 공간·시간이 겹쳐 승인할 수 없습니다.`); }
+  a.decision = d; a.status = d; a.history.push([kst(now()), S.who, '결정: ' + DEC[d]]); save();
+}
+function overlaps(a, b) { return a.space == b.space && a.date == b.date && a.start < b.end && b.start < a.end; }
+function conflict(a) { return S.apps.find(b => b.id != a.id && (b.decision == 'approve' || b.decision == 'cond') && overlaps(a, b)); }
+function fill(tpl, a, lang = 'ko') {
+  const v = { 접수번호: a.id, 신청자명: a.applicant, 소속: a.org, 공간명: lang == 'en' ? SP(a.space).en : SP(a.space).name, 대관일시: dateText(a), 행사명: a.event, 참가인원: a.people + (lang == 'en' ? '' : '명') };
+  const missing = []; const out = tpl.replace(/\{([^{}]+)\}/g, (m, k) => k in v ? v[k] : (missing.push(k), m));
+  return { text: out, missing };
+}
+function mailPreview(id, d) {
+  const a = app(id), t = S.tpl[d || a.decision || 'approve'], s = fill(t.subject, a), b = fill(t.body, a);
+  return { to: a.email, subject: s.text, body: b.text, missing: [...new Set([...s.missing, ...b.missing])] };
+}
+function sendMail(id) {
+  const a = app(id); if (!can('mail', a)) throw err('perm', '결과 메일은 운영진만 보낼 수 있습니다.');
+  if (!a.decision) throw err('dec', '먼저 결정(승인, 조건부 승인, 반려)을 정하세요.');
+  const p = mailPreview(id); if (p.missing.length) throw err('var', '알 수 없는 변수: ' + p.missing.map(m => '{' + m + '}').join(', '));
+  if (a.mail && a.mail.decision == a.decision) throw err('dup', `이미 ${a.mail.at.replace('T', ' ')}에 같은 결과 메일을 보냈습니다.`);
+  a.mail = { at: kst(now()), to: a.email, decision: a.decision, subject: p.subject }; a.history.push([a.mail.at, S.who, '결과 메일 발송 (' + DEC[a.decision] + ')']); save(); return a.mail;
+}
+function setTpl(d, subject, body) { if (!can('mail', null)) throw err('perm', '운영진만 템플릿을 바꿀 수 있습니다.'); if (!subject.trim() || !body.trim()) throw err('empty', '제목과 본문을 입력하세요.'); S.tpl[d] = { subject, body }; save(); }
+
+// ───────── 접수
+function nextId() { return 'A-2026-' + String(Math.max(...S.apps.map(a => a.no)) + 1).padStart(4, '0'); }
+const FORMKEYS = ['applicant', 'org', 'phone', 'email', 'space', 'date', 'start', 'end', 'people', 'event'];
+function validate(f) {
+  const e = {};
+  for (const k of FORMKEYS) if (!String(f[k] ?? '').trim()) e[k] = 'req';
+  if (f.phone && !/^01[016789]-?\d{3,4}-?\d{4}$/.test(f.phone.trim())) e.phone = 'phone';
+  if (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim())) e.email = 'email';
+  if (f.start && f.end && f.start >= f.end) e.end = 'time';
+  if (f.date && f.date < kst(now()).slice(0, 10)) e.date = 'past';
+  const sp = SP(f.space), n = +f.people;
+  if (f.people !== '' && f.people != null && !(Number.isInteger(n) && n > 0)) e.people = 'num';
+  else if (sp && n > sp.cap) e.people = 'cap';
+  if (!e.date && !e.end && f.space && f.date) { const c = S.apps.find(b => (b.decision == 'approve' || b.decision == 'cond') && overlaps({ ...f }, b)); if (c) e.date = 'taken'; }
+  return e;
+}
+function submitApp(f) {
+  const e = validate(f); if (Object.keys(e).length) { const x = err('form', '입력을 확인하세요.'); x.fields = e; throw x; }
+  const no = Math.max(...S.apps.map(a => a.no)) + 1, id = 'A-2026-' + String(no).padStart(4, '0'), at = kst(now());
+  const a = { id, no, applicant: f.applicant.trim(), org: f.org.trim(), phone: f.phone.trim(), email: f.email.trim(), space: f.space, date: f.date, start: f.start, end: f.end, people: +f.people, event: f.event.trim(),
+    purpose: (f.purpose || '').trim() || '–', content: (f.content || '').trim() || '–', equip: f.equip || [], etc: (f.etc || '').trim() || '–', submitted: at, reviewers: [], doneBy: [], status: 'wait', decision: null, mail: null, hl: [], history: [[at, 'applicant', '신청서 제출']] };
+  S.apps.push(a); S.draft = null; save(); return a;
+}
+function assign(id, users) { const a = app(id); if (!can('manage', a)) throw err('perm', '운영진만 리뷰어를 배정할 수 있습니다.'); a.reviewers = ['kim', ...users.filter(u => u != 'kim')]; a.history.push([kst(now()), S.who, `리뷰어 ${a.reviewers.length}명 배정`]); save(); }
+// 화면
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const I = (n, c = '') => `<svg class="i ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n] || ''}</svg>`;
+const img = k => typeof IMG != 'undefined' ? IMG[k] : k + '.jpg';
+const av = (u, sz = '') => { const x = USR(u); return x ? `<span class="av ${sz}" style="--c:${x.color}" title="${esc(x.name)}">${x.short}</span>` : ''; };
+const dt = s => s.replace('T', ' ');
+const HM = s => s.slice(11, 16);
+const pill = st => `<span class="pl ${st}">${ST[st]}</span>`;
+const L10 = {
+  ko: { title: '대관 신청서 접수', no: '접수번호', auto: '자동 발급', applicant: '신청자명', org: '소속 / 기관', phone: '연락처', email: '이메일', space: '희망 공간', datetime: '대관 일시', people: '참가 인원', event: '행사명', purpose: '행사 목적', content: '주요 내용', equip: '부대설비 요청', etc: '기타 사항', note: '※ 제출 시 위와 같은 접수번호가 자동으로 부여됩니다.', save: '임시저장', submit: '신청서 제출', pick: '공간 선택', cap: '최대 {n}명', done: '신청서를 제출했습니다. 접수번호 {id}', saved: '임시저장했습니다',
+    e: { req: '필수 항목입니다', phone: '010-1234-5678 형식으로 입력하세요', email: '이메일 형식이 아닙니다', time: '끝나는 시간이 시작보다 늦어야 합니다', past: '오늘 이후 날짜를 고르세요', num: '1 이상의 정수로 입력하세요', cap: '공간 수용 인원({n}명)을 넘습니다', taken: '이미 승인된 대관과 시간이 겹칩니다' } },
+  en: { title: 'Venue Rental Application', no: 'Application No.', auto: 'Auto-assigned', applicant: 'Applicant', org: 'Organization', phone: 'Phone', email: 'Email', space: 'Venue', datetime: 'Date & time', people: 'Attendees', event: 'Event name', purpose: 'Purpose', content: 'Program', equip: 'Equipment', etc: 'Other notes', note: '※ The application number above is assigned on submission.', save: 'Save draft', submit: 'Submit', pick: 'Select a venue', cap: 'Max {n}', done: 'Submitted. Application No. {id}', saved: 'Draft saved',
+    e: { req: 'Required', phone: 'Use the format 010-1234-5678', email: 'Invalid email address', time: 'End time must be after start time', past: 'Choose a date from today', num: 'Enter a whole number of 1 or more', cap: 'Exceeds venue capacity ({n})', taken: 'Overlaps an approved booking' } },
+};
+const U = { sel: 'A-2026-0048', q: '', fSpace: '', fSt: '', sort: 'new', page: 1, zoom: 100, cf: '', csort: 'doc', reply: null, edit: null, open: { c1: true }, pop: null, modal: null, dec: null, mtab: 'approve', mtpl: null, form: null, ferr: {}, flang: 'ko', mgr: 'assign', full: false, hlColor: 'y', listOpen: false, ctab: 'doc' };
+const t = k => L10[U.flang][k];
+function toast(x, bad) { const e = $('.to'); e.textContent = x; e.className = 'to on' + (bad ? ' bad' : ''); clearTimeout(e._t); e._t = setTimeout(() => e.className = 'to', 2800); }
+const route = () => { const p = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean); return p; };
+const go = h => location.hash = h;
+
+// ───────── 머리
+function header() {
+  const r = route()[0] || 'review', u = me(), cnt = (S.noti || []).filter(n => n.to == u.id && !n.read).length + (isAdmin() ? S.apps.filter(a => a.status == 'wait').length : 0);
+  const nav = [['review', '신청서 리뷰'], ['intake', '신청서 접수'], ['manage', '운영 관리'], ['mail', '결과 메일']];
+  $('header').innerHTML = `<a class="lg" href="#/review"><span class="lgm" aria-hidden="true">${I('building-2')}</span><b>SpaceReview</b><i></i><small>공간 대관 신청서 공동 리뷰 플랫폼</small></a>
+  <nav aria-label="메뉴">${nav.map(([k, x]) => `<a href="#/${k}" class="${r == k ? 'on' : ''}" ${r == k ? 'aria-current="page"' : ''}>${x}</a>`).join('')}</nav>
+  <div class="hr"><button class="lng" data-lang title="신청서 접수 화면 언어" aria-label="신청서 접수 화면 언어 바꾸기">${I('languages')}<span class="${U.flang == 'ko' ? 'on' : ''}">한</span>/<span class="${U.flang == 'en' ? 'on' : ''}">EN</span></button>
+  <div class="dd"><button class="bell" data-pop="bell" aria-label="알림 ${cnt}건">${I('bell')}${cnt ? `<em>${cnt}</em>` : ''}</button>${U.pop == 'bell' ? bellPop() : ''}</div>
+  <div class="dd"><button class="me" data-pop="me" aria-haspopup="true" aria-expanded="${U.pop == 'me'}">${av(u.id, 'md')}<b>${u.name}님</b>${I('chevron-down', 'sm')}</button>
+  ${U.pop == 'me' ? `<div class="pop" role="menu"><p class="ph">사용자 바꾸기 (데모)</p>${USERS.map(x => `<button role="menuitem" data-who="${x.id}" class="${x.id == u.id ? 'on' : ''}">${av(x.id)}<span>${x.name}<small>${x.role == 'admin' ? '운영진 · 모든 정보 열람' : '리뷰어 · 연락처와 다른 점수 비공개'}</small></span></button>`).join('')}<hr><button role="menuitem" data-reset>${I('rotate-ccw')}<span>데모 데이터 처음으로</span></button></div>` : ''}</div></div>`;
+}
+function bellPop() {
+  const u = me(), L = [...(S.noti || []).filter(n => n.to == u.id).slice(0, 5).map(n => [I('at-sign'), n.text, '#/review/' + n.app]), ...(isAdmin() ? S.apps.filter(a => a.status == 'wait').slice(0, 5).map(a => [I('inbox'), `${a.id} 새 신청서 (${a.org})`, '#/review/' + a.id]) : [])];
+  return `<div class="pop wide" role="dialog"><p class="ph">알림</p>${L.length ? L.map(([i, x, h]) => `<a href="${h}">${i}<span>${esc(x)}</span></a>`).join('') : '<p class="mut pad">새 알림이 없습니다.</p>'}</div>`;
+}
+
+// ───────── 신청서 목록
+function filtered() {
+  const q = U.q.trim().toLowerCase();
+  let L = S.apps.filter(a => (!U.fSpace || a.space == U.fSpace) && (!U.fSt || a.status == U.fSt) && (!q || (a.id + a.applicant + a.org + a.event).toLowerCase().includes(q)));
+  if (!isAdmin()) L = L.filter(a => a.reviewers.includes(S.who));
+  const sc = a => appScore(a).avg ?? -1;
+  L.sort(U.sort == 'new' ? (a, b) => b.no - a.no : U.sort == 'old' ? (a, b) => a.no - b.no : U.sort == 'high' ? (a, b) => sc(b) - sc(a) : (a, b) => a.date < b.date ? -1 : 1);
+  return L;
+}
+function listPanel() {
+  const L = filtered(), per = 6, pages = Math.max(1, Math.ceil(L.length / per)); U.page = Math.min(U.page, pages);
+  const show = L.slice((U.page - 1) * per, U.page * per);
+  const pg = []; for (let i = Math.max(1, U.page - 2); i <= Math.min(pages, Math.max(1, U.page - 2) + 4); i++) pg.push(i);
+  return `<section class="lst cdb ${U.listOpen ? 'open' : ''}" aria-label="신청서 목록"><div class="lh"><h2>신청서 목록</h2><span class="cnt">총 ${L.length}건</span><button class="lx" data-listtoggle aria-label="목록 닫기">${I('x')}</button></div>
+  <div class="srow"><label class="sch">${I('search')}<input id="q" type="search" value="${esc(U.q)}" placeholder="접수번호, 신청자, 행사명 검색" aria-label="신청서 검색"></label><button class="ib" data-pop="flt" aria-label="정렬과 필터 초기화" title="필터 초기화" data-fclear>${I('sliders-horizontal')}</button></div>
+  <div class="frow"><select data-fsp aria-label="공간"><option value="">전체 공간</option>${SPACES.map(s => `<option value="${s.id}" ${U.fSpace == s.id ? 'selected' : ''}>${s.name}</option>`).join('')}</select>
+  <select data-fst aria-label="상태"><option value="">전체 상태</option>${Object.entries(ST).map(([k, v]) => `<option value="${k}" ${U.fSt == k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+  <select data-fsort aria-label="정렬"><option value="new" ${U.sort == 'new' ? 'selected' : ''}>최신순</option><option value="old" ${U.sort == 'old' ? 'selected' : ''}>오래된순</option><option value="high" ${U.sort == 'high' ? 'selected' : ''}>점수 높은순</option><option value="date" ${U.sort == 'date' ? 'selected' : ''}>대관일순</option></select></div>
+  <ul class="cards">${show.map(a => { const sc = appScore(a), cm = S.comments.filter(c => c.app == a.id && !c.deleted).length; return `<li><a href="#/review/${a.id}" class="ac ${a.id == U.sel ? 'on' : ''}" ${a.id == U.sel ? 'aria-current="true"' : ''}>
+  <div class="at">${pill(a.status)}<b>${a.id}</b><span class="sc ${sc.avg == null ? 'na' : sc.avg >= 85 ? 'hi' : sc.avg >= 75 ? 'mid' : 'lo'}">${sc.avg == null ? '–' : fmt1(sc.avg) + '점'}</span></div>
+  <div class="ab"><img src="${img(SP(a.space).img)}" alt=""><div><small>${a.date} (${DOW[new Date(a.date).getUTCDay()]})</small><p>${esc(a.org)}</p></div></div><div class="af"><span>${I('message-square')}${cm}</span><span>${a.reviewers.length}명 참여</span></div></a></li>`; }).join('') || '<li class="mut pad">조건에 맞는 신청서가 없습니다.</li>'}</ul>
+  <nav class="pgn" aria-label="쪽"><button data-page="${U.page - 1}" ${U.page == 1 ? 'disabled' : ''} aria-label="이전 쪽">${I('chevron-left')}</button>${pg.map(i => `<button data-page="${i}" class="${i == U.page ? 'on' : ''}" ${i == U.page ? 'aria-current="page"' : ''}>${i}</button>`).join('')}<button data-page="${U.page + 1}" ${U.page == pages ? 'disabled' : ''} aria-label="다음 쪽">${I('chevron-right')}</button></nav></section>`;
+}
+
+// ───────── 원본 신청서 (하이라이트 표시)
+function hlText(a, field) {
+  const txt = fieldText(a, field), hs = a.hl.filter(h => h.field == field).sort((x, y) => x.s - y.s); let out = '', p = 0;
+  for (const h of hs) { out += esc(txt.slice(p, h.s)) + `<mark class="hl ${h.color} ${U.cf == h.id ? 'act' : ''}" data-hl="${h.id}" tabindex="0" title="${esc(USR(h.by).name)}의 하이라이트">${esc(txt.slice(h.s, h.e))}</mark>`; p = h.e; }
+  out += esc(txt.slice(p));
+  const n = a.hl.indexOf(hs[0]) + 1;
+  return `<span class="fx" data-field="${field}">${out}</span>${hs.length ? hs.map(h => `<button class="mk" data-hl="${h.id}" aria-label="하이라이트 ${a.hl.indexOf(h) + 1}번 의견 보기">${a.hl.indexOf(h) + 1}</button>`).join('') : ''}`;
+}
+function doc(a) {
+  const sp = SP(a.space), c = can('contact', a);
+  const row = (k, v, raw) => `<tr><th>${k}</th><td>${raw ? v : esc(v)}</td></tr>`;
+  return `<article class="doc" style="--z:${U.zoom / 100}"><h3>공간 대관 신청서</h3>
+  <h4>1. 신청 정보</h4><table>${row('접수번호', a.id)}${row('신청일', a.submitted.slice(0, 10))}${row('신청자 / 소속', a.applicant + ' / ' + a.org)}${row('연락처 / 이메일', c ? esc(a.phone + ' / ' + a.email) : `<span class="lock">${I('lock')}운영진만 열람</span>`, true)}</table>
+  <h4>2. 대관 정보</h4><table>${row('희망 공간', `<b>${esc(sp.name)}</b> <small class="mut">수용 ${sp.cap}명</small>`, true)}${row('대관 일시', hlText(a, 'date'), true)}${row('참가 인원', hlText(a, 'people') + (a.people > sp.cap ? ` <span class="warn">수용 인원 초과</span>` : ''), true)}</table>
+  <h4>3. 행사 정보</h4><table>${row('행사명', hlText(a, 'event'), true)}${row('행사 목적', hlText(a, 'purpose'), true)}${row('주요 내용', hlText(a, 'content'), true)}</table>
+  <h4>4. 부대설비 요청</h4><div class="eqs">${a.equip.length ? a.equip.map((e, i) => `<span class="eq">${hlText(a, 'eq' + i)}</span>`).join('') : '<span class="mut">요청 없음</span>'}</div>
+  <h4>5. 기타 사항</h4><div class="etc">${hlText(a, 'etc')}</div></article>`;
+}
+
+// ───────── 공동 리뷰
+function thread(a) {
+  let L = S.comments.filter(c => c.app == a.id && !c.parent);
+  if (U.cf.startsWith('u:')) L = L.filter(c => c.by == U.cf.slice(2) || S.comments.some(r => r.parent == c.id && r.by == U.cf.slice(2)));
+  else if (U.cf == 'hl') L = L.filter(c => c.hl);
+  else if (U.cf) L = L.filter(c => c.hl == U.cf);
+  const order = h => { const x = a.hl.findIndex(y => y.id == h); return x < 0 ? 999 : x; };
+  L.sort(U.csort == 'new' ? (x, y) => y.at < x.at ? -1 : 1 : U.csort == 'old' ? (x, y) => x.at < y.at ? -1 : 1 : (x, y) => order(x.hl) - order(y.hl) || (x.at < y.at ? -1 : 1));
+  const people = [...new Set(S.comments.filter(c => c.app == a.id).map(c => c.by))];
+  const one = (c, child) => {
+    const h = c.hl && a.hl.find(x => x.id == c.hl), kids = S.comments.filter(x => x.parent == c.id), mine = c.by == S.who || isAdmin(), liked = c.likes.includes(S.who);
+    return `<li class="cm ${child ? 'ch' : ''} ${h ? 'b-' + h.color : ''}" id="cm-${c.id}">${av(c.by)}<div class="cb"><p class="who"><b>${esc(USR(c.by).name)}</b><time>${c.at.slice(0, 10) == kst(now()).slice(0, 10) ? HM(c.at) : dt(c.at).slice(5)}</time>${c.edited ? '<small class="mut">(수정됨)</small>' : ''}</p>
+    ${h ? `<button class="qt ${h.color}" data-hl="${h.id}">“${esc(fieldText(a, h.field).slice(h.s, h.e))}”<i>${a.hl.indexOf(h) + 1}</i></button>` : ''}
+    ${U.edit == c.id ? `<div class="ed"><textarea id="et" rows="3" aria-label="댓글 수정">${esc(c.text)}</textarea><div class="bts"><button class="bt2 sm" data-cancel>취소</button><button class="bt sm" data-save="${c.id}">저장</button></div></div>` : c.deleted ? '<p class="mut">삭제된 의견입니다.</p>' : `<p class="tx">${rich(c.text)}</p>`}
+    <div class="ca">${!child ? `<button data-open="${c.id}" aria-expanded="${!!U.open[c.id]}">답글 ${kids.length}${I(U.open[c.id] ? 'chevron-up' : 'chevron-down', 'xs')}</button>` : ''}<button class="lk ${liked ? 'on' : ''}" data-like="${c.id}" aria-pressed="${liked}" aria-label="좋아요 ${c.likes.length}">${I('thumbs-up')}${c.likes.length}</button>
+    <span class="sp"></span>${!child ? `<button data-reply="${c.id}">답글</button>` : ''}${mine && !c.deleted ? `<button data-edit="${c.id}">수정</button><button data-del="${c.id}">삭제</button>` : ''}</div>
+    ${!child && U.open[c.id] ? `<ul class="kids">${kids.map(k => one(k, true)).join('')}${U.reply == c.id ? `<li class="rp"><textarea id="rt" rows="2" placeholder="답글을 입력하세요" aria-label="답글"></textarea><div class="bts"><button class="bt2 sm" data-cancel>취소</button><button class="bt sm" data-rsend="${c.id}">등록</button></div></li>` : ''}</ul>` : ''}</div></li>`;
+  };
+  const pend = U.pendHl && U.pendHl.app == a.id ? U.pendHl : null;
+  return `<section class="rv" aria-label="공동 리뷰"><div class="rh"><h2>공동 리뷰</h2><span class="ppl">${I('users')}${a.reviewers.length}명 참여 중</span></div>
+  <div class="cfl"><button class="chip ${U.cf == 'hl' ? 'on' : ''}" data-cf="hl"><i class="sq"></i>전체 하이라이트 (${a.hl.length})</button>${people.map(p => `<button class="chip u ${U.cf == 'u:' + p ? 'on' : ''}" data-cf="u:${p}" aria-label="${USR(p).name}의 의견만">${av(p, 'xs')}</button>`).join('')}
+  ${U.cf ? `<button class="chip clr" data-cf="">${I('x', 'xs')}필터 해제</button>` : ''}<span class="sp"></span><select data-csort aria-label="정렬"><option value="new" ${U.csort == 'new' ? 'selected' : ''}>최신순</option><option value="old" ${U.csort == 'old' ? 'selected' : ''}>오래된순</option><option value="doc" ${U.csort == 'doc' ? 'selected' : ''}>문서 순서</option></select></div>
+  <ul class="cms">${L.map(c => one(c)).join('') || '<li class="mut pad">조건에 맞는 의견이 없습니다.</li>'}</ul>
+  <div class="cmp">${pend ? `<p class="pq ${pend.color}">“${esc(pend.text)}”에 의견 남기기 <button data-unpend aria-label="인용 취소">${I('x', 'xs')}</button></p>` : ''}
+  <textarea id="ct" rows="2" placeholder="의견을 입력하세요... (Shift + Enter로 줄바꿈, @로 언급)" aria-label="의견 입력" ${can('review', a) ? '' : 'disabled'}></textarea><div class="mn" hidden></div>
+  <div class="tb"><button data-fmt="**" aria-label="굵게">${I('bold')}</button><button data-fmt="_" aria-label="기울임">${I('italic')}</button><button data-fmt="__" aria-label="밑줄">${I('underline')}</button><button data-fmt="- " aria-label="목록">${I('list')}</button>
+  <span class="cl">${['y', 'g', 'p', 'b'].map(c => `<button class="sw ${c} ${U.hlColor == c ? 'on' : ''}" data-hcol="${c}" aria-label="하이라이트 색 ${c}" aria-pressed="${U.hlColor == c}"></button>`).join('')}</span><button data-at aria-label="언급">${I('at-sign')}</button><span class="sp"></span><button class="bt sm" data-send ${can('review', a) ? '' : 'disabled'}>등록</button></div></div></section>`;
+}
+function rich(x) { return esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/__(.+?)__/g, '<u>$1</u>').replace(/(^|\s)_(.+?)_(?=\s|$)/g, '$1<i>$2</i>').replace(/@(\S+)/g, '<span class="mn2">@$1</span>').replace(/^- (.*)$/gm, '• $1').replace(/\n/g, '<br>'); }
+
+// ───────── 점수
+function scoreBar(a) {
+  const mine = (S.scores[a.id] || {})[S.who] || Array(5).fill(null), filled = mine.every(v => v != null), lock = ['approve', 'cond', 'reject'].includes(a.status), ok = can('review', a);
+  const rs = reviewerStats(a.id), adm = isAdmin();
+  return `<section class="scb cdb" aria-label="신청서 점수"><div class="st"><h2>신청서 점수 <small>(10점 만점)</small></h2><p class="mut">${ok ? (lock ? '결정이 끝나 점수를 바꿀 수 없습니다.' : '항목별 점수를 입력해 주세요.') : '배정된 리뷰어만 입력할 수 있습니다.'}</p></div>
+  <div class="crs">${CRIT.map((c, i) => `<label class="cr"><span>${c}</span><div class="sbx"><input inputmode="decimal" data-sc="${i}" value="${mine[i] == null ? '' : mine[i].toFixed(1)}" placeholder="–" aria-label="${c} 점수" ${ok && !lock ? '' : 'disabled'}><small>/ 10</small><span class="ud"><button data-sci="${i}" data-d=".5" aria-label="${c} 0.5 올리기" ${ok && !lock ? '' : 'disabled'}>${I('chevron-up', 'xs')}</button><button data-sci="${i}" data-d="-.5" aria-label="${c} 0.5 내리기" ${ok && !lock ? '' : 'disabled'}>${I('chevron-down', 'xs')}</button></span></div></label>`).join('')}</div>
+  <div class="my"><small>내 점수 (평균)</small><b>${filled ? fmt1(avg10(mine)) : '–'}<span> / 10</span></b></div>
+  <div class="sf"><span class="rp2">리뷰 참여자 (${a.reviewers.length})</span>${a.reviewers.map(r => `<span class="avw ${a.doneBy.includes(r) ? 'dn' : ''}" title="${USR(r).name}${a.doneBy.includes(r) ? ' · 리뷰 완료' : ''}">${av(r)}</span>`).join('')}${adm ? `<button class="avadd" data-assign aria-label="리뷰어 배정">${I('plus')}</button>` : ''}
+  ${adm && rs ? `<span class="rsum">리뷰어 ${rs.L.length}명 · 평균 ${rs.mean.toFixed(2)} · 표준편차 ${rs.sd.toFixed(2)}</span>` : ''}<span class="sp"></span>
+  <button class="bt2 gn" data-finish ${ok && !lock ? '' : 'disabled'}>${I('circle-check')}${a.doneBy.includes(S.who) ? '리뷰 완료됨' : '리뷰 완료'}</button><button class="bt" data-scsave ${ok && !lock ? '' : 'disabled'}>${I('file-check')}점수 제출</button></div></section>`;
+}
+
+// ───────── 오른쪽: 집계, 결정·메일, 접수
+function statsCard() {
+  if (!isAdmin()) return `<section class="cdb sx"><h2>운영진 점수 집계</h2><p class="lock2">${I('lock')}전체 점수 집계는 운영진만 볼 수 있습니다. ${can('stats') ? '' : ''}</p></section>`;
+  can('stats'); const s = stats(); if (!s) return '';
+  const col = ['#2fb36b', '#3b6cf6', '#f2a93b', '#f06b7a', '#8b93a6'];
+  return `<section class="cdb sx"><div class="sh"><h2>운영진 점수 집계</h2><button class="bt2 sm" data-csv>${I('download')}CSV 내보내기</button></div>
+  <div class="kp4"><div><small>대상 건수</small><b>${s.n}<i>건</i></b></div><div><small>점수 합계</small><b>${s.sum.toLocaleString('ko-KR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</b></div><div><small>점수 평균</small><b>${s.mean.toFixed(1)}<i>점</i></b></div><div><small>편차 (σ)</small><b>${s.sd.toFixed(2)}</b></div></div>
+  <h3>점수 분포</h3><ul class="dist">${s.bins.map((b, i) => `<li><span>${b.l}</span><i><em style="width:${b.p}%;background:${col[i]}"></em></i><b>${b.n} 건</b><small>${b.p.toFixed(1)}%</small></li>`).join('')}</ul></section>`;
+}
+function mailCard(a) {
+  if (!isAdmin()) return `<section class="cdb mx"><h2>결과 메일 <small>(템플릿)</small></h2><p class="lock2">${I('lock')}결정과 결과 메일은 운영진만 다룹니다.</p></section>`;
+  const d = U.dec || a.decision || 'approve', p = mailPreview(a.id, d), tpl = S.tpl[d];
+  return `<section class="cdb mx"><h2>결과 메일 <small>(템플릿)</small></h2>
+  <div class="dr"><span>결정 결과</span><div class="seg" role="radiogroup" aria-label="결정">${Object.entries(DEC).map(([k, v]) => `<button role="radio" aria-checked="${d == k}" data-dec="${k}" class="${d == k ? 'on ' + k : ''}">${d == k ? I('circle-check', 'xs') : ''}${v}</button>`).join('')}</div></div>
+  ${a.decision && a.decision != d ? `<p class="note">현재 결정은 <b>${DEC[a.decision]}</b>입니다. 이 템플릿은 결정을 바꾸면 사용됩니다.</p>` : ''}
+  <label class="fl">메일 제목<input data-tsub value="${esc(tpl.subject)}" aria-label="메일 제목"></label>
+  <div class="mb"><label class="fl">메일 본문 <small>(변수 치환)</small><textarea data-tbody rows="7" aria-label="메일 본문">${esc(tpl.body)}</textarea></label><div class="vars"><small>변수</small>${VARS.map(v => `<button data-var="${v}">{${v}}</button>`).join('')}</div></div>
+  ${p.missing.length ? `<p class="er">알 수 없는 변수: ${p.missing.map(m => '{' + esc(m) + '}').join(', ')}</p>` : ''}
+  <div class="bts end">${a.mail ? `<span class="sent">${I('check')}${a.mail.at.replace('T', ' ')} 발송 (${DEC[a.mail.decision]})</span>` : ''}<button class="bt2" data-preview>${I('eye')}미리보기</button><button class="bt" data-mail>${I('send')}${a.decision && d == a.decision ? '메일 발송' : '결정하고 메일 발송'}</button></div></section>`;
+}
+function intake(full) {
+  const f = U.form || (U.form = S.draft ? { ...S.draft } : { applicant: '', org: '', phone: '', email: '', space: '', date: '', start: '13:00', end: '18:00', people: '', event: '', purpose: '', content: '', equip: [], etc: '' });
+  const e = U.ferr, sp = SP(f.space), er = k => e[k] ? `<small class="fe" id="e-${k}">${t('e')[e[k]].replace('{n}', sp ? sp.cap : '')}</small>` : '';
+  const inp = (k, type = 'text', extra = '') => `<input id="f-${k}" data-f="${k}" type="${type}" value="${esc(f[k])}" ${e[k] ? `aria-invalid="true" aria-describedby="e-${k}"` : ''} ${extra}>`;
+  return `<section class="cdb ik ${full ? 'full' : ''}" aria-label="${t('title')}"><div class="sh"><h2>${I('file-text')}${t('title')}</h2><div class="seg sm" role="group" aria-label="언어"><button data-flang="ko" aria-pressed="${U.flang == 'ko'}">한</button><button data-flang="en" aria-pressed="${U.flang == 'en'}">EN</button></div></div>
+  <div class="no"><span>${t('no')}:</span><b>${nextId()}</b><button class="ib sm" data-copy aria-label="접수번호 복사">${I('copy')}</button><span class="badge">${t('auto')}</span></div>
+  <div class="fg"><label for="f-applicant"><span>${t('applicant')} <i>*</i></span>${inp('applicant')}${er('applicant')}</label><label for="f-org"><span>${t('org')} <i>*</i></span>${inp('org')}${er('org')}</label>
+  <label for="f-phone"><span>${t('phone')} <i>*</i></span>${inp('phone', 'tel', 'placeholder="010-1234-5678"')}${er('phone')}</label><label for="f-email"><span>${t('email')} <i>*</i></span>${inp('email', 'email', 'placeholder="name@example.com"')}${er('email')}</label>
+  <label for="f-space"><span>${t('space')} <i>*</i></span><select id="f-space" data-f="space" ${e.space ? 'aria-invalid="true"' : ''}><option value="">${t('pick')}</option>${SPACES.map(s => `<option value="${s.id}" ${f.space == s.id ? 'selected' : ''}>${U.flang == 'en' ? s.en : s.name} · ${t('cap').replace('{n}', s.cap)}</option>`).join('')}</select>${er('space')}</label>
+  <label for="f-date"><span>${t('datetime')} <i>*</i></span><span class="tr">${inp('date', 'date')}<span class="tt">${inp('start', 'time', 'aria-label="start"')}<em>~</em>${inp('end', 'time', 'aria-label="end"')}</span></span>${er('date') || er('end') || er('start')}</label>
+  <label for="f-people"><span>${t('people')} <i>*</i></span>${inp('people', 'number', `min="1" ${sp ? `max="${sp.cap}"` : ''}`)}${er('people')}</label><label for="f-event"><span>${t('event')} <i>*</i></span>${inp('event')}${er('event')}</label>
+  ${full ? `<label for="f-purpose"><span>${t('purpose')}</span>${inp('purpose')}</label><label for="f-content"><span>${t('content')}</span>${inp('content')}</label>
+  <fieldset class="span"><legend>${t('equip')}</legend>${sp ? sp.eq.map(q => `<label class="ck"><input type="checkbox" data-eq="${esc(q)}" ${f.equip.includes(q) ? 'checked' : ''}>${esc(q)}</label>`).join('') : `<small class="mut">${t('pick')}</small>`}</fieldset>
+  <label for="f-etc" class="span"><span>${t('etc')}</span><textarea id="f-etc" data-f="etc" rows="3">${esc(f.etc)}</textarea></label>` : ''}</div>
+  <p class="mut sm">${t('note')}</p><div class="fb2"><button class="bt2" data-draft>${t('save')}</button><button class="bt" data-submit>${t('submit')}</button></div></section>`;
+}
+
+// ───────── 화면
+function reviewPage() {
+  const p = route(); if (p[1]) U.sel = p[1];
+  let a = app(U.sel); if (!a || (!isAdmin() && !a.reviewers.includes(S.who))) { const f = filtered()[0]; a = f; U.sel = f && f.id; }
+  if (!a) return `${listPanel()}<section class="cdb ctr">배정된 신청서가 없습니다.</section>`;
+  can('review', a);
+  const i = filtered().findIndex(x => x.id == a.id), L = filtered();
+  return `<div class="rg ${U.full ? 'fullv' : ''}">${listPanel()}
+  <div class="cen"><section class="cdb cw"><div class="bc"><button class="lsb" data-listtoggle aria-label="신청서 목록 열기">${I('list')}</button><span class="mut">신청서 리뷰</span>${I('chevron-right', 'sm')}<h1>${a.id}</h1>${pill(a.status)}<span class="sp"></span>
+  <button class="bt2 sm" data-hist>${I('history')}이력</button><a class="bt2 sm" href="#/review/${(L[i - 1] || a).id}" aria-label="이전 신청서" ${i <= 0 ? 'aria-disabled="true"' : ''}>${I('chevron-left')}</a><span class="mut nn">${i + 1} / ${L.length}</span><a class="bt2 sm" href="#/review/${(L[i + 1] || a).id}" aria-label="다음 신청서">${I('chevron-right')}</a></div>
+  <div class="ctabs" role="tablist"><button role="tab" data-ctab="doc" aria-selected="${U.ctab == 'doc'}">신청서</button><button role="tab" data-ctab="rv" aria-selected="${U.ctab == 'rv'}">공동 의견 (${S.comments.filter(c => c.app == a.id && !c.deleted).length})</button></div>
+  <div class="two t-${U.ctab}"><section class="dp"><div class="dh"><h2>신청서 (원본)</h2><span class="sp"></span><div class="zm"><button data-zoom="-10" aria-label="축소">${I('minus')}</button><span>${U.zoom}%</span><button data-zoom="10" aria-label="확대">${I('plus')}</button></div><button class="ib" data-full aria-label="${U.full ? '전체 화면 닫기' : '전체 화면'}">${I(U.full ? 'minimize-2' : 'maximize-2')}</button></div>
+  <div class="dsc">${doc(a)}</div><p class="hint">${I('highlighter', 'xs')}본문 글자를 끌어 선택하면 하이라이트하고 의견을 남길 수 있습니다.</p></section>${thread(a)}</div></section>
+  ${scoreBar(a)}</div>
+  <div class="rc">${statsCard()}${mailCard(a)}${intake(false)}</div></div>`;
+}
+function intakePage() {
+  return `<div class="ip"><div>${intake(true)}</div><aside class="cdb"><h2>공간 안내</h2><ul class="spl">${SPACES.map(s => `<li><img src="${img(s.img)}" alt=""><div><b>${U.flang == 'en' ? s.en : s.name}</b><small>${U.flang == 'en' ? 'Capacity' : '수용'} ${s.cap}${U.flang == 'en' ? '' : '명'}</small><p>${s.eq.map(esc).join(' · ')}</p></div></li>`).join('')}</ul>
+  <p class="mut sm">${U.flang == 'en' ? 'Bookings that overlap an approved event in the same venue cannot be submitted.' : '같은 공간에 이미 승인된 대관과 시간이 겹치면 제출할 수 없습니다.'}</p></aside></div>`;
+}
+function managePage() {
+  if (!can('manage')) return `<section class="cdb ctr"><h1 class="pt">운영 관리</h1><p class="lock2">${I('lock')}운영진만 볼 수 있는 화면입니다.</p></section>`;
+  const tabs = [['assign', '리뷰어 배정'], ['scores', '점수 집계표'], ['spaces', '공간'], ['log', '열람 기록']];
+  let body = '';
+  if (U.mgr == 'assign') body = `<div class="sc"><table class="t"><thead><tr><th class="l">접수번호</th><th class="l">행사명</th><th class="l">상태</th><th class="l">리뷰어</th><th>완료</th></tr></thead><tbody>${S.apps.slice().sort((x, y) => y.no - x.no).slice(0, 20).map(a => `<tr><td class="l"><a href="#/review/${a.id}">${a.id}</a></td><td class="l">${esc(a.event)}</td><td class="l">${pill(a.status)}</td><td class="l"><span class="avs">${a.reviewers.map(r => av(r, 'xs')).join('')}</span> <button class="lnk" data-assign="${a.id}">배정 바꾸기</button></td><td>${a.doneBy.length} / ${a.reviewers.length}</td></tr>`).join('')}</tbody></table></div><p class="mut sm">최근 20건</p>`;
+  if (U.mgr == 'scores') body = `<div class="sh"><span class="mut">신청서별 리뷰어 점수(100점 환산) 평균과 항목별 평균</span><button class="bt2 sm" data-csv>${I('download')}CSV 내보내기</button></div><div class="sc"><table class="t"><thead><tr>${statsCsv()[0].slice(0, 9).map((h, i) => `<th class="${i < 6 ? 'l' : ''}">${['접수번호', '신청자', '소속', '공간', '대관일', '상태', '리뷰어', '점수 입력', '평균(100)'][i]}</th>`).join('')}</tr></thead><tbody>${statsCsv().slice(1).map(r => `<tr>${r.slice(0, 9).map((v, i) => `<td class="${i < 6 ? 'l' : ''}">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  if (U.mgr == 'spaces') body = `<div class="sc"><table class="t"><thead><tr><th class="l">공간</th><th>수용 인원</th><th class="l">설비</th><th>승인된 대관</th></tr></thead><tbody>${SPACES.map(s => `<tr><td class="l"><b>${s.name}</b></td><td>${s.cap}명</td><td class="l">${s.eq.join(', ')}</td><td>${S.apps.filter(a => a.space == s.id && (a.decision == 'approve' || a.decision == 'cond')).length}건</td></tr>`).join('')}</tbody></table></div>`;
+  if (U.mgr == 'log') body = `<p class="mut">연락처, 점수, 결정, 메일 같은 정보를 볼 때마다 권한 검사 결과가 남습니다. 사용자를 리뷰어로 바꿔 열어 보면 차단 기록이 생깁니다.</p><div class="sc"><table class="t"><thead><tr><th class="l">시각</th><th class="l">사용자</th><th class="l">항목</th><th class="l">신청서</th><th class="l">결과</th></tr></thead><tbody>${S.log.slice(0, 40).map(x => `<tr><td class="l">${dt(x.at)}</td><td class="l">${USR(x.who).name}</td><td class="l">${{ contact: '연락처', score: '점수', review: '신청서 열람', decide: '결정', mail: '결과 메일', stats: '점수 집계', manage: '운영 관리', editComment: '댓글 수정·삭제' }[x.action]}</td><td class="l">${x.app}</td><td class="l">${x.ok ? '<span class="pl approve">허용</span>' : '<span class="pl reject">차단</span>'} <small class="mut">${esc(x.why)}</small></td></tr>`).join('')}</tbody></table></div>`;
+  return `<section class="cdb"><h1 class="pt">운영 관리</h1><div class="tabs2" role="tablist">${tabs.map(([k, v]) => `<button role="tab" aria-selected="${U.mgr == k}" data-mgr="${k}">${v}</button>`).join('')}</div>${body}</section>`;
+}
+function mailPage() {
+  if (!can('mail')) return `<section class="cdb ctr"><h1 class="pt">결과 메일</h1><p class="lock2">${I('lock')}운영진만 볼 수 있는 화면입니다.</p></section>`;
+  const L = S.apps.filter(a => a.decision).sort((x, y) => y.no - x.no), un = L.filter(a => !a.mail || a.mail.decision != a.decision);
+  return `<div class="g2"><section class="cdb"><div class="sh"><h1 class="pt">결과 메일</h1><button class="bt" data-sendall ${un.length ? '' : 'disabled'}>${I('send')}미발송 ${un.length}건 모두 발송</button></div>
+  <div class="sc"><table class="t"><thead><tr><th class="l">접수번호</th><th class="l">신청자</th><th class="l">결정</th><th class="l">받는 사람</th><th class="l">발송</th></tr></thead><tbody>${L.map(a => `<tr><td class="l"><a href="#/review/${a.id}">${a.id}</a></td><td class="l">${esc(a.applicant)}</td><td class="l">${pill(a.decision)}</td><td class="l">${esc(a.email)}</td><td class="l">${a.mail && a.mail.decision == a.decision ? `<span class="mut">${dt(a.mail.at)}</span>` : `<button class="bt2 sm" data-mailone="${a.id}">${I('send')}발송</button>`}</td></tr>`).join('')}</tbody></table></div></section>
+  <section class="cdb"><h2>템플릿</h2><div class="seg" role="tablist">${Object.entries(DEC).map(([k, v]) => `<button role="tab" aria-selected="${U.mtab == k}" data-mtab="${k}" class="${U.mtab == k ? 'on ' + k : ''}">${v}</button>`).join('')}</div>
+  <label class="fl">메일 제목<input id="ms" value="${esc(S.tpl[U.mtab].subject)}"></label><label class="fl">메일 본문<textarea id="mbd" rows="10">${esc(S.tpl[U.mtab].body)}</textarea></label>
+  <div class="vars row"><small>변수</small>${VARS.map(v => `<button data-var2="${v}">{${v}}</button>`).join('')}</div><div class="bts end"><button class="bt" data-tsave>${I('save')}템플릿 저장</button></div>
+  <h3>미리보기 (${L[0] ? L[0].id : '–'})</h3>${L[0] ? (() => { const s = fill(S.tpl[U.mtab].subject, L[0]), b = fill(S.tpl[U.mtab].body, L[0]); return `<div class="mpv"><b>${esc(s.text)}</b><pre>${esc(b.text)}</pre></div>`; })() : ''}</section></div>`;
+}
+
+// ───────── 모달
+function modal() {
+  const m = U.modal, el = $('.mdl'); if (!m) { el.hidden = true; el.innerHTML = ''; return; } el.hidden = false; const a = app(U.sel);
+  if (m == 'hist') el.innerHTML = `<div class="mbx" role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">${a.id} 활동 이력</h2><ul class="hl2">${[...a.history, ...S.comments.filter(c => c.app == a.id).map(c => [c.at, c.by, (c.parent ? '답글: ' : '의견: ') + (c.deleted ? '(삭제됨)' : c.text.slice(0, 40))])].sort((x, y) => x[0] < y[0] ? 1 : -1).map(h => `<li><time>${dt(h[0])}</time><b>${h[1] == 'applicant' ? '신청자' : USR(h[1]).name}</b><span>${esc(h[2])}</span></li>`).join('')}</ul><div class="bts end"><button class="bt" data-mclose>닫기</button></div></div>`;
+  if (m == 'prev') { const p = mailPreview(a.id, U.dec || a.decision || 'approve'); el.innerHTML = `<div class="mbx" role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">메일 미리보기</h2><p class="mut sm">받는 사람: ${can('contact', a) ? esc(p.to) : '운영진만 열람'}</p><div class="mpv"><b>${esc(p.subject)}</b><pre>${esc(p.body)}</pre></div><div class="bts end"><button class="bt" data-mclose>닫기</button></div></div>`; }
+  if (m.startsWith && m.startsWith('assign')) { const id = m.split(':')[1] || a.id, x = app(id); el.innerHTML = `<div class="mbx" role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">${id} 리뷰어 배정</h2><p class="mut sm">운영진은 항상 포함됩니다. 점수나 의견을 남긴 리뷰어를 빼도 기록은 남습니다.</p><div class="asg">${USERS.filter(u => u.role == 'reviewer').map(u => `<label class="ck">${av(u.id)}<input type="checkbox" data-asg="${u.id}" ${x.reviewers.includes(u.id) ? 'checked' : ''}>${u.name}</label>`).join('')}</div><div class="bts end"><button class="bt2" data-mclose>취소</button><button class="bt" data-asgok="${id}">저장</button></div></div>`; }
+  const f = el.querySelector('button.bt,input'); f && f.focus();
+}
+
+// ───────── 그리기와 이벤트
+let R_BUSY = false, R_AGAIN = false;
+function render() {
+  if (R_BUSY) { R_AGAIN = true; return; } R_BUSY = true;
+  try {
+  const r = route()[0] || 'review';
+  document.title = { review: '신청서 리뷰', intake: '신청서 접수', manage: '운영 관리', mail: '결과 메일' }[r] + ' - SpaceReview';
+  header(); $('main').innerHTML = { review: reviewPage, intake: intakePage, manage: managePage, mail: mailPage }[r]?.() || reviewPage(); modal();
+  } finally { R_BUSY = false; }
+  if (R_AGAIN) { R_AGAIN = false; render(); }
+}
+function rerender(keep) { const y = scrollY, s = $('.cms') && $('.cms').scrollTop, d = $('.dsc') && $('.dsc').scrollTop, l = $('.cards') && $('.cards').scrollTop, ae = document.activeElement, sel = ae && ae.id ? '#' + ae.id : ae && ae.dataset && Object.keys(ae.dataset)[0] ? `[data-${Object.keys(ae.dataset)[0].replace(/[A-Z]/g, m => '-' + m.toLowerCase())}="${Object.values(ae.dataset)[0]}"]` : null, pos = ae && ae.selectionStart;
+  render(); scrollTo(0, y); if ($('.cms') && s != null) $('.cms').scrollTop = s; if ($('.dsc') && d != null) $('.dsc').scrollTop = d;
+  if (sel) { try { const n = $(sel); if (n) { n.focus({ preventScroll: true }); if (pos != null && n.setSelectionRange) n.setSelectionRange(pos, pos); } } catch (e) { } } }
+addEventListener('hashchange', () => { U.pop = null; U.modal = null; U.edit = null; U.reply = null; U.dec = null; U.listOpen = false; U.pendHl = null; render(); });
+function act(fn, ok) { try { const r = fn(); if (ok) toast(typeof ok == 'function' ? ok(r) : ok); return r; } catch (x) { if (x.code) { toast(x.message, true); } else { console.error(x); toast('처리하지 못했습니다: ' + x.message, true); } } }
+
+document.addEventListener('mouseup', e => {
+  const fx = e.target.closest && e.target.closest('.fx'); if (!fx) return;
+  const sel = getSelection(); if (!sel.rangeCount || sel.isCollapsed) return;
+  const rg = sel.getRangeAt(0); if (!fx.contains(rg.startContainer) || !fx.contains(rg.endContainer)) { toast('한 항목 안에서만 선택할 수 있습니다', true); return; }
+  const pre = document.createRange(); pre.selectNodeContents(fx); pre.setEnd(rg.startContainer, rg.startOffset); const s = pre.toString().length, txt = rg.toString(), en = s + txt.length;
+  if (!txt.trim()) return;
+  const a = app(U.sel), h = act(() => addHighlight(a.id, fx.dataset.field, s, en, U.hlColor)); sel.removeAllRanges(); if (!h) return;
+  U.pendHl = { app: a.id, id: h.id, text: txt, color: h.color }; U.ctab = 'rv'; rerender(); const c = $('#ct'); c && c.focus(); toast('하이라이트했습니다. 의견을 남겨 주세요');
 });
-render();
-</script>
+document.addEventListener('click', e => {
+  const t2 = e.target.closest('button,a,input,label,select,mark'); if (!t2) { if (U.pop) { U.pop = null; header(); } return; }
+  const d = t2.dataset, a = app(U.sel);
+  if (t2.getAttribute('aria-disabled') == 'true') { e.preventDefault(); return; }
+  if (d.pop) { if ('fclear' in d) { U.q = ''; U.fSpace = ''; U.fSt = ''; U.sort = 'new'; U.page = 1; U.pop = null; rerender(); toast('필터를 초기화했습니다'); return; } U.pop = U.pop == d.pop ? null : d.pop; header(); return; }
+  if (d.who) { S.who = d.who; save(); U.pop = null; U.dec = null; render(); toast(USR(d.who).name + ' 계정으로 바꿨습니다'); return; }
+  if ('reset' in d) { reset(); U.pop = null; U.form = null; U.sel = 'A-2026-0048'; go('#/review'); render(); toast('데모 데이터를 처음 상태로 돌렸습니다'); return; }
+  if ('lang' in d) { U.flang = U.flang == 'ko' ? 'en' : 'ko'; rerender(); return; }
+  if (d.flang) { U.flang = d.flang; rerender(); return; }
+  if (d.page) { U.page = +d.page; rerender(); return; }
+  if ('listtoggle' in d) { U.listOpen = !U.listOpen; rerender(); return; }
+  if (d.zoom) { U.zoom = Math.max(60, Math.min(160, U.zoom + +d.zoom)); rerender(); return; }
+  if ('full' in d) { U.full = !U.full; rerender(); return; }
+  if (d.ctab) { U.ctab = d.ctab; rerender(); return; }
+  if (d.hl) { U.cf = U.cf == d.hl ? '' : d.hl; U.ctab = 'rv'; rerender(); const m = $(`.doc mark[data-hl="${d.hl}"]`); m && m.scrollIntoView({ block: 'nearest' }); return; }
+  if (d.cf != null) { U.cf = U.cf == d.cf ? '' : d.cf; rerender(); return; }
+  if (d.open) { U.open[d.open] = !U.open[d.open]; rerender(); return; }
+  if (d.reply) { U.open[d.reply] = true; U.reply = d.reply; rerender(); $('#rt') && $('#rt').focus(); return; }
+  if ('cancel' in d) { U.reply = null; U.edit = null; rerender(); return; }
+  if (d.rsend) { if (act(() => addComment(a.id, $('#rt').value, null, d.rsend), '답글을 등록했습니다')) { U.reply = null; rerender(); } return; }
+  if (d.edit) { U.edit = d.edit; rerender(); $('#et') && $('#et').focus(); return; }
+  if (d.save) { if (act(() => editComment(d.save, $('#et').value) ?? true, '수정했습니다') !== undefined) { U.edit = null; rerender(); } return; }
+  if (d.del) { act(() => deleteComment(d.del), '삭제했습니다'); rerender(); return; }
+  if (d.like) { act(() => like(d.like)); rerender(); return; }
+  if ('unpend' in d) { U.pendHl = null; rerender(); return; }
+  if (d.hcol) { U.hlColor = d.hcol; rerender(); return; }
+  if (d.fmt) { const ta = $('#ct'), s = ta.selectionStart, en = ta.selectionEnd, v = ta.value, w = d.fmt; ta.value = w == '- ' ? v.slice(0, s) + '- ' + v.slice(s) : v.slice(0, s) + w + v.slice(s, en) + w + v.slice(en); ta.focus(); return; }
+  if ('at' in d) { const ta = $('#ct'); ta.value += (ta.value && !ta.value.endsWith(' ') ? ' ' : '') + '@'; ta.focus(); mention(ta); return; }
+  if (d.mnu) { const ta = $('#ct'); ta.value = ta.value.replace(/@(\S*)$/, '@' + d.mnu + ' '); $('.mn').hidden = true; ta.focus(); return; }
+  if ('send' in d) { sendComment(); return; }
+  if (d.sci) { const i = +d.sci, cur = ((S.scores[a.id] || {})[S.who] || [])[i]; const v = Math.max(0, Math.min(10, (cur ?? 8) + (cur == null ? 0 : +d.d))); act(() => setScore(a.id, i, v)); rerender(); return; }
+  if ('scsave' in d) { const s = myScore(a.id); if (!s || s.some(v => v == null)) { toast('5개 항목 점수를 모두 입력하세요', true); return; } save(); toast(`점수를 제출했습니다 (평균 ${fmt1(avg10(s))}점)`); return; }
+  if ('finish' in d) { act(() => finishReview(a.id), '리뷰를 완료했습니다'); rerender(); return; }
+  if ('assign' in d) { U.modal = 'assign:' + (d.assign || a.id); modal(); return; }
+  if (d.asgok) { act(() => assign(d.asgok, $$('[data-asg]').filter(x => x.checked).map(x => x.dataset.asg)), '리뷰어를 배정했습니다'); U.modal = null; rerender(); return; }
+  if ('hist' in d) { U.modal = 'hist'; modal(); return; }
+  if ('mclose' in d) { U.modal = null; modal(); return; }
+  if (d.dec) { U.dec = d.dec; rerender(); return; }
+  if (d.var) { const ta = $('[data-tbody]'); insertAt(ta, '{' + d.var + '}'); ta.dispatchEvent(new Event('change', { bubbles: true })); return; }
+  if (d.var2) { insertAt($('#mbd'), '{' + d.var2 + '}'); return; }
+  if ('preview' in d) { U.modal = 'prev'; modal(); return; }
+  if ('mail' in d) { const dd = U.dec || a.decision || 'approve'; act(() => { if (a.decision != dd) decide(a.id, dd); return sendMail(a.id); }, m => `${m.to}로 결과 메일을 보냈습니다`); U.dec = null; rerender(); return; }
+  if (d.mailone) { act(() => sendMail(d.mailone), '발송했습니다'); rerender(); return; }
+  if ('sendall' in d) { let n = 0; S.apps.filter(x => x.decision && (!x.mail || x.mail.decision != x.decision)).forEach(x => { try { sendMail(x.id); n++; } catch (e) { } }); rerender(); toast(`${n}건을 발송했습니다`); return; }
+  if (d.mtab) { U.mtab = d.mtab; rerender(); return; }
+  if ('tsave' in d) { act(() => setTpl(U.mtab, $('#ms').value, $('#mbd').value), '템플릿을 저장했습니다'); rerender(); return; }
+  if ('csv' in d) { can('stats'); const rows = statsCsv(), s = rows.map(r => r.map(v => typeof v == 'string' && /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v).join(',')).join('\n'); const x = document.createElement('a'); x.href = URL.createObjectURL(new Blob(['\ufeff' + s], { type: 'text/csv' })); x.download = 'scores.csv'; x.click(); window.__csv = s; toast(`CSV 파일을 만들었습니다 (${rows.length - 1}행)`); return; }
+  if (d.mgr) { U.mgr = d.mgr; rerender(); return; }
+  if ('copy' in d) { const id = nextId(); navigator.clipboard && navigator.clipboard.writeText(id).catch(() => { }); toast(id + ' 복사했습니다'); return; }
+  if ('draft' in d) { S.draft = { ...U.form }; save(); toast(t('saved')); return; }
+  if ('submit' in d) { try { const r = submitApp(U.form); U.form = null; U.ferr = {}; toast(t('done').replace('{id}', r.id)); rerender(); } catch (x) { if (!x.fields) { toast(x.message, true); return; } U.ferr = x.fields; rerender(); toast(t('e')[Object.values(x.fields)[0]].replace('{n}', (SP(U.form.space) || {}).cap || ''), true); const n = $('#f-' + Object.keys(x.fields)[0]); n && n.focus(); } return; }
+});
+function insertAt(ta, s) { const p = ta.selectionStart ?? ta.value.length; ta.value = ta.value.slice(0, p) + s + ta.value.slice(ta.selectionEnd ?? p); ta.focus(); ta.setSelectionRange(p + s.length, p + s.length); }
+function sendComment() {
+  const a = app(U.sel), ta = $('#ct'); const c = act(() => addComment(a.id, ta.value, U.pendHl && U.pendHl.app == a.id ? U.pendHl.id : null), '의견을 등록했습니다'); if (!c) return;
+  U.pendHl = null; U.cf = ''; U.csort = 'new'; rerender(); const n = $('#cm-' + c.id); n && n.scrollIntoView({ block: 'nearest' });
+}
+function mention(ta) {
+  const m = ta.value.slice(0, ta.selectionStart).match(/@(\S*)$/), box = $('.mn'); if (!m) { box.hidden = true; return; }
+  const L = USERS.filter(u => u.name.includes(m[1]) && u.id != S.who).slice(0, 5); box.hidden = !L.length;
+  box.innerHTML = L.map(u => `<button data-mnu="${u.name.replace('운영진 ', '')}">${av(u.id, 'xs')}${u.name}</button>`).join('');
+}
+document.addEventListener('keydown', e => {
+  if (e.target.id == 'ct' && e.key == 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendComment(); }
+  if (e.key == 'Escape') { if (U.modal) { U.modal = null; modal(); } else if (U.pop) { U.pop = null; header(); } else if (U.full) { U.full = false; rerender(); } }
+  if (e.key == 'Enter' && e.target.matches && e.target.matches('mark.hl')) e.target.click();
+});
+document.addEventListener('input', e => {
+  const tg = e.target, d = tg.dataset;
+  if (tg.id == 'q') { U.q = tg.value; U.page = 1; rerender(); }
+  if (tg.id == 'ct') mention(tg);
+  if (d.f) { U.form[d.f] = tg.value; if (U.ferr[d.f]) { delete U.ferr[d.f]; patchErr(d.f); } }
+});
+document.addEventListener('change', e => {
+  const tg = e.target, d = tg.dataset, a = app(U.sel);
+  if ('fsp' in d) { U.fSpace = tg.value; U.page = 1; rerender(); } if ('fst' in d) { U.fSt = tg.value; U.page = 1; rerender(); } if ('fsort' in d) { U.sort = tg.value; rerender(); }
+  if ('csort' in d) { U.csort = tg.value; rerender(); }
+  if (d.sc != null) { const v = tg.value.trim() === '' ? null : +tg.value.replace(',', '.'); if (v == null) return; act(() => setScore(a.id, +d.sc, v)); rerender(); }
+  if ('tsub' in d || 'tbody' in d) { const dd = U.dec || a.decision || 'approve'; act(() => setTpl(dd, $('[data-tsub]').value, $('[data-tbody]').value)); rerender(); }
+  if (d.f == 'space') { U.form.space = tg.value; U.form.equip = []; delete U.ferr.people; rerender(); }
+  if (d.f && d.f != 'space') { const ee = validate(U.form); if (ee[d.f] && U.form[d.f] !== '') { U.ferr[d.f] = ee[d.f]; patchErr(d.f); } }
+  if (d.eq) { const L = U.form.equip; tg.checked ? L.push(d.eq) : L.splice(L.indexOf(d.eq), 1); }
+});
+// 칸을 옮겨 다닐 때 화면 전체를 다시 그리지 않고 그 칸의 오류만 고친다
+function patchErr(k) {
+  const el = $('#f-' + k); if (!el) return; const old = $('#e-' + k); old && old.remove();
+  const v = U.ferr[k]; if (!v) { el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); return; }
+  const sp = SP(U.form.space), s = document.createElement('small'); s.className = 'fe'; s.id = 'e-' + k; s.textContent = t('e')[v].replace('{n}', sp ? sp.cap : '');
+  el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', s.id); (el.closest('label') || el.parentNode).appendChild(s);
+}
+load(); render(); document.body.classList.add('ready');
+</script></body></html>
