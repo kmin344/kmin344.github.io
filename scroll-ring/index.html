@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vennor rings</title>
+<meta name="description" content="A scroll-driven site for fictional made-to-order rings, with a ring maker and live engraving inside the band.">
+<meta property="og:title" content="Vennor rings"><meta property="og:description" content="A scroll-driven site for fictional made-to-order rings, with a ring maker and live engraving inside the band."><meta property="og:type" content="website"><meta property="og:url" content="https://thegrid-labs.com/scroll-ring/"><meta property="og:image" content="https://thegrid-labs.com/demos-thumbs/scroll-ring.jpg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Mulish:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Change these five lines to re-brand the whole page */
+:root{color-scheme:light;--ink:#2c1a35;--ruby:#2c1a35;--deep:#d6cee2;--paper:#fff;--tile:#f1edf5;--mute:#665870;
+--line:#dcd4e4;--serif:"Gilda Display","Iowan Old Style",Georgia,serif;--hw:400;--rd:4px;--rt:50%;--sans:Mulish,"Avenir Next","Segoe UI","Helvetica Neue",sans-serif;--g:clamp(16px,3.65vw,70px)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}html.lenis{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.5 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,figure,blockquote{margin:0}h1,h2,h3,.say,.brand,.nums b{font-family:var(--serif)!important;font-weight:var(--hw)!important}h1,h2,h3{font-weight:400;text-wrap:balance}
+h2{font-size:clamp(38px,4.7vw,90px);line-height:1.04;letter-spacing:-.025em}
+a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+img,video,canvas{display:block;max-width:100%}
+:focus-visible{outline:3px solid #2f55c9;outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 22px;border:0;border-radius:4px;background:#e5def0;color:var(--ink);font:500 16px/1.2 var(--sans);text-align:center;transition:background .25s,color .25s}
+.btn:hover{background:var(--ink);color:#fff}.btn.lime{background:#f2c98a;color:#2c1a35}.btn.white{background:#fff;color:#2c1a35}.btn.lime:hover{background:#ffdca8}.close .btn.lime,.mod .btn{background:#2c1a35!important;color:#fff!important}.close .btn.lime:hover,.mod .btn:hover{background:#573a68!important}.btn.white:hover{background:var(--ink);color:#fff}
+.lab{font:500 16px/1.3 var(--sans);color:var(--mute)}
+.over{font-size:19px;color:#665870;margin-bottom:22px}
+.intro{text-align:center;max-width:1120px;margin:auto;padding:0 var(--g)}
+.intro p:last-child:not(.over){max-width:46em;margin:34px auto 0;font-size:19px}
+.note{font-size:16px;color:var(--mute)}
+.edge{position:absolute;left:0;width:100%;height:clamp(12px,1.5vw,28px);display:block;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:fixed;z-index:50;top:clamp(12px,2.4vw,46px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:14px 18px 14px 22px;border-radius:7px;background:rgba(44,26,53,.95);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);color:#fff;width:max-content;max-width:calc(100vw - 24px)}
+.brand{display:flex;align-items:center;gap:9px;font-size:24px;font-weight:500;letter-spacing:.01em;margin-right:20px}.brand svg{width:26px;height:26px}
+.nav nav{display:flex;align-items:center}.nav nav>div{position:relative}
+.nav nav button,.nav nav a{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 13px;background:none;border:0;border-radius:6px;font-size:17px;font-weight:400;color:#fff;white-space:nowrap}
+.nav nav button:hover,.nav nav a:hover{background:rgba(255,255,255,.14)}
+.nav nav button svg{width:9px;transition:transform .25s}.nav [aria-expanded=true] svg{transform:rotate(180deg)}
+.drop{position:absolute;top:calc(100% + 22px);left:0;display:none;min-width:200px;padding:8px;border-radius:18px;background:var(--deep)}
+[aria-expanded=true]+.drop{display:grid}
+.cta{display:flex;gap:8px;margin-left:14px}.cta .btn{padding:7px 18px}
+#burger{display:none;width:44px;height:44px;margin-left:auto;background:none;border:0;color:#fff;padding:10px}
+@media(max-width:1080px){.nav{width:calc(100vw - 24px);padding:8px 8px 8px 16px}#burger{display:block}.cta{margin-left:auto}.cta .btn:not(.lime){display:none}#burger{margin-left:0}
+.nav nav{display:none;position:absolute;top:calc(100% + 8px);left:0;right:0;flex-direction:column;align-items:stretch;background:var(--deep);border-radius:24px;padding:12px;max-height:70vh;overflow:auto}.nav.open nav{display:flex}
+.drop{position:static;background:none;padding:0 0 8px 12px}.nav nav button{width:100%;justify-content:space-between}}
+@media(max-width:420px){.brand{margin-right:6px;font-size:22px}.cta .btn{padding:7px 16px;font-size:15px}}
+</style>
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="Vennor home"><svg viewBox="0 0 26 26" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M9.500 2h7L19 5l-6 5.500L7 5zM13 9.500a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm0 2.200a5.800 5.800 0 1 0 0 11.600 5.800 5.800 0 0 0 0-11.600z"/></svg>Vennor</a>
+  <nav id="menu" aria-label="Main"><a href="#paths">Reasons</a><a href="#make">Make one</a><a href="#why">How it is made</a><a href="#faq">Questions</a></nav>
+  <div class="cta"><a class="btn lime" href="#make">Make one</a><a class="btn white" href="#contact">Write to us</a></div>
+  <button id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h18M3 16h18"/></svg></button>
+</header>
+
+<main id="top">
+<style>
+.hero{position:relative;height:460vh;height:460svh;background:#d6cee2;color:#2c1a35}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#d6cee2 url(frames/0001.webp) 50% 50%/cover}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.say{position:absolute;left:0;right:0;bottom:clamp(70px,9vh,110px);padding:0 var(--g);text-align:center;font-size:clamp(38px,5vw,96px);line-height:1;letter-spacing:-.012em;font-weight:400;z-index:1;visibility:hidden;text-wrap:balance}
+.stage::after{content:"";position:absolute;inset:62% 0 0;background:linear-gradient(transparent,rgba(214,206,226,0.97) 56%);pointer-events:none;opacity:var(--fd,1)}.hint,.bar{z-index:1}
+.w{display:inline-block;white-space:nowrap}.c{display:inline-block}
+.hint{position:absolute;bottom:34px;left:0;right:0;text-align:center;font-size:17px;color:#2c1a35}
+.bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#2c1a35;transform:scaleX(0);transform-origin:0 0;transition:opacity .5s}
+.hero .edge{bottom:-1px;z-index:2}
+</style>
+<section class="hero" id="hero">
+  <div class="stage"><canvas id="cv" data-halo="#d6cee2" role="img" aria-label="A gold ring turns and comes apart into band, claws and stone, the view passes through the inside of the diamond and arrives at the word always engraved inside the band"></canvas>
+    <h1 class="say">Small enough to lose. Big enough to mean it.</h1>
+    <p class="say">One stone, four claws, a circle of gold</p>
+    <p class="say">and one word nobody else can see.</p>
+    <p class="hint" id="hint">Scroll to look inside</p><div class="bar" id="bar"></div>
+  </div>
+  <svg class="edge" viewBox="0 0 1440 28" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M0 4H226C250 4 258 22 284 22H1156C1182 22 1190 4 1214 4H1440V29H0z"/></svg>
+</section>
+
+<style>
+.logos{padding:clamp(80px,8vw,150px) 0 clamp(70px,6vw,110px)}
+.grid{--n:6;position:relative;margin:clamp(40px,4vw,74px) auto 0;width:min(1560px,100% - 2*var(--g));display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));list-style:none;padding:0}
+.grid li{position:relative;border-left:1px solid #dcd4e4;border-top:1px solid #dcd4e4;padding:18px 16px 26px;text-align:center}
+.grid li::before{content:"";position:absolute;left:-6px;top:-6px;width:11px;height:11px;background:linear-gradient(#ab9db6,#ab9db6) 50%/1px 100% no-repeat,linear-gradient(#ab9db6,#ab9db6) 50%/100% 1px no-repeat}
+.grid img{width:100%;max-width:210px;aspect-ratio:1;margin:0 auto 10px;transition:transform .6s cubic-bezier(.2,.7,.2,1)}.grid li:hover img{transform:rotate(14deg) scale(1.05)}
+.grid b{display:block;font-weight:500;font-size:20px}.grid span{display:block;font-size:16px;line-height:1.35;color:var(--mute)}
+@media(max-width:1100px){.grid{--n:4}}@media(max-width:760px){.grid{--n:2}}
+</style>
+<section class="logos">
+  <div class="intro"><h2>Very few parts, held together by patience</h2></div>
+  <ul class="grid" id="parts"></ul>
+</section>
+
+<style>
+.paths{padding:0 var(--g) clamp(90px,9vw,170px)}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:clamp(40px,5vw,88px)}
+.card{background:var(--tile);border-radius:24px;overflow:hidden;padding:clamp(22px,2.1vw,40px);display:flex;flex-direction:column}
+.card h3{font-size:clamp(24px,1.56vw,30px);line-height:1.2;letter-spacing:-.015em;margin:12px 0}
+.card p{color:#665870;max-width:32em}.card{border-radius:9px}.card img{object-position:50% 50%;width:calc(100% + 2*clamp(22px,2.1vw,40px));max-width:none;aspect-ratio:1.2;object-fit:cover;margin:calc(-1*clamp(22px,2.1vw,40px)) calc(-1*clamp(22px,2.1vw,40px)) 18px}
+.card p:last-of-type{margin-bottom:28px}.card .btn{margin-top:auto;background:var(--ink);color:#fff}.card .btn:hover{background:var(--ruby)}.card .btn{min-height:56px}
+@media(max-width:900px){.three{grid-template-columns:1fr}}
+</style>
+<section class="paths" id="paths">
+  <div class="intro"><h2>There is always a reason</h2><p>You do not have to tell us which. But it helps us choose the stone.</p></div>
+  <div class="three">
+    <article class="card" style="background:#6b3443;color:#fff3ee"><img src="img/set_yes.webp" alt="Gold solitaire ring standing in an open burgundy velvet box" loading="lazy"><h3>The question</h3><p>You have been carrying it in your coat for three weeks.</p><a class="btn pri" href="#make" data-mix='["diamond","round","gold","always"]'>Start from this one</a></article><article class="card" style="background:#d9cdbf;color:#2c1a35"><img src="img/set_years.webp" alt="Two rose gold rings resting on a handwritten letter" loading="lazy"><h3>Twenty-five years</h3><p>Same hand, same ring finger, better jokes.</p><a class="btn pri" href="#make" data-mix='["morganite","oval","rose","still you"]'>Start from this one</a></article><article class="card" style="background:#5d7a70;color:#f4fbf7"><img src="img/set_self.webp" alt="Platinum ring with a green stone beside a pale rose" loading="lazy"><h3>From me, to me</h3><p>Nobody asked. You did not need them to.</p><a class="btn pri" href="#make" data-mix='["emerald","step","platinum","about time"]'>Start from this one</a></article>
+  </div>
+</section>
+
+<style>
+#qimg{object-position:6% 50%}@media(max-width:760px){#qimg{object-position:24% 50%}}
+.calc{padding:0 var(--g) clamp(100px,10vw,190px)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,2.6vw,50px);margin-top:clamp(50px,5vw,90px);align-items:start}
+fieldset{border:0;margin:0 0 clamp(36px,3vw,54px);padding:0;min-width:0}legend{font:var(--hw) clamp(25px,1.8vw,34px)/1.2 var(--serif);padding:0}
+.when{margin:6px 0 18px;color:var(--mute)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}.opts.c3{grid-template-columns:repeat(3,1fr)}
+.opts label{position:relative;display:flex;align-items:center;gap:13px;min-height:74px;padding:10px 14px;background:var(--tile);border-radius:var(--rd);cursor:pointer;font-weight:500;line-height:1.2;transition:background .2s}
+.opts small{display:block;font-weight:400;font-size:15px;line-height:1.25;margin-top:3px;color:var(--mute)}
+.opts input{position:absolute;inset:0;opacity:0;cursor:pointer}.opts i{flex:none;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
+.opts label:hover{background:#e5def0}.opts label:has(:checked){background:#2c1a35;color:#fff}.opts label:has(:checked) small{color:inherit;opacity:.86}.opts label:has(:focus-visible),input[type=range]:focus-visible{outline:3px solid #2f55c9;outline-offset:3px}
+.amt{display:grid;grid-template-columns:1fr auto;gap:0 18px;align-items:center;margin-top:8px}.amt label{font-weight:500}.amt output{color:var(--mute);text-align:right}.amt input{grid-column:1/-1}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;cursor:pointer;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--trk,#dcd4e4)}input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--trk,#dcd4e4)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-11px;border-radius:var(--rt);border:0;background:var(--thb,#2c1a35)}input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:var(--rt);border:0;background:var(--thb,#2c1a35)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:20px 36px}.full{grid-column:1/-1}
+.f label{display:block;font-size:17px}.f input,.f select,.f textarea{width:100%;min-height:46px;padding:6px 0;border:0;border-bottom:1px solid #ab9db6;border-radius:0;background:none;color:inherit;font-size:19px}
+.f input:focus,.f select:focus,.f textarea:focus{outline:0;border-color:currentColor;box-shadow:0 1px 0 currentColor}
+.panel{position:sticky;top:clamp(96px,7.6vw,132px);height:min(calc(100vh - clamp(112px,8.6vw,150px)),980px);min-height:560px;background:#d6cee2 radial-gradient(ellipse at 50% 42%,#f3eef6,#d6cee2 64%);color:#2c1a35;border-radius:9px;display:flex;flex-direction:column;overflow:hidden}
+.view{position:relative;flex:1;min-height:0}.view canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.sum{position:relative;padding:14px clamp(22px,2.2vw,40px) clamp(22px,2vw,36px)}#sm{font:var(--hw) clamp(21px,1.6vw,30px)/1.28 var(--serif);text-wrap:balance;min-height:2.56em}#sn{margin-top:10px;font-size:16px;max-width:40em;min-height:3em;opacity:.86}.sum div{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.sum .btn{min-height:50px}
+.btn.pri{background:#2c1a35!important;color:#fff!important}.btn.pri:hover{background:#573a68!important}.btn.sec{background:rgba(255,255,255,.55)!important;color:#2c1a35!important}.btn.sec:hover{background:#fff!important}
+@media(max-width:900px){.two{grid-template-columns:1fr}.panel{order:-1;top:74px;height:auto;min-height:0;z-index:3;margin:0 calc(-1*var(--g));border-radius:0}.view{flex:none;height:34vh;height:34svh}.sum{padding-bottom:14px;padding-top:8px}#sm{font-size:17px;line-height:1.3;min-height:2.6em}#sn{display:none}.sum div{display:none}}
+@media(max-width:520px){.fields{gap:18px 20px}.opts{gap:8px;grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}.opts.c3{grid-template-columns:1fr 1fr}.opts label{padding:9px 10px;gap:10px}}
+.card p{color:inherit!important;opacity:.9}@media(max-width:900px){.two>.panel{margin-bottom:40px}}
+.mob{display:none}@media(max-width:900px){.mob{display:flex;gap:10px;flex-wrap:wrap}.mob .btn{min-height:52px;flex:1}}
+.gm{flex:none;width:38px;height:34px}.cut{flex:none;width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:1.4}
+@media(min-width:901px){.panel{height:min(calc(100vh - clamp(112px,8.6vw,150px)),1020px)}}.view canvas{object-fit:contain}.ins{position:relative;flex:none;margin:0 clamp(16px,1.6vw,28px);border-radius:8px;overflow:hidden;background:#efeaf4}.ins canvas{display:block;width:100%;height:clamp(110px,17vh,190px);object-fit:cover;object-position:50% 78%}.ins span{position:absolute;left:14px;top:10px;font-size:15px}
+#sm{min-height:1.28em}#sn{min-height:1.5em}
+@media(max-width:900px){.view{height:27vh;height:27svh}.ins canvas{height:84px}.ins span{display:none}#sm{min-height:1.3em}}
+</style>
+<section class="calc" id="make">
+  <div class="intro"><h2>Make the promise</h2><p>Four choices. The last one is the only one that matters, and nobody else will see it.</p></div>
+  <div class="two">
+    <form id="cf" onsubmit="return false">
+      <fieldset><legend>Stone</legend><div class="opts c3" style="margin-top:16px"><label><input type="radio" name="gem" value="diamond" checked><svg class="gm" viewBox="0 0 34 30" aria-hidden="true"><path d="M8 2h18l6 8-15 18L2 10z" fill="#e9edf4"/><path d="M8 2l3.500 8H2zM26 2l-3.500 8H32z" fill="#fff" opacity=".45"/><path d="M11.500 10h11L17 28z" fill="#fff" opacity=".28"/><path d="M8 2h18l-3.500 8h-11z" fill="#fff" opacity=".22"/><path d="M8 2h18l6 8-15 18L2 10z" fill="none" stroke="#a7a3b1" stroke-width="1"/></svg><span>Diamond<small>It only cuts with itself</small></span></label><label><input type="radio" name="gem" value="sapphire" ><svg class="gm" viewBox="0 0 34 30" aria-hidden="true"><path d="M8 2h18l6 8-15 18L2 10z" fill="#2f4fc4"/><path d="M8 2l3.500 8H2zM26 2l-3.500 8H32z" fill="#fff" opacity=".45"/><path d="M11.500 10h11L17 28z" fill="#fff" opacity=".28"/><path d="M8 2h18l-3.500 8h-11z" fill="#fff" opacity=".22"/><path d="M8 2h18l6 8-15 18L2 10z" fill="none" stroke="#2e3c92" stroke-width="1"/></svg><span>Sapphire<small>For keeping your word</small></span></label><label><input type="radio" name="gem" value="emerald" ><svg class="gm" viewBox="0 0 34 30" aria-hidden="true"><path d="M8 2h18l6 8-15 18L2 10z" fill="#1f9b62"/><path d="M8 2l3.500 8H2zM26 2l-3.500 8H32z" fill="#fff" opacity=".45"/><path d="M11.500 10h11L17 28z" fill="#fff" opacity=".28"/><path d="M8 2h18l-3.500 8h-11z" fill="#fff" opacity=".22"/><path d="M8 2h18l6 8-15 18L2 10z" fill="none" stroke="#246e52" stroke-width="1"/></svg><span>Emerald<small>For starting again</small></span></label><label><input type="radio" name="gem" value="ruby" ><svg class="gm" viewBox="0 0 34 30" aria-hidden="true"><path d="M8 2h18l6 8-15 18L2 10z" fill="#c7213f"/><path d="M8 2l3.500 8H2zM26 2l-3.500 8H32z" fill="#fff" opacity=".45"/><path d="M11.500 10h11L17 28z" fill="#fff" opacity=".28"/><path d="M8 2h18l-3.500 8h-11z" fill="#fff" opacity=".22"/><path d="M8 2h18l6 8-15 18L2 10z" fill="none" stroke="#911f3c" stroke-width="1"/></svg><span>Ruby<small>For saying it out loud</small></span></label><label><input type="radio" name="gem" value="aqua" ><svg class="gm" viewBox="0 0 34 30" aria-hidden="true"><path d="M8 2h18l6 8-15 18L2 10z" fill="#8fd6e6"/><path d="M8 2l3.500 8H2zM26 2l-3.500 8H32z" fill="#fff" opacity=".45"/><path d="M11.500 10h11L17 28z" fill="#fff" opacity=".28"/><path d="M8 2h18l-3.500 8h-11z" fill="#fff" opacity=".22"/><path d="M8 2h18l6 8-15 18L2 10z" fill="none" stroke="#6c94a8" stroke-width="1"/></svg><span>Aquamarine<small>For long distances</small></span></label><label><input type="radio" name="gem" value="morganite" ><svg class="gm" viewBox="0 0 34 30" aria-hidden="true"><path d="M8 2h18l6 8-15 18L2 10z" fill="#eeb3ad"/><path d="M8 2l3.500 8H2zM26 2l-3.500 8H32z" fill="#fff" opacity=".45"/><path d="M11.500 10h11L17 28z" fill="#fff" opacity=".28"/><path d="M8 2h18l-3.500 8h-11z" fill="#fff" opacity=".22"/><path d="M8 2h18l6 8-15 18L2 10z" fill="none" stroke="#aa7d83" stroke-width="1"/></svg><span>Morganite<small>For second chances</small></span></label></div></fieldset>
+      <fieldset><legend>Cut</legend><div class="opts c3" style="margin-top:16px"><label><input type="radio" name="cut" value="round" checked><svg class="cut" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="13"/><path d="M17 8l6.400 2.600L26 17l-2.600 6.400L17 26l-6.400-2.600L8 17l2.600-6.400z"/></svg>Round</label><label><input type="radio" name="cut" value="oval" ><svg class="cut" viewBox="0 0 34 34" aria-hidden="true"><ellipse cx="17" cy="17" rx="10.500" ry="14"/><path d="M17 8l5 3 2 6-2 6-5 3-5-3-2-6 2-6z"/></svg>Oval</label><label><input type="radio" name="cut" value="step" ><svg class="cut" viewBox="0 0 34 34" aria-hidden="true"><path d="M10 4h14l4 4v18l-4 4H10l-4-4V8z"/><path d="M12 8.500h10l2 2v13l-2 2H12l-2-2v-13z"/></svg>Emerald cut</label></div></fieldset>
+      <fieldset><legend>Metal</legend><div class="opts c3" style="margin-top:16px"><label><input type="radio" name="metal" value="gold" checked><i style="background:linear-gradient(135deg,#fbe3a8,#d39a3c)"></i>Yellow gold</label><label><input type="radio" name="metal" value="rose"><i style="background:linear-gradient(135deg,#fbd3bf,#cf8463)"></i>Rose gold</label><label><input type="radio" name="metal" value="platinum"><i style="background:linear-gradient(135deg,#fff,#a9adb5)"></i>Platinum</label></div></fieldset>
+      <fieldset style="margin-bottom:26px"><legend>Inside the band</legend><p class="when">Up to eighteen letters, where only one person will find them</p><div class="f"><label for="en">What should it say?</label><input id="en" maxlength="18" autocomplete="off" value="always"></div></fieldset>
+      <div class="mob"><a class="btn pri" href="#contact">Ask about this ring</a><button type="button" class="btn copy">Copy the details</button></div>
+    </form>
+    <div class="panel"><div class="view"><canvas id="pv" width="900" height="1000" role="img" aria-label="Your ring, in the stone, cut and metal you chose"></canvas></div><div class="ins"><canvas id="iv" width="1000" height="560" role="img" aria-label="The words engraved inside the band"></canvas></div>
+      <div class="sum"><p id="sm" role="status"></p><p id="sn"></p><div><a class="btn pri" href="#contact">Ask about this ring</a><button type="button" class="btn sec copy">Copy the details</button></div></div></div>
+  </div>
+</section>
+
+<style>
+.why{padding-bottom:clamp(90px,9vw,170px)}
+.steps{display:grid;grid-template-columns:1fr 1fr;margin-top:clamp(60px,6vw,120px);padding-right:calc(var(--g)/2)}
+.step{min-height:86vh;display:flex;flex-direction:column;justify-content:center;padding:0 clamp(24px,7vw,150px) 0 calc(var(--g) + clamp(0px,7.8vw,150px));position:relative}
+.step h3{font-size:clamp(26px,2.5vw,48px);font-weight:400;line-height:1.14;letter-spacing:-.015em;margin-bottom:.8em}
+.step p{font-size:clamp(24px,2.45vw,47px);line-height:1.22;letter-spacing:-.012em}
+.pin{position:sticky;top:3.5vh;height:93vh}
+.pin .frame{position:absolute;inset:0;background:#0a0705;border-radius:9px;overflow:hidden}
+.pin video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}.pin video.on{opacity:1}
+@media(max-width:800px){.steps{display:flex;flex-direction:column;padding:0}.steps>div:last-child{display:contents}.pin{order:-1;top:82px;height:42vh;margin:0 16px;z-index:2}.step{min-height:58vh;padding:0 var(--g)}.pin::before{content:"";position:absolute;inset:-84px -16px -14px;background:#fff}}
+</style>
+<section class="why" id="why">
+  <div class="intro"><h2>Made after you decide</h2><p>Nothing is waiting in a drawer. We begin when you tell us what it should say.</p></div>
+  <div class="steps" id="steps">
+    <div>
+      <article class="step"><h3>The stone goes down</h3><p>It is lowered until all four claws touch at once. Then each one is folded over the edge with a few grams of pressure.</p></article>
+      <article class="step"><h3>The word goes in</h3><p>One letter at a time, along the inside, with a tool the width of a hair. There is no undo, so we read it back to you first.</p></article>
+      <article class="step"><h3>We turn it under a lamp</h3><p>If any side looks tired, the stone comes out and goes in again. It has to be alive from everywhere.</p></article>
+      <article class="step"><h3>Then it is yours</h3><p>Any of six stones. They all mean something to somebody, and you get to decide what.</p></article>
+      </div>
+    <div><div class="pin"><div class="frame" id="frame">
+      <video muted loop playsinline preload="metadata" src="clips/1.mp4" aria-label="A diamond being lowered into four gold claws"></video>
+      <video muted loop playsinline preload="metadata" src="clips/2.mp4" aria-label="The word always appearing letter by letter inside the band"></video>
+      <video muted loop playsinline preload="metadata" src="clips/3.mp4" aria-label="The ring turning slowly in the light"></video>
+      <video muted loop playsinline preload="metadata" src="clips/4.mp4" aria-label="The stone changing between six colours"></video>
+      </div></div></div>
+  </div>
+</section>
+
+<style>
+.turn{padding:0 var(--g) clamp(90px,9vw,170px)}.turn>div:last-child{position:relative;margin-top:clamp(30px,3vw,56px);border-radius:9px;background:#2c1a35 radial-gradient(ellipse at 50% 44%,#6d4f80,#2c1a35 68%);color:#fff;overflow:hidden;height:min(78vh,56vw);min-height:560px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}.turn>div:last-child:active{cursor:grabbing}
+.turn canvas{position:absolute;inset:0;width:100%;height:78%;object-fit:contain}.turn h3{position:absolute;left:var(--g);right:var(--g);bottom:clamp(74px,6.4vw,110px);text-align:center;font-size:clamp(26px,2.9vw,54px);line-height:1.15}.turn input{position:absolute;left:50%;bottom:20px;width:min(420px,70vw);transform:translateX(-50%);--trk:rgba(255,255,255,.35);--thb:#f2c98a}
+</style>
+<section class="turn" id="turn"><div class="intro"><h2>Every side of it</h2><p>One ring, thirty-two faces on the rim alone. Turn it slowly.</p></div><div id="tb"><canvas id="tc" width="1200" height="1050" role="img" aria-label="The ring turning in the light"></canvas><h3 id="tt" role="status"></h3><input type="range" id="tr" min="0" max="359" value="20" aria-label="Turn the ring"></div></section>
+
+<style>
+.plat{padding-bottom:clamp(90px,10vw,190px)}
+.ctl{display:flex;gap:12px;flex-wrap:wrap;padding:0 var(--g);margin:clamp(44px,5vw,90px) 0 clamp(26px,2.5vw,48px);align-items:center}
+.tab{background:none;border:1px solid #ab9db6;color:#665870}.tab:hover{background:var(--tile);color:var(--ink)}.tab[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.arrows{margin-left:auto;display:flex;gap:10px}.arrows .btn{width:58px;min-height:56px;padding:0}.arrows svg{width:10px}.arrows .btn:disabled{opacity:.4;pointer-events:none}
+.rail{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:var(--g);padding:0 var(--g);scrollbar-width:none}.rail::-webkit-scrollbar{display:none}
+.mod{flex:0 0 min(30.2vw,580px);height:clamp(520px,42vw,760px);scroll-snap-align:start;border-radius:20px;overflow:hidden;position:relative;padding:clamp(26px,3.1vw,60px);display:flex;flex-direction:column;transition:flex-basis .7s cubic-bezier(.6,0,.1,1);cursor:pointer;background:#dcd4e4}
+.mod:nth-child(2n+1){background:var(--deep);color:#2c1a35}
+.mod.on{flex-basis:min(46.4vw,900px);color:#fff;cursor:auto}
+.mod img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}.mod.on img{opacity:1}
+.mod::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(30,14,40,.88),rgba(30,14,40,.5) 42%,rgba(30,14,40,0) 78%);opacity:0;transition:opacity .6s}.mod::after{background:linear-gradient(var(--ov) 26%,transparent 62%)!important}.mod.on::after{opacity:1}.mod{background:var(--ov)!important;color:var(--mt)!important}
+.mod>*:not(img){position:relative;z-index:1}
+.mod h3{font-size:clamp(28px,2.4vw,46px);line-height:1.17;letter-spacing:-.015em;margin:0 0 20px;max-width:13em}
+.mod p{font-size:19px;max-width:34em;display:none}.mod.on p{display:block}.mod .btn{margin-top:auto;align-self:flex-end;min-width:170px;min-height:52px;display:none;color:var(--ink)}.mod.on .btn{display:inline-flex}
+@media(max-width:800px){.mod,.mod.on{flex-basis:84vw;height:560px}.arrows{margin-left:0}}
+</style>
+<section class="plat" id="platform">
+  <div class="intro"><h2>Look closer</h2></div>
+  <div class="ctl"><div id="tabs" role="tablist" aria-label="Details" style="display:flex;gap:12px;flex-wrap:wrap"></div><div class="arrows"><button class="btn" id="prev" type="button" aria-label="Previous detail"><svg viewBox="0 0 8 12"><path d="M7 1L2 6l5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button><button class="btn" id="next" type="button" aria-label="Next detail"><svg viewBox="0 0 8 12"><path d="M1 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button></div></div>
+  <div class="rail" id="rail" tabindex="0" aria-label="Detail cards"></div>
+</section>
+
+<style>
+.nums{--n:5}.nums li{text-align:left;padding:26px 22px 40px}.nums b{font-size:clamp(40px,4.2vw,80px);font-weight:400;line-height:1;letter-spacing:-.03em;white-space:nowrap}.nums small{font-size:.42em;letter-spacing:0;margin-left:.16em}.nums span{margin-top:14px;font-size:18px}@media(max-width:1100px){.nums{--n:3}}@media(max-width:760px){.nums{--n:2}}
+.quote{position:relative;margin-top:clamp(40px,5vw,90px);min-height:min(100vh,1000px);display:grid;align-items:center;justify-items:end;color:#fff;background:#7a5c8c;overflow:hidden}
+.quote>img{position:absolute;inset:-12% 0;width:100%;height:124%;object-fit:cover}.quote::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,2,4,.2),rgba(10,2,4,.62));z-index:1}
+.quote div{position:relative;z-index:2;padding:120px var(--g) 140px;width:min(100%,790px)}.quote h2{font-size:clamp(36px,4vw,76px)}.quote p{margin-top:26px;max-width:30em;font-size:20px;color:#f4eee8}
+.quote .edge{z-index:2;bottom:-1px}
+@media(max-width:760px){.quote{align-items:end}.quote::before{background:linear-gradient(transparent 30%,rgba(10,2,4,.92) 68%)}.quote div{padding-bottom:70px}}
+</style>
+<section id="built">
+  <div class="intro"><h2>In numbers</h2></div>
+  <ul class="grid nums"><li><b>12<small></small></b><span>Small stones on the shoulders</span></li><li><b>1.8<small>mm</small></b><span>Width of the band</span></li><li><b>18<small></small></b><span>Letters you can have inside</span></li><li><b>6<small>wk</small></b><span>From your word to your hand</span></li><li><b>1<small></small></b><span>Made at a time</span></li></ul><p class="note" style="text-align:center;padding:24px var(--g) 0">Sample figures for a fictional product.</p>
+  <div class="quote"><img src="img/bg_night.webp" alt="" loading="lazy" id="qimg"><div><h2>They will not remember the price.</h2><p>They will remember where you were standing, and that your voice went strange.</p></div>
+  <svg class="edge" viewBox="0 0 1440 28" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M0 28V22H226C250 22 258 4 284 4H1156C1182 4 1190 22 1214 22H1440V29H0z"/></svg></div>
+</section>
+
+<style>
+.talk{padding:clamp(80px,8vw,150px) var(--g)}
+.talk .two{margin:0;align-items:stretch}.talk h2{font-size:clamp(34px,3.4vw,64px)}.talk .two>div:first-child p{margin-top:24px;max-width:30em;font-size:19px}
+.talk form{background:var(--tile);border-radius:20px;padding:clamp(24px,2.8vw,54px)}.talk form .btn{width:100%;min-height:58px;margin-top:28px;background:var(--ruby);color:#fff}.talk form .btn{background:#2c1a35!important;color:#fff!important}.talk form .btn:hover{background:#573a68!important}
+.talk output{display:block;margin-top:16px;font-size:18px}.talk textarea{resize:vertical;min-height:84px}
+.faq{padding:0 var(--g) clamp(90px,9vw,170px);display:grid;grid-template-columns:.94fr 1fr;gap:32px}
+.faq h2{font-size:clamp(32px,2.5vw,48px)}.faq>div:first-child p{margin-top:28px;max-width:30em}
+#ft{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:28px}
+.faq details{border-bottom:1px solid var(--line)}.faq summary{list-style:none;display:flex;justify-content:space-between;gap:20px;align-items:center;min-height:78px;padding:16px 0;font-size:clamp(20px,1.5vw,28px);line-height:1.25;letter-spacing:-.01em;cursor:pointer}.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";flex:none;width:22px;height:22px;background:linear-gradient(var(--ink),var(--ink)) 50%/1.5px 100% no-repeat,linear-gradient(var(--ink),var(--ink)) 50%/100% 1.5px no-repeat;transition:transform .3s}.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{padding:0 40px 28px 0;max-width:38em;color:#665870;font-size:18px}
+@media(max-width:900px){.faq{grid-template-columns:1fr}}
+</style>
+<section class="talk" id="contact"><div class="two">
+  <div><h2>Write to us first</h2><p>Tell us about the person, or the day. We answer by hand, and we are good at keeping secrets.</p></div>
+  <form id="tf"><div class="fields"><div class="f"><label for="tn">Name</label><input id="tn" autocomplete="name"></div><div class="f"><label for="te">Email</label><input id="te" type="email" required autocomplete="email"></div><div class="f full"><label for="th">Your ring</label><input id="th" ></div><div class="f full"><label for="tq">Is there a date we should know about?</label><textarea id="tq"></textarea></div></div><button class="btn">Send quietly</button><output></output></form>
+</div></section>
+
+<section class="faq" id="faq"><div><h2>Questions</h2><p>If yours is not here, ask it in the form above.</p></div><div><div id="ft" role="tablist" aria-label="Question topics"></div><div id="fl"></div></div></section>
+
+<style>
+.end{position:relative;background:var(--deep);color:#2c1a35;overflow:hidden}.end>.edge{top:-1px}
+.close{position:relative;text-align:center;padding:clamp(130px,13vw,250px) var(--g) clamp(110px,10vw,190px)}.close h2{max-width:10em;margin:auto}.close .btn{margin-top:54px;min-height:58px;padding:0 48px}
+.close svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.close h2,.close .btn{position:relative}#sweep{animation:sw 60s linear infinite}@keyframes sw{to{transform:rotate(360deg)}}
+.foot{position:relative;padding:0 var(--g) 34px;display:grid;grid-template-columns:2.4fr 1fr 1fr 1.4fr;gap:40px 24px}.foot .brand{color:#2c1a35;font-size:32px;margin:0}.foot .brand svg{width:34px;height:34px}
+.foot h3{font:500 17px var(--sans);color:#4d3c58;margin-bottom:14px}.foot li a{display:inline-flex;min-height:36px;align-items:center;font-size:18px}.foot li a:hover{color:#2c1a35}.foot ul{list-style:none;margin:0;padding:0}
+.legal{grid-column:1/-1;margin-top:clamp(40px,6vw,110px);font-size:16px;color:#4d3c58}
+@media(max-width:800px){.foot{grid-template-columns:1fr 1fr}.foot>a{grid-column:1/-1}}
+</style>
+<footer class="end">
+  <svg class="edge" viewBox="0 0 1440 28" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M0 0H1440V4H1214C1190 4 1182 22 1156 22H284C258 22 250 4 226 4H0z"/></svg>
+  <div class="close">
+    <h2>What would yours say?</h2><a class="btn lime" href="#make">Make one</a></div>
+  <div class="foot"><a class="brand" href="#top"><svg viewBox="0 0 26 26" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M9.500 2h7L19 5l-6 5.500L7 5zM13 9.500a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm0 2.200a5.800 5.800 0 1 0 0 11.600 5.800 5.800 0 0 0 0-11.600z"/></svg>Vennor</a><div><h3>Vennor</h3><ul><li><a href="#paths">Reasons</a></li><li><a href="#make">Make one</a></li><li><a href="#built">In numbers</a></li></ul></div><div><h3>The ring</h3><ul><li><a href="#why">How it is made</a></li><li><a href="#turn">Every side of it</a></li><li><a href="#faq">Questions</a></li></ul></div><div><h3>Reach us</h3><ul><li><a href="#contact">Write to us</a></li></ul></div>
+    <p class="legal">Vennor is a fictional brand. This is a portfolio demo by <a href="/work.html" style="text-decoration:underline;text-underline-offset:3px">THE GRID LABS</a>. Products and figures are invented, and images are computer renderings. Real stones vary in colour and sparkle.</p></div>
+</footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const G=window.gsap; if(G&&window.ScrollTrigger)G.registerPlugin(ScrollTrigger);
+
+/* ---------- smooth scroll ---------- */
+let lenis=null;
+if(G&&window.Lenis&&!calm){lenis=new Lenis({lerp:.11});lenis.on('scroll',ScrollTrigger.update);G.ticker.add(t=>lenis.raf(t*1000));G.ticker.lagSmoothing(0)}
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const t=$(a.getAttribute('href'));if(!t)return;e.preventDefault();$('#nav').classList.remove('open');$('#burger').setAttribute('aria-expanded','false');shut();
+  const o={offset:t.id==='top'?0:/contact/.test(t.id)?-20:-130};lenis?lenis.scrollTo(t,o):scrollTo({top:t.getBoundingClientRect().top+scrollY+o.offset,behavior:'auto'})});
+
+/* ---------- nav ---------- */
+const tg=$$('#menu button');const shut=x=>tg.forEach(b=>b!==x&&b.setAttribute('aria-expanded','false'));
+tg.forEach(b=>b.onclick=()=>{shut(b);b.setAttribute('aria-expanded',b.getAttribute('aria-expanded')!=='true')});
+document.addEventListener('click',e=>{if(!e.target.closest('#menu'))shut()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){shut();$('#nav').classList.remove('open');$('#burger').setAttribute('aria-expanded','false')}});
+$('#burger').onclick=e=>{e.currentTarget.setAttribute('aria-expanded',$('#nav').classList.toggle('open'))};
+
+/* ---------- hero: frame sequence on a 2D canvas ---------- */
+const N=172,cv=$('#cv'),cx=cv.getContext('2d'),imgs=Array(N),st={f:0};
+const small=innerWidth<800,step=small?2:1;let shown=-1,loaded=0,total=0;
+// on tall screens the exploded view is drawn smaller so more of it fits: [frame, 0..1]
+const WIDE=innerWidth/innerHeight>1.5,FX=WIDE?[[0, 0], [172, 0]]:innerWidth<innerHeight?[[0, 0.6], [24, 1], [44, 1], [56, 2], [82, 2], [96, 0.6], [104, 0], [130, 0.5], [148, 0.9], [172, 1]]:[[0, 0], [172, 0]];
+const shrink=f=>{for(let i=1;i<FX.length;i++)if(f<=FX[i][0]){const[a,b]=FX[i-1],[c,d]=FX[i];return b+(d-b)*(f-a)/(c-a)}return 0};
+function near(f){for(let d=0;d<N;d++){const a=imgs[f-d],b=imgs[f+d];if(a&&a.ok)return f-d;if(b&&b.ok)return f+d}return -1}
+function draw(force){const i=near(Math.round(st.f));if(i<0||(i===shown&&!force))return;shown=i;const im=imgs[i],W=cv.width,H=cv.height,nw=im.naturalWidth,nh=im.naturalHeight,full=Math.max(W/nw,H/nh),tight=Math.min(full,Math.max(W*(W<H?1.32:.9)/nw,H*.42/nh)),k=shrink(i),s=k>1?tight+(W*1.02/nw-tight)*(k-1):full+(tight-full)*k,w=nw*s,h=nh*s,x=(W-w)/2,y0=(H-h)/2*(1+(W<H?-.12:.95)*Math.min(1,k)),y=W<H&&i<24?Math.min(y0,H*.045)+(y0-Math.min(y0,H*.045))*i/24:y0;
+  if(h<H-1){cx.fillStyle='#d6cee2';cx.fillRect(0,0,W,H)}cx.drawImage(im,x,y,w,h);
+  if(h<H-1)for(const[a,b]of(W>H?[]:[[y,y+h*.10],[y+h,y+h*.90]])){const g=cx.createLinearGradient(0,a,0,b);g.addColorStop(0,'#d6cee2');g.addColorStop(1,'rgba(214,206,226,0)');cx.fillStyle=g;cx.fillRect(0,Math.min(a,b)-1,W,Math.abs(b-a)+2)}
+  if(0)for(const[a,b]of[[x,x+w*.08],[x+w,x+w*.92]]){const g=cx.createLinearGradient(a,0,b,0);g.addColorStop(0,'#d6cee2');g.addColorStop(1,'rgba(214,206,226,0)');cx.fillStyle=g;cx.fillRect(Math.min(a,b)-1,0,Math.abs(b-a)+2,H)}
+  labels(i,x,y,w,h,W);cv.parentNode.style.setProperty('--fd',Math.max(0,Math.min(1,i<118?(100-i)/8:(i-134)/8)))}
+/* part names, placed from the 3D scene's own coordinates */
+const CALL={"n":["Gold band","Engraving","Shoulder stones","Seat","Rail","Four claws","Crown","Pavilion"],"f":{"62":[[0.2729,0.1543],[0.0863,0.5491],[0.6217,0.3269],[0.6917,0.4557],[0.7312,0.5615],[0.8339,0.3971],[0.9342,0.5582],[0.9035,0.4123]],"63":[[0.269,0.1552],[0.0827,0.5489],[0.621,0.3273],[0.6905,0.4557],[0.7299,0.5612],[0.8323,0.3974],[0.9324,0.5581],[0.9018,0.4126]],"64":[[0.2673,0.1557],[0.0813,0.5482],[0.6203,0.3275],[0.6897,0.4557],[0.729,0.561],[0.8312,0.3975],[0.9313,0.5581],[0.9007,0.4128]],"65":[[0.2677,0.1562],[0.0821,0.5472],[0.6204,0.3277],[0.6897,0.4557],[0.7289,0.5608],[0.8309,0.3977],[0.931,0.5581],[0.9005,0.4131]],"66":[[0.2702,0.1572],[0.0856,0.5459],[0.6216,0.3281],[0.6906,0.4557],[0.7297,0.5605],[0.8314,0.398],[0.9315,0.5582],[0.901,0.4136]],"67":[[0.2743,0.1585],[0.0907,0.5445],[0.6237,0.3288],[0.6924,0.4558],[0.7313,0.5602],[0.8327,0.3985],[0.9325,0.5583],[0.9022,0.4142]],"68":[[0.2794,0.1601],[0.0971,0.5431],[0.6265,0.3295],[0.6948,0.456],[0.7335,0.5599],[0.8345,0.3991],[0.9341,0.5584],[0.9039,0.4149]],"69":[[0.2852,0.1619],[0.1043,0.5416],[0.6298,0.3304],[0.6978,0.4562],[0.7363,0.5597],[0.8368,0.3998],[0.9362,0.5586],[0.906,0.4157]],"70":[[0.2914,0.1637],[0.1119,0.5401],[0.6335,0.3314],[0.7011,0.4565],[0.7394,0.5595],[0.8395,0.4006],[0.9386,0.5588],[0.9085,0.4166]],"71":[[0.2976,0.1655],[0.1196,0.5387],[0.6374,0.3324],[0.7045,0.4569],[0.7426,0.5593],[0.8423,0.4014],[0.9412,0.5591],[0.9113,0.4175]],"72":[[0.3037,0.1673],[0.1269,0.5373],[0.6413,0.3333],[0.7081,0.4572],[0.746,0.5593],[0.8453,0.4022],[0.944,0.5596],[0.9142,0.4185]],"73":[[0.3093,0.1688],[0.1337,0.536],[0.645,0.3342],[0.7115,0.4577],[0.7492,0.5594],[0.8483,0.403],[0.9469,0.5601],[0.9173,0.4194]],"74":[[0.3143,0.17],[0.1396,0.5349],[0.6484,0.335],[0.7146,0.4581],[0.7523,0.5596],[0.8512,0.4038],[0.9499,0.5608],[0.9203,0.4204]],"75":[[0.3183,0.1709],[0.1442,0.5338],[0.6513,0.3356],[0.7174,0.4586],[0.7551,0.5599],[0.8539,0.4046],[0.9528,0.5617],[0.9232,0.4213]],"76":[[0.3211,0.1714],[0.1474,0.5329],[0.6536,0.3361],[0.7197,0.4591],[0.7573,0.5605],[0.8563,0.4053],[0.9555,0.5627],[0.9259,0.4222]],"77":[[0.3225,0.1713],[0.1488,0.5322],[0.6552,0.3364],[0.7214,0.4596],[0.759,0.5612],[0.8583,0.4059],[0.9581,0.5639],[0.9284,0.423]],"78":[[0.3223,0.1706],[0.1481,0.5315],[0.6558,0.3364],[0.7222,0.4601],[0.76,0.5621],[0.8598,0.4064],[0.9604,0.5653],[0.9306,0.4238]],"79":[[0.3201,0.1692],[0.145,0.531],[0.6553,0.3361],[0.7221,0.4605],[0.7602,0.5632],[0.8607,0.4068],[0.9624,0.567],[0.9324,0.4245]],"80":[[0.3156,0.167],[0.1391,0.5306],[0.6535,0.3354],[0.7209,0.461],[0.7593,0.5646],[0.8608,0.407],[0.9639,0.569],[0.9336,0.425]],"81":[[0.3086,0.1638],[0.13,0.5304],[0.6502,0.3343],[0.7183,0.4614],[0.7572,0.5663],[0.86,0.407],[0.9649,0.5712],[0.9343,0.4255]],"82":[[0.2985,0.1595],[0.1173,0.5302],[0.6451,0.3327],[0.7142,0.4617],[0.7537,0.5683],[0.8581,0.4068],[0.9653,0.5739],[0.9342,0.4257]],"83":[[0.285,0.1539],[0.1003,0.5301],[0.6378,0.3305],[0.7083,0.462],[0.7485,0.5706],[0.8549,0.4064],[0.9648,0.5769],[0.9332,0.4259]],"84":[[0.2674,0.1468],[0.0784,0.5301],[0.6281,0.3276],[0.7001,0.4622],[0.7413,0.5734],[0.8502,0.4056],[0.9635,0.5805],[0.9312,0.4258]],"85":[[0.2413,0.1366],[0.0463,0.5302],[0.6132,0.3233],[0.6874,0.4623],[0.73,0.5771],[0.8423,0.4043],[0.9603,0.5853],[0.927,0.4253]],"86":[[0.2027,0.1218],[-0.0009,0.5303],[0.5906,0.317],[0.668,0.4622],[0.7124,0.5822],[0.8295,0.4023],[0.9543,0.5919],[0.9198,0.4245]],"87":[[0.151,0.1021],[-0.0633,0.5299],[0.5595,0.3084],[0.6409,0.4619],[0.6878,0.5887],[0.8112,0.3994],[0.9451,0.6005],[0.9088,0.4232]]}};
+function labels(i,x,y,w,h,W){const p=CALL.f[i],r=W/cv.clientWidth;if(!p||cv.clientWidth<900)return;const a=Math.min(1,(i-61)/5,(86-i)/5);cx.globalAlpha=Math.max(0,a);cx.strokeStyle='rgba(44,26,53,0.6)';cx.fillStyle='#2c1a35';cx.lineWidth=r;cx.font=`500 ${17*r}px Mulish,sans-serif`;cx.textAlign='center';
+  p.forEach(([u,v],k)=>{const X=x+u*w,Y=y+v*h,up=![1, 3, 5, 7].includes(k),L=(up?-1:1)*[50, 60, 60, 74, 52, 44, 40, 60][k]*r;cx.beginPath();cx.moveTo(X,Y);cx.lineTo(X,Y+L);cx.stroke();cx.beginPath();cx.arc(X,Y,2.6*r,0,7);cx.fill();{const ty=Y+L+(up?-9:21)*r;cx.save();cx.lineJoin='round';cx.lineWidth=6*r;cx.globalAlpha*=.8;cx.strokeStyle=cx.canvas.dataset.halo;cx.strokeText(CALL.n[k],X,ty);cx.restore();cx.fillText(CALL.n[k],X,ty)}});cx.globalAlpha=1}
+function size(){const r=Math.min(devicePixelRatio||1,2);cv.width=Math.round(cv.clientWidth*r);cv.height=Math.round(cv.clientHeight*r);draw(true)}
+new ResizeObserver(size).observe(cv);
+// coarse to fine, so scrubbing works long before every frame has arrived
+const order=[],seen=new Set();for(const s of[16,8,4,2,1]){if(s<step)break;for(let i=0;i<N;i+=s)if(!seen.has(i)){seen.add(i);order.push(i)}}
+total=order.length;
+function pull(){const i=order.shift();if(i===undefined)return;const im=new Image();im.decoding='async';const done=ok=>{im.ok=ok;loaded++;$('#bar').style.transform=`scaleX(${loaded/total})`;if(loaded===total)$('#bar').style.opacity=0;if(ok&&Math.abs(i-st.f)<17)draw(true);pull()};
+  im.onload=()=>done(true);im.onerror=()=>done(false);imgs[i]=im;im.src=`frames/${String(i+1).padStart(4,'0')}.webp`}
+for(let k=0;k<6;k++)pull();
+
+/* split text into words and characters, keeping it readable for screen readers */
+function split(el){const t=el.textContent;el.setAttribute('aria-label',t);if(el.tagName==='P')el.setAttribute('role','text');el.innerHTML='';const out=[];t.split(' ').forEach((w,i)=>{if(i)el.append(' ');const s=document.createElement('span');s.className='w';s.ariaHidden='true';for(const ch of w){const c=document.createElement('span');c.className='c';c.textContent=ch;s.append(c);out.push(c)}el.append(s)});return out}
+
+if(G&&window.ScrollTrigger){
+  const LIME='#2c1a35';
+  const tl=G.timeline({defaults:{ease:'none'},scrollTrigger:{trigger:'#hero',start:'top top',end:'bottom bottom',scrub:calm?true:.5}});
+  tl.to(st,{f:N-1,duration:100,onUpdate:()=>draw()},0).to('#hint',{opacity:0,duration:3},1);
+  [[3, 18], [35, 50], [84, 999]].forEach(([a,b],k)=>{const el=$$('.say')[k],cs=split(el);tl.set(el,{visibility:'visible'},a);
+    tl.fromTo(cs,{opacity:0},{opacity:1,duration:1.2,stagger:{amount:11}},a).fromTo(cs,{color:LIME},{color:'#2c1a35',duration:3,stagger:{amount:11}},a+1.2);
+    if(b<900)tl.to(cs,{opacity:0,duration:1.2,stagger:{amount:4}},b).set(el,{visibility:'hidden'},b+5.4)});
+  /* step copy: grey, then lime, then ink */
+  $$('.step').forEach(s=>{const cs=[...split(s.querySelector('h3')),...split(s.querySelector('p'))];
+    G.timeline({scrollTrigger:{trigger:s,start:innerWidth>800?'top 62%':'top 88%',end:innerWidth>800?'center 46%':'center 74%',scrub:calm?true:.4}}).fromTo(cs,{color:'#ab9db6'},{keyframes:[{color:'#573a68',duration:.5},{color:'#2c1a35',duration:1}],ease:'none',stagger:{amount:3}})});
+  G.fromTo('#qimg',{yPercent:-6},{yPercent:6,ease:'none',scrollTrigger:{trigger:'.quote',scrub:true}});
+}else{$('.say').style.visibility='visible'}
+
+/* ---------- notched shapes ---------- */
+const cut=(w,h,{t,l})=>{const r=9,d=clampN(w*.032,14,30);let p=`M${r} 0`;
+  if(t)p+=`H${t[0]} q${d*.5} 0 ${d*.8} ${d*.55} t${d*.8} ${d*.55} H${t[1]-d*1.6} q${d*.5} 0 ${d*.8} ${-d*.55} t${d*.8} ${-d*.55}`;
+  p+=`H${w-r} Q${w} 0 ${w} ${r} V${h-r} Q${w} ${h} ${w-r} ${h} H${r} Q0 ${h} 0 ${h-r}`;
+  if(l)p+=`V${l[1]} q0 ${-d*.5} ${d*.5} ${-d*.9} t${d*.5} ${-d*.9} V${l[0]+d*1.8} q0 ${-d*.5} ${-d*.5} ${-d*.9} t${-d*.5} ${-d*.9}`;
+  return p+`V${r} Q0 0 ${r} 0Z`};
+const clampN=(v,a,b)=>Math.min(b,Math.max(a,v));
+const setCut=(el,o)=>{el.style.clipPath=`path("${cut(el.clientWidth,el.clientHeight,o)}")`};
+const pn=$('.panel');const drawPanel=()=>{const w=pn.clientWidth,h=pn.clientHeight;setCut(pn,{t:w>420?[w*.48,w*.93]:null,l:[h*.36,h*.60]})};
+new ResizeObserver(drawPanel).observe(pn);
+
+/* ---------- pinned videos ---------- */
+const fr=$('#frame'),vids=$$('#frame video'),pos={y:.2};let cur=-1,inView=false;
+const drawFrame=()=>{const w=fr.clientWidth,h=fr.clientHeight;innerWidth>800?setCut(fr,{l:[h*pos.y,h*(pos.y+.42)]}):fr.style.clipPath='none'};
+new ResizeObserver(drawFrame).observe(fr);
+const play=()=>vids.forEach((v,i)=>{if(i===cur&&inView&&!calm)v.play().catch(()=>{});else v.pause()});
+function go(i){if(i===cur)return;cur=i;vids.forEach((v,k)=>v.classList.toggle('on',k===i));play();const y=.08+i*.14;G&&!calm?G.to(pos,{y,duration:.9,ease:'power3.inOut',onUpdate:drawFrame}):(pos.y=y,drawFrame())}
+go(0);
+const ios=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&go($$('.step').indexOf(e.target))),{rootMargin:'-50% 0px -49% 0px'});$$('.step').forEach(s=>ios.observe(s));
+new IntersectionObserver(([e])=>{inView=e.isIntersecting;play()}).observe(fr);
+
+/* ---------- parts ---------- */
+$('#parts').innerHTML=[["stone", "The stone", "Chosen by eye, next to a window"], ["crown", "Crown", "The top, where light goes in"], ["pavilion", "Pavilion", "The underside, which sends it back"], ["claws", "Claws", "Four, so you see more stone than metal"], ["claw", "Pair of claws", "Bent by hand over the edge"], ["rails", "Rails", "Two thin rings that keep the claws true"], ["seat", "Seat", "Where the setting meets the band"], ["shoulder", "Shoulder stones", "Six on each side, getting smaller"], ["small", "Small stone", "Cut the same way as the big one"], ["beads", "Beads", "Gold pushed up to hold each stone"], ["band", "Band", "Rounded inside, so you forget it is there"], ["letters", "Letters", "Cut last, once you are sure"]].map(p=>`<li><img src="img/part_${p[0]}.webp" alt="" loading="lazy"><b>${p[1]}</b><span>${p[2]}</span></li>`).join('');
+
+/* ---------- make the promise ---------- */
+{
+const go=m=>document.addEventListener('click',e=>{const a=e.target.closest('[data-mix]');if(a)m(JSON.parse(a.dataset.mix))});
+const setR=(n,v)=>{const i=$(`#cf input[name=${n}][value="${v}"]`);if(i)i.checked=true},getR=n=>$(`#cf input[name=${n}]:checked`).value;
+const copyText=async(b,t)=>{let ok=true;try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(_){ok=false}a.remove()}const o=b.dataset.o||(b.dataset.o=b.textContent);b.textContent=ok?'Copied':'Copy did not work';setTimeout(()=>b.textContent=o,1800)};
+const say=(el,t)=>{if(el.textContent===t)return;el.textContent=t;if(!calm)el.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:700,easing:'cubic-bezier(.2,.7,.2,1)'})};
+const loadImg=s=>new Promise((y,x)=>{const i=new Image();i.onload=()=>y(i);i.onerror=x;i.src='img/'+s+'.webp'});
+
+const GEM={"diamond": ["Diamond", "It only cuts with itself", null], "sapphire": ["Sapphire", "For keeping your word", "#3458e0"], "emerald": ["Emerald", "For starting again", "#2fbf7c"], "ruby": ["Ruby", "For saying it out loud", "#ee2f55"], "aqua": ["Aquamarine", "For long distances", "#9fe6f4"], "morganite": ["Morganite", "For second chances", "#ffb9b2"]},DMAX=2.2,ENG=[[-3.6,0.1972,0.5375,0.2065,0.4924],[-3.48,0.2058,0.5504,0.2149,0.5051],[-3.36,0.2146,0.5629,0.2233,0.5173],[-3.24,0.2235,0.575,0.2319,0.5292],[-3.12,0.2326,0.5866,0.2407,0.5406],[-3.0,0.2418,0.5978,0.2496,0.5516],[-2.88,0.2511,0.6086,0.2586,0.5622],[-2.76,0.2606,0.6189,0.2678,0.5723],[-2.64,0.2701,0.6289,0.277,0.5821],[-2.52,0.2798,0.6383,0.2864,0.5914],[-2.4,0.2896,0.6474,0.2959,0.6003],[-2.28,0.2995,0.656,0.3055,0.6088],[-2.16,0.3095,0.6642,0.3152,0.6168],[-2.04,0.3196,0.6719,0.325,0.6244],[-1.92,0.3298,0.6792,0.3348,0.6316],[-1.8,0.3401,0.6861,0.3448,0.6384],[-1.68,0.3504,0.6925,0.3548,0.6447],[-1.56,0.3608,0.6985,0.3649,0.6506],[-1.44,0.3712,0.704,0.375,0.656],[-1.32,0.3818,0.7091,0.3852,0.661],[-1.2,0.3923,0.7137,0.3955,0.6656],[-1.08,0.403,0.718,0.4058,0.6697],[-0.96,0.4136,0.7217,0.4162,0.6735],[-0.84,0.4244,0.7251,0.4266,0.6767],[-0.72,0.4351,0.7279,0.437,0.6796],[-0.6,0.4459,0.7304,0.4474,0.682],[-0.48,0.4567,0.7324,0.4579,0.6839],[-0.36,0.4675,0.7339,0.4684,0.6855],[-0.24,0.4783,0.735,0.4789,0.6866],[-0.12,0.4892,0.7357,0.4895,0.6872],[0.0,0.5,0.7359,0.5,0.6874],[0.12,0.5108,0.7357,0.5105,0.6872],[0.24,0.5217,0.735,0.5211,0.6866],[0.36,0.5325,0.7339,0.5316,0.6855],[0.48,0.5433,0.7324,0.5421,0.6839],[0.6,0.5541,0.7304,0.5526,0.682],[0.72,0.5649,0.7279,0.563,0.6796],[0.84,0.5756,0.7251,0.5734,0.6767],[0.96,0.5864,0.7217,0.5838,0.6735],[1.08,0.597,0.718,0.5942,0.6697],[1.2,0.6077,0.7137,0.6045,0.6656],[1.32,0.6182,0.7091,0.6148,0.661],[1.44,0.6288,0.704,0.625,0.656],[1.56,0.6392,0.6985,0.6351,0.6506],[1.68,0.6496,0.6925,0.6452,0.6447],[1.8,0.6599,0.6861,0.6552,0.6384],[1.92,0.6702,0.6792,0.6652,0.6316],[2.04,0.6804,0.6719,0.675,0.6244],[2.16,0.6905,0.6642,0.6848,0.6168],[2.28,0.7005,0.656,0.6945,0.6088],[2.4,0.7104,0.6474,0.7041,0.6003],[2.52,0.7202,0.6383,0.7136,0.5914],[2.64,0.7299,0.6289,0.723,0.5821],[2.76,0.7394,0.6189,0.7322,0.5723],[2.88,0.7489,0.6086,0.7414,0.5622],[3.0,0.7582,0.5978,0.7504,0.5516],[3.12,0.7674,0.5866,0.7593,0.5406],[3.24,0.7765,0.575,0.7681,0.5292],[3.36,0.7854,0.5629,0.7767,0.5173],[3.48,0.7942,0.5504,0.7851,0.5051],[3.6,0.8028,0.5375,0.7935,0.4924]],CUTN={round:'round',oval:'oval',step:'emerald cut'},METN={gold:'yellow gold',rose:'rose gold',platinum:'platinum'};
+const lin=v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4,srgb=v=>255*(v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055),LIN=Float32Array.from({length:256},(_,i)=>lin(i)),OUT=Uint8ClampedArray.from({length:4096},(_,i)=>srgb(i/4095));
+const pv=$('#pv'),px=pv.getContext('2d'),W=900,H=1000,bd=document.createElement('canvas');bd.width=W;bd.height=H;const bx=bd.getContext('2d',{willReadFrequently:true}),cache={};
+async function pix(n){if(!cache[n]){const i=await loadImg(n);bx.clearRect(0,0,W,H);bx.drawImage(i,0,0,W,H);cache[n]=bx.getImageData(0,0,W,H)}return cache[n]}
+let hue=[1,1,1],goal=[1,1,1],raf=0,B=null,K=null;
+/* a coloured stone soaks up more light the longer the path through it */
+function paint(){if(!B||!K)return;const o=new ImageData(new Uint8ClampedArray(B.data),W,H),d=o.data,k=K.data,T=hue.map(c=>{const t=new Float32Array(256),l=Math.log(Math.max(.004,c));for(let i=0;i<256;i++)t[i]=Math.exp(l*i/255*DMAX);return t});
+  if(hue.some(c=>c<.995))for(let j=0;j<d.length;j+=4){const q=k[j+3];if(q)for(let i=0;i<3;i++)d[j+i]=OUT[(LIN[d[j+i]]*T[i][q]*4095)|0]}px.putImageData(o,0,0)}
+function ease(){let far=0;hue=hue.map((v,i)=>{const e=goal[i]-v;far=Math.max(far,Math.abs(e));return v+e*.2});if(far<.004){hue=goal;raf=0}else raf=requestAnimationFrame(ease);paint()}
+/* the words follow the curve of the band; the points come from the 3D scene */
+const iv=$('#iv'),ix=iv.getContext('2d');
+function at(s){const u=Math.max(0,Math.min(59.999,(s+3.6)/7.2*60)),i=Math.floor(u),f=u-i,a=ENG[i],b=ENG[i+1],m=j=>a[j]+(b[j]-a[j])*f,h=.12;return{x:m(1)*1000,y:m(2)*560,tx:(b[1]-a[1])*1000/h,ty:(b[2]-a[2])*560/h,ux:(m(3)-m(1))*2000,uy:(m(4)-m(2))*1120}}
+async function inside(){let im;try{im=await loadImg('ins_'+getR('metal'))}catch(e){return}ix.setTransform(1,0,0,1,0,0);ix.clearRect(0,0,1000,560);ix.drawImage(im,0,0,1000,560);const t=$('#en').value;if(!t.trim()||!ENG.length)return;ix.font='100px "Gilda Display",Georgia,serif';let z=.0070,w=[...t].map(c=>ix.measureText(c).width*z),tot=w.reduce((a,b)=>a+b,0);if(tot>6.2){z*=6.2/tot;w=w.map(v=>v*6.2/tot);tot=6.2}
+  let s=-tot/2;ix.textAlign='center';ix.textBaseline='middle';for(const pass of[[1.2,'rgba(255,248,230,.75)'],[0,'#4a2a12']]){s=-tot/2;ix.fillStyle=pass[1];[...t].forEach((c,i)=>{const p=at(s+w[i]/2);s+=w[i];ix.setTransform(p.tx*z,p.ty*z,-p.ux*z,-p.uy*z,p.x,p.y+pass[0]);ix.fillText(c,0,0)})}ix.setTransform(1,0,0,1,0,0)}
+const LINES={diamond:'Hard to scratch, and so are you two.',sapphire:'You said you would, and you did.',emerald:'Not the first time. The right time.',ruby:'You never were good at being subtle.',aqua:'For every airport goodbye.',morganite:'Because you both tried again.'};
+const desc=()=>{const e=$('#en').value.trim();return`${CUTN[getR('cut')]} ${GEM[getR('gem')][0].toLowerCase()}, ${METN[getR('metal')]}${e?`, “${e}” inside`:', nothing inside'}`};
+async function make(){const g=getR('gem'),c=getR('cut'),m=getR('metal'),d=desc();say($('#sm'),LINES[g]);$('#sn').textContent=d[0].toUpperCase()+d.slice(1)+'.';$('#th').value=d;goal=GEM[g][2]?[1,3,5].map(i=>lin(parseInt(GEM[g][2].slice(i,i+2),16))):[1,1,1];inside();
+  let b,k;try{[b,k]=await Promise.all([pix(`cfg_${c}_${m}`),pix(`cfg_${c}_k`)])}catch(e){return}if(c!==getR('cut')||m!==getR('metal'))return;const fresh=!B;B=b;K=k;if(fresh||calm){hue=goal;paint()}else{cancelAnimationFrame(raf);raf=requestAnimationFrame(ease)}}
+$('#cf').addEventListener('input',make);go(q=>{setR('gem',q[0]);setR('cut',q[1]);setR('metal',q[2]);$('#en').value=q[3];make()});$$('.copy').forEach(b=>b.onclick=()=>copyText(b,desc()));make();document.fonts&&document.fonts.load('40px "Gilda Display"').then(inside);
+
+/* ---------- every side of it ---------- */
+const TN=36,tc=$('#tc'),cxx=tc.getContext('2d'),ti=[],tr=$('#tr'),tb=$('#tb'),DAYS=['The day it is easy','The day it rains on the tent','The day one of you is wrong','The day nobody says much','The day you laugh in a hospital corridor','The day you find it by the sink'];let ang=20,vel=.12,down=null,rt2=0,shownA=-1;
+function ring(){const v=((ang%360)+360)%360/10,i=Math.floor(v)%TN,f=v-Math.floor(v),a=ti[i],b=ti[(i+1)%TN];if(!a)return;cxx.clearRect(0,0,1200,1050);cxx.globalAlpha=1;cxx.drawImage(a,0,0,1200,1050);if(b&&f>.5){cxx.clearRect(0,0,1200,1050);cxx.drawImage(b,0,0,1200,1050)}
+  const n=Math.floor(((ang%360)+360)%360/60);say($('#tt'),DAYS[n]);tr.value=((ang%360)+360)%360}
+function spin(){if(!down){ang+=vel;vel+=((calm?0:.12)-vel)*.03}if(Math.abs(ang-shownA)>.4){shownA=ang;ring()}rt2=requestAnimationFrame(spin)}
+tb.addEventListener('pointerdown',e=>{if(e.target===tr)return;down=[e.clientX,ang];tb.setPointerCapture(e.pointerId)});tb.addEventListener('pointermove',e=>{if(!down)return;const n=down[1]+(e.clientX-down[0])*.45;vel=Math.max(-5,Math.min(5,n-ang));ang=n});for(const n of['pointerup','pointercancel'])tb.addEventListener(n,()=>down=null);
+tr.addEventListener('input',()=>{ang=+tr.value;vel=0;ring()});
+let asked=false;new IntersectionObserver(([e])=>{cancelAnimationFrame(rt2);if(!e.isIntersecting)return;if(!asked){asked=true;const o=[...Array(TN).keys()],nx=()=>{const i=o.shift();if(i===undefined)return;loadImg('turn_'+String(i).padStart(2,'0')).then(m=>{ti[i]=m;shownA=-1;nx()},nx)};for(let k=0;k<4;k++)nx()}rt2=requestAnimationFrame(spin)},{rootMargin:'700px'}).observe(tb);
+}
+
+$('#tf').onsubmit=e=>{e.preventDefault();e.target.querySelector('output').textContent="This is a demo form, so nothing was sent or saved."};
+
+/* ---------- carousel ---------- */
+const mods=[["Stone", "Light with nowhere to hide", "Fifty-odd flat faces, each one a small mirror. Move your hand and they take turns.", "car_stone"], ["Claws", "Holding on without showing off", "Thin enough to miss, strong enough for a garden, a gym and a toddler.", "car_claw"], ["Shoulders", "They get smaller on the way down", "Twelve little stones that make your finger look like it is arriving somewhere.", "car_side"], ["Inside", "The part that touches you", "It wears very slowly on this side. In fifty years you should still be able to read it.", "car_word"]];
+$('#rail').innerHTML=mods.map(m=>`<article class="mod"><img src="img/${m[3]}.webp" alt="" loading="lazy"><h3>${m[1]}</h3><p>${m[2]}</p><a class="btn white" href="#make">Make one</a></article>`).join('');
+$('#tabs').innerHTML=mods.map(m=>`<button class="btn tab" role="tab" type="button">${m[0]}</button>`).join('');
+[["#bab4d6", "#2c1a35"], ["#ecd0c6", "#2c1a35"], ["#cedad6", "#2c1a35"], ["#eedcbc", "#2c1a35"]].forEach((c,i)=>{$$('.mod')[i].style.setProperty('--ov',c[0]);$$('.mod')[i].style.setProperty('--mt',c[1])});
+const cards=$$('.mod'),tabs=$$('#tabs .tab'),rail=$('#rail');let at=0;
+function pick(i,move=true){at=clampN(i,0,cards.length-1);cards.forEach((c,k)=>c.classList.toggle('on',k===at));tabs.forEach((t,k)=>t.setAttribute('aria-selected',k===at));$('#prev').disabled=at===0;$('#next').disabled=at===cards.length-1;
+  if(move){const g=parseFloat(getComputedStyle(rail).paddingLeft),small=innerWidth<=800,w=small?cards[0].offsetWidth:Math.min(innerWidth*.302,580);rail.scrollTo({left:at*(w+20),behavior:calm?'auto':'smooth'})}}
+cards.forEach((c,i)=>c.addEventListener('click',()=>i!==at&&pick(i)));tabs.forEach((t,i)=>t.onclick=()=>pick(i));$('#prev').onclick=()=>pick(at-1);$('#next').onclick=()=>pick(at+1);
+rail.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();pick(at+1)}if(e.key==='ArrowLeft'){e.preventDefault();pick(at-1)}});
+let rt;rail.addEventListener('scroll',()=>{if(innerWidth>800)return;clearTimeout(rt);rt=setTimeout(()=>pick(Math.round(rail.scrollLeft/(cards[0].offsetWidth+20)),false),120)},{passive:true});pick(0,false);
+
+/* ---------- questions ---------- */
+const qa={"Choosing": [["How do I find the size in secret?", "Borrow a ring they wear on that finger and press it into a bar of soap. Send us a photo next to a coin."], ["Does it have to be a diamond?", "No. Sapphire and ruby are nearly as tough. Emerald and morganite need a little more care."], ["Can I change my mind about the word?", "Until the day we cut it, yes. We always ask once more."]], "Stones": [["Are these mined or grown?", "Both are planned, and the listing will say which. Grown stones are the same material and cost less."], ["Will I get papers?", "Each main stone is planned to come with a report from an independent laboratory."]], "Wearing it": [["Can I wear it every day?", "Yes. Take it off for weights, clay and swimming in the sea."], ["What if a stone comes loose?", "If you hear it tick next to your ear, stop wearing it and send it to us."], ["How do I clean it?", "Warm water, a drop of dish soap and an old soft toothbrush."]], "Ordering": [["When can I order?", "Not yet. Leave your email and you will hear when we open."], ["What does it cost?", "It will depend on the stone. Prices are announced at launch."]]};
+$('#ft').innerHTML=Object.keys(qa).map(k=>`<button class="btn tab" role="tab" type="button" data-k="${k}">${k.replace('_',' ')}</button>`).join('');
+const faq=k=>{$$('#ft .tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===k));$('#fl').innerHTML=qa[k].map(([q,a],i)=>`<details ${i?'':'open'}><summary>${q}</summary><p>${a}</p></details>`).join('');window.ScrollTrigger&&ScrollTrigger.refresh()};
+$$('#ft .tab').forEach(b=>b.onclick=()=>faq(b.dataset.k));faq("Choosing");
+document.fonts?.ready.then(()=>window.ScrollTrigger&&ScrollTrigger.refresh());
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Emmerlow table lamp</title>
+<meta name="description" content="A scroll-driven site for a fictional table lamp, with a room you can relight and notes hidden in the dark.">
+<meta property="og:title" content="Emmerlow table lamp"><meta property="og:description" content="A scroll-driven site for a fictional table lamp, with a room you can relight and notes hidden in the dark."><meta property="og:type" content="website"><meta property="og:url" content="https://thegrid-labs.com/scroll-lamp/"><meta property="og:image" content="https://thegrid-labs.com/demos-thumbs/scroll-lamp.jpg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Change these five lines to re-brand the whole page */
+:root{color-scheme:light;--ink:#2b2a4e;--ruby:#2b2a4e;--deep:#2b2a4e;--paper:#fff;--tile:#26254a;--mute:#b9b3c9;
+--line:#45426f;--serif:Outfit,"Avenir Next","Segoe UI",sans-serif;--hw:300;--rd:14px;--rt:50%;--sans:Outfit,"Avenir Next","Segoe UI","Helvetica Neue",sans-serif;--g:clamp(16px,3.65vw,70px)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}html.lenis{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.5 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,figure,blockquote{margin:0}h1,h2,h3,.say,.brand,.nums b{font-family:var(--serif)!important;font-weight:var(--hw)!important}h1,h2,h3{font-weight:400;text-wrap:balance}
+h2{font-size:clamp(38px,4.7vw,90px);line-height:1.04;letter-spacing:-.025em}
+a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+img,video,canvas{display:block;max-width:100%}
+:focus-visible{outline:3px solid #2f55c9;outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 22px;border:0;border-radius:26px;background:#34325f;color:var(--ink);font:500 16px/1.2 var(--sans);text-align:center;transition:background .25s,color .25s}
+.btn:hover{background:var(--ink);color:#fff}.btn.lime{background:#ffb765;color:#2a1a0c}.btn.white{background:#f6ecdd;color:#2a2440}.btn.lime:hover{background:#ffcd90}.close .btn.lime,.mod .btn{background:#ffb765!important;color:#2a1a0c!important}.close .btn.lime:hover,.mod .btn:hover{background:#ffcd90!important}.btn.white:hover{background:var(--ink);color:#fff}
+.lab{font:500 16px/1.3 var(--sans);color:var(--mute)}
+.over{font-size:19px;color:#b9b3c9;margin-bottom:22px}
+.intro{text-align:center;max-width:1120px;margin:auto;padding:0 var(--g)}
+.intro p:last-child:not(.over){max-width:46em;margin:34px auto 0;font-size:19px}
+.note{font-size:16px;color:var(--mute)}
+.edge{position:absolute;left:0;width:100%;height:clamp(12px,1.5vw,28px);display:block;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:fixed;z-index:50;top:clamp(12px,2.4vw,46px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:14px 18px 14px 22px;border-radius:29px;background:rgba(18,17,38,.94);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);color:#fff;width:max-content;max-width:calc(100vw - 24px)}
+.brand{display:flex;align-items:center;gap:9px;font-size:24px;font-weight:500;letter-spacing:.01em;margin-right:20px}.brand svg{width:26px;height:26px}
+.nav nav{display:flex;align-items:center}.nav nav>div{position:relative}
+.nav nav button,.nav nav a{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 13px;background:none;border:0;border-radius:6px;font-size:17px;font-weight:400;color:#fff;white-space:nowrap}
+.nav nav button:hover,.nav nav a:hover{background:rgba(255,255,255,.14)}
+.nav nav button svg{width:9px;transition:transform .25s}.nav [aria-expanded=true] svg{transform:rotate(180deg)}
+.drop{position:absolute;top:calc(100% + 22px);left:0;display:none;min-width:200px;padding:8px;border-radius:18px;background:var(--deep)}
+[aria-expanded=true]+.drop{display:grid}
+.cta{display:flex;gap:8px;margin-left:14px}.cta .btn{padding:7px 18px}
+#burger{display:none;width:44px;height:44px;margin-left:auto;background:none;border:0;color:#fff;padding:10px}
+@media(max-width:1080px){.nav{width:calc(100vw - 24px);padding:8px 8px 8px 16px}#burger{display:block}.cta{margin-left:auto}.cta .btn:not(.lime){display:none}#burger{margin-left:0}
+.nav nav{display:none;position:absolute;top:calc(100% + 8px);left:0;right:0;flex-direction:column;align-items:stretch;background:var(--deep);border-radius:24px;padding:12px;max-height:70vh;overflow:auto}.nav.open nav{display:flex}
+.drop{position:static;background:none;padding:0 0 8px 12px}.nav nav button{width:100%;justify-content:space-between}}
+@media(max-width:420px){.brand{margin-right:6px;font-size:22px}.cta .btn{padding:7px 16px;font-size:15px}}
+</style>
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="Emmerlow home"><svg viewBox="0 0 26 26" aria-hidden="true"><path fill="currentColor" d="M13 2.500c6.600 0 10.500 4.200 10.500 9.500h-21C2.500 6.700 6.400 2.500 13 2.500zM12 13.500h2v7h-2zM8 21.500h10v2.500H8z"/></svg>Emmerlow</a>
+  <nav id="menu" aria-label="Main"><a href="#paths">Evenings</a><a href="#set">Set yours</a><a href="#why">The light</a><a href="#faq">Questions</a></nav>
+  <div class="cta"><a class="btn lime" href="#set">Set yours</a><a class="btn white" href="#contact">Ask about one</a></div>
+  <button id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h18M3 16h18"/></svg></button>
+</header>
+
+<main id="top">
+<style>
+.hero{position:relative;height:460vh;height:460svh;background:#2b2a4e;color:#f6ecdd}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#2b2a4e url(frames/0001.webp) 50% 50%/cover}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.say{position:absolute;left:0;right:0;bottom:clamp(70px,9vh,110px);padding:0 var(--g);text-align:center;font-size:clamp(38px,5vw,96px);line-height:1;letter-spacing:-.02em;font-weight:400;z-index:1;visibility:hidden;text-wrap:balance}
+.stage::after{content:"";position:absolute;inset:62% 0 0;background:linear-gradient(transparent,rgba(43,42,78,0.97) 56%);pointer-events:none;opacity:var(--fd,1)}.hint,.bar{z-index:1}
+.w{display:inline-block;white-space:nowrap}.c{display:inline-block}
+.hint{position:absolute;bottom:34px;left:0;right:0;text-align:center;font-size:17px;color:#f6ecdd}
+.bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#ffb765;transform:scaleX(0);transform-origin:0 0;transition:opacity .5s}
+.hero .edge{bottom:-1px;z-index:2}
+</style>
+<section class="hero" id="hero">
+  <div class="stage"><canvas id="cv" data-halo="#2b2a4e" role="img" aria-label="A glass lamp switches on in the dark, comes apart into dome, diffuser, light board, stem and stone, the view passes through warm light and returns to the glowing lamp"></canvas>
+    <h1 class="say">The day is over. Come and sit down.</h1>
+    <p class="say">Glass, brass, stone and a small sun</p>
+    <p class="say">left on until everyone is home.</p>
+    <p class="hint" id="hint">Scroll to switch it on</p><div class="bar" id="bar"></div>
+  </div>
+  <svg class="edge" viewBox="0 0 1440 28" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M0 4H226C250 4 258 22 284 22H1156C1182 22 1190 4 1214 4H1440V29H0z"/></svg>
+</section>
+
+<style>
+.logos{padding:clamp(80px,8vw,150px) 0 clamp(70px,6vw,110px)}
+.grid{--n:6;position:relative;margin:clamp(40px,4vw,74px) auto 0;width:min(1560px,100% - 2*var(--g));display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));list-style:none;padding:0}
+.grid li{position:relative;border-left:1px solid #45426f;border-top:1px solid #45426f;padding:18px 16px 26px;text-align:center}
+.grid li::before{content:"";position:absolute;left:-6px;top:-6px;width:11px;height:11px;background:linear-gradient(#77729c,#77729c) 50%/1px 100% no-repeat,linear-gradient(#77729c,#77729c) 50%/100% 1px no-repeat}
+.grid img{width:100%;max-width:210px;aspect-ratio:1;margin:0 auto 10px;transition:transform .6s cubic-bezier(.2,.7,.2,1)}.grid li:hover img{transform:rotate(14deg) scale(1.05)}
+.grid b{display:block;font-weight:500;font-size:20px}.grid span{display:block;font-size:16px;line-height:1.35;color:var(--mute)}
+@media(max-width:1100px){.grid{--n:4}}@media(max-width:760px){.grid{--n:2}}
+</style>
+<section class="logos">
+  <div class="intro"><h2>Twelve parts that stay out of the way</h2></div>
+  <ul class="grid" id="parts"></ul>
+</section>
+
+<style>
+.paths{padding:0 var(--g) clamp(90px,9vw,170px)}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:clamp(40px,5vw,88px)}
+.card{background:var(--tile);border-radius:24px;overflow:hidden;padding:clamp(22px,2.1vw,40px);display:flex;flex-direction:column}
+.card h3{font-size:clamp(24px,1.56vw,30px);line-height:1.2;letter-spacing:-.015em;margin:12px 0}
+.card p{color:#b9b3c9;max-width:32em}.card{border-radius:9px}.card img{object-position:50% 50%;width:calc(100% + 2*clamp(22px,2.1vw,40px));max-width:none;aspect-ratio:1.2;object-fit:cover;margin:calc(-1*clamp(22px,2.1vw,40px)) calc(-1*clamp(22px,2.1vw,40px)) 18px}
+.card p:last-of-type{margin-bottom:28px}.card .btn{margin-top:auto;background:var(--ink);color:#fff}.card .btn:hover{background:var(--ruby)}.card .btn{min-height:56px}
+@media(max-width:900px){.three{grid-template-columns:1fr}}
+</style>
+<section class="paths" id="paths">
+  <div class="intro"><h2>Three kinds of evening</h2><p>You probably had one of these this week.</p></div>
+  <div class="three">
+    <article class="card" style="background:#4a4038;color:#f6ecdd"><img src="img/set_chapter.webp" alt="Milk glass lamp beside a stack of books and a cup" loading="lazy"><h3>One more chapter</h3><p>You said that an hour ago. Your tea has gone cold.</p><a class="btn pri" href="#set" data-mix='[58,58,2300,"opal"]'>Start from this one</a></article><article class="card" style="background:#4d2624;color:#f6ecdd"><img src="img/set_dinner.webp" alt="Rose glass lamp beside two glasses of red wine" loading="lazy"><h3>Dinner that ran late</h3><p>Nobody has reached for their coat yet.</p><a class="btn pri" href="#set" data-mix='[48,50,2200,"rose"]'>Start from this one</a></article><article class="card" style="background:#33426a;color:#f6ecdd"><img src="img/set_rain.webp" alt="Amber glass lamp against a blue rainy evening" loading="lazy"><h3>Rain since four</h3><p>Nowhere to be, and the window is doing the talking.</p><a class="btn pri" href="#set" data-mix='[34,46,2000,"amber"]'>Start from this one</a></article>
+  </div>
+</section>
+
+<style>
+#qimg{object-position:8% 50%}@media(max-width:760px){#qimg{object-position:14% 50%}}
+.calc{padding:0 var(--g) clamp(100px,10vw,190px)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,2.6vw,50px);margin-top:clamp(50px,5vw,90px);align-items:start}
+fieldset{border:0;margin:0 0 clamp(36px,3vw,54px);padding:0;min-width:0}legend{font:var(--hw) clamp(25px,1.8vw,34px)/1.2 var(--serif);padding:0}
+.when{margin:6px 0 18px;color:var(--mute)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}.opts.c3{grid-template-columns:repeat(3,1fr)}
+.opts label{position:relative;display:flex;align-items:center;gap:13px;min-height:74px;padding:10px 14px;background:var(--tile);border-radius:var(--rd);cursor:pointer;font-weight:500;line-height:1.2;transition:background .2s}
+.opts small{display:block;font-weight:400;font-size:15px;line-height:1.25;margin-top:3px;color:var(--mute)}
+.opts input{position:absolute;inset:0;opacity:0;cursor:pointer}.opts i{flex:none;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
+.opts label:hover{background:#34325f}.opts label:has(:checked){background:#ffb765;color:#2a1a0c}.opts label:has(:checked) small{color:inherit;opacity:.86}.opts label:has(:focus-visible),input[type=range]:focus-visible{outline:3px solid #9db8ff;outline-offset:3px}
+.amt{display:grid;grid-template-columns:1fr auto;gap:0 18px;align-items:center;margin-top:8px}.amt label{font-weight:500}.amt output{color:var(--mute);text-align:right}.amt input{grid-column:1/-1}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;cursor:pointer;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--trk,#45426f)}input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--trk,#45426f)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-11px;border-radius:var(--rt);border:0;background:var(--thb,#ffb765)}input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:var(--rt);border:0;background:var(--thb,#ffb765)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:20px 36px}.full{grid-column:1/-1}
+.f label{display:block;font-size:17px}.f input,.f select,.f textarea{width:100%;min-height:46px;padding:6px 0;border:0;border-bottom:1px solid #77729c;border-radius:0;background:none;color:inherit;font-size:19px}
+.f input:focus,.f select:focus,.f textarea:focus{outline:0;border-color:currentColor;box-shadow:0 1px 0 currentColor}
+.panel{position:sticky;top:clamp(96px,7.6vw,132px);height:min(calc(100vh - clamp(112px,8.6vw,150px)),980px);min-height:560px;background:#2b2a4e radial-gradient(ellipse at 50% 42%,#453f68,#2b2a4e 64%);color:#f6ecdd;border-radius:9px;display:flex;flex-direction:column;overflow:hidden}
+.view{position:relative;flex:1;min-height:0}.view canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.sum{position:relative;padding:14px clamp(22px,2.2vw,40px) clamp(22px,2vw,36px)}#sm{font:var(--hw) clamp(21px,1.6vw,30px)/1.28 var(--serif);text-wrap:balance;min-height:2.56em}#sn{margin-top:10px;font-size:16px;max-width:40em;min-height:3em;opacity:.86}.sum div{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.sum .btn{min-height:50px}
+.btn.pri{background:#ffb765!important;color:#2a1a0c!important}.btn.pri:hover{background:#ffcd90!important}.btn.sec{background:rgba(246,236,221,.14)!important;color:#f6ecdd!important}.btn.sec:hover{background:rgba(246,236,221,.26)!important}
+@media(max-width:900px){.two{grid-template-columns:1fr}.panel{order:-1;top:74px;height:auto;min-height:0;z-index:3;margin:0 calc(-1*var(--g));border-radius:0}.view{flex:none;height:34vh;height:34svh}.sum{padding-bottom:14px;padding-top:8px}#sm{font-size:17px;line-height:1.3;min-height:2.6em}#sn{display:none}.sum div{display:none}}
+@media(max-width:520px){.fields{gap:18px 20px}.opts{gap:8px;grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}.opts.c3{grid-template-columns:1fr 1fr}.opts label{padding:9px 10px;gap:10px}}
+.card p{color:inherit!important;opacity:.9}@media(max-width:900px){.two>.panel{margin-bottom:40px}}
+.mob{display:none}@media(max-width:900px){.mob{display:flex;gap:10px;flex-wrap:wrap}.mob .btn{min-height:52px;flex:1}}
+.edge path{fill:#1a1936}.faq summary::after{background:linear-gradient(#f6ecdd,#f6ecdd) 50%/1.5px 100% no-repeat,linear-gradient(#f6ecdd,#f6ecdd) 50%/100% 1.5px no-repeat!important}body{background:#1a1936;color:#f6ecdd}h1,h2,h3,legend,summary,p,li,label{color:inherit}
+.sum{position:relative;z-index:1;background:linear-gradient(transparent,#14132b 30%);margin-top:-70px;padding-top:70px}.panel{background:#14132b}.view canvas{object-fit:cover;object-position:72% 50%}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:64px;padding:10px 18px;background:var(--tile);border-radius:var(--rd);cursor:pointer;font-weight:500}.sw small{display:block;font-weight:400;font-size:15px;color:var(--mute);margin-top:3px}.sw input{appearance:none;-webkit-appearance:none;flex:none;width:56px;height:32px;margin:0;border-radius:99px;background:#45426f;position:relative;cursor:pointer;transition:background .25s}.sw input::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#f6ecdd;transition:transform .25s}.sw input:checked{background:#ffb765}.sw input:checked::after{transform:translateX(24px);background:#2a1a0c}.sw input:focus-visible{outline:3px solid #9db8ff;outline-offset:3px}
+@media(max-width:900px){.sum{margin-top:-46px;padding-top:46px}.view{height:40vh;height:40svh}}
+</style>
+<section class="calc" id="set">
+  <div class="intro"><h2>Set your evening</h2><p>This is a real room, lit by real numbers. Turn the lamp down until it feels like yours.</p></div>
+  <div class="two">
+    <form id="cf" onsubmit="return false">
+      <fieldset><legend>What time is it?</legend><div class="amt"><label for="tm">Evening</label><output for="tm" id="tmO"></output><input type="range" id="tm" min="0" max="100" value="38"></div></fieldset>
+      <fieldset><legend>The lamp</legend><div class="amt" style="margin-bottom:14px"><label for="br">Brightness</label><output for="br" id="brO"></output><input type="range" id="br" min="0" max="100" value="62"></div>
+        <div class="amt"><label for="wa">Warmth</label><output for="wa" id="waO"></output><input type="range" id="wa" min="1800" max="4000" step="50" value="2400" style="--trk:linear-gradient(90deg,#ff9a3c,#ffd9a6 55%,#fff4e6)"></div></fieldset>
+      <fieldset><legend>Glass</legend><p class="when">It colours the glow, not the light on your book</p><div class="opts c3">
+        <label><input type="radio" name="glass" value="opal" checked><i style="background:#f3ead9"></i>Milk</label><label><input type="radio" name="glass" value="amber"><i style="background:#c9701f"></i>Amber</label><label><input type="radio" name="glass" value="rose"><i style="background:#cf6a60"></i>Rose</label></div></fieldset>
+      <fieldset style="margin-bottom:20px"><label class="sw" for="big"><span>The big light<small>Go on, try it</small></span><input type="checkbox" id="big" role="switch"></label></fieldset>
+      <div class="mob"><a class="btn pri" href="#contact">Ask about one</a></div>
+    </form>
+    <div class="panel"><div class="view"><canvas id="pv" width="1120" height="700" role="img" aria-label="A lamp on a wooden sideboard with books, a cup and two pictures, lit the way you set it"></canvas></div>
+      <div class="sum"><p id="sm" role="status"></p><p id="sn"></p><div><a class="btn pri" href="#contact">Ask about one</a><button type="button" class="btn sec" id="off">Switch it off</button></div></div></div>
+  </div>
+</section>
+
+<style>
+.why{padding-bottom:clamp(90px,9vw,170px)}
+.steps{display:grid;grid-template-columns:1fr 1fr;margin-top:clamp(60px,6vw,120px);padding-right:calc(var(--g)/2)}
+.step{min-height:86vh;display:flex;flex-direction:column;justify-content:center;padding:0 clamp(24px,7vw,150px) 0 calc(var(--g) + clamp(0px,7.8vw,150px));position:relative}
+.step h3{font-size:clamp(26px,2.5vw,48px);font-weight:400;line-height:1.14;letter-spacing:-.015em;margin-bottom:.8em}
+.step p{font-size:clamp(24px,2.45vw,47px);line-height:1.22;letter-spacing:-.012em}
+.pin{position:sticky;top:3.5vh;height:93vh}
+.pin .frame{position:absolute;inset:0;background:#0a0705;border-radius:9px;overflow:hidden}
+.pin video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}.pin video.on{opacity:1}
+@media(max-width:800px){.steps{display:flex;flex-direction:column;padding:0}.steps>div:last-child{display:contents}.pin{order:-1;top:82px;height:42vh;margin:0 16px;z-index:2}.step{min-height:58vh;padding:0 var(--g)}.pin::before{content:"";position:absolute;inset:-84px -16px -14px;background:#fff}}
+</style>
+<section class="why" id="why">
+  <div class="intro"><h2>How it makes a room smaller</h2><p>Good lamps do not light a room. They light the part you are in.</p></div>
+  <div class="steps" id="steps">
+    <div>
+      <article class="step"><h3>It comes on slowly</h3><p>Two full seconds from dark to bright, the way a fire catches. Nobody has to squint.</p></article>
+      <article class="step"><h3>You never see the source</h3><p>Under the dome there is a second one. The bright points disappear and only the glow is left.</p></article>
+      <article class="step"><h3>It gets warmer as it gets lower</h3><p>Turn it down and the colour sinks toward candlelight, like a bulb did when you were small.</p></article>
+      <article class="step"><h3>Three kinds of glass</h3><p>Milk for reading, amber for rain, rose for people you like.</p></article>
+      </div>
+    <div><div class="pin"><div class="frame" id="frame">
+      <video muted loop playsinline preload="metadata" src="clips/1.mp4" aria-label="The lamp fading up from dark"></video>
+      <video muted loop playsinline preload="metadata" src="clips/2.mp4" aria-label="The glass dome lifting off to show the diffuser"></video>
+      <video muted loop playsinline preload="metadata" src="clips/3.mp4" aria-label="The light shifting from pale to deep orange"></video>
+      <video muted loop playsinline preload="metadata" src="clips/4.mp4" aria-label="The lamp in milk, amber and rose glass"></video>
+      </div></div></div>
+  </div>
+</section>
+
+<style>
+.left{position:relative;height:min(100vh,62vw);height:min(100svh,62vw);min-height:600px;overflow:hidden;background:#0d0c20;cursor:none;touch-action:pan-y;margin-bottom:clamp(90px,9vw,170px);--x:50%;--y:58%}
+.left .in{position:absolute;inset:0;background:#8d7468;-webkit-mask:radial-gradient(circle clamp(190px,24vw,450px) at var(--x) var(--y),#000 34%,rgba(0,0,0,.74) 56%,rgba(0,0,0,.22) 80%,transparent);mask:radial-gradient(circle clamp(190px,24vw,450px) at var(--x) var(--y),#000 34%,rgba(0,0,0,.74) 56%,rgba(0,0,0,.22) 80%,transparent)}
+.left .in::after{content:"";position:absolute;inset:0;background:radial-gradient(circle clamp(190px,24vw,450px) at var(--x) var(--y),rgba(255,190,110,.50),rgba(255,150,70,.20) 55%,transparent);mix-blend-mode:soft-light}
+.memo{position:absolute;display:block;padding:22px 26px 26px;background:#fff3d6;color:#3a2a24;font:400 clamp(17px,1.5vw,27px)/1.28 var(--serif);box-shadow:0 10px 22px rgba(40,18,10,.38);max-width:15em}.memo:nth-child(2n){background:#ffe1c9}.memo:nth-child(3n){background:#e9ecd2}.memo::before{content:"";position:absolute;left:50%;top:-9px;width:62px;height:20px;margin-left:-31px;background:rgba(255,255,255,.42)}
+.left .bulb{position:absolute;left:var(--x);top:var(--y);width:16px;height:16px;margin:-8px;border-radius:50%;background:#fff3dc;box-shadow:0 0 22px 8px rgba(255,196,120,.85),0 0 90px 40px rgba(255,160,80,.28);pointer-events:none}
+.left h2{position:absolute;left:var(--g);right:var(--g);bottom:clamp(26px,3.4vw,62px);text-align:center;font-size:clamp(32px,3.6vw,68px);pointer-events:none}.left h2 small{display:block;font:400 18px/1.4 var(--sans);margin-top:10px;color:#b9b3c9}
+@media(max-width:760px){.left{height:92svh}.memo{font-size:16px;padding:16px 16px 18px;max-width:10.5em}.memo:nth-child(3),.memo:nth-child(6){left:auto!important;right:4%}.memo:nth-child(2){left:44%!important}.memo:nth-child(3){top:34%!important}.memo:nth-child(4){top:30%!important;left:5%!important}.memo:nth-child(5){top:50%!important;left:22%!important}.memo:nth-child(6){top:66%!important}}
+</style>
+<section class="left" id="notes" aria-label="Notes left on a wall, read by the light of the lamp"><div class="in"><span class="memo" style="left:6%;top:16%;transform:rotate(-3deg)">back late,<br>don’t wait up</span><span class="memo" style="left:37%;top:9%;transform:rotate(2deg)">soup is on the stove</span><span class="memo" style="left:68%;top:17%;transform:rotate(-2deg)">your keys are<br>in the blue bowl</span><span class="memo" style="left:11%;top:56%;transform:rotate(3deg)">you were right<br>about the sofa</span><span class="memo" style="left:43%;top:50%;transform:rotate(-1deg)">I left this on<br>for you</span><span class="memo" style="left:73%;top:58%;transform:rotate(2deg)">happy birthday,<br>go back to sleep</span></div><span class="bulb"></span><h2>Somebody left it on for you<small>Move the light to read what they wrote</small></h2></section>
+
+<style>
+.plat{padding-bottom:clamp(90px,10vw,190px)}
+.ctl{display:flex;gap:12px;flex-wrap:wrap;padding:0 var(--g);margin:clamp(44px,5vw,90px) 0 clamp(26px,2.5vw,48px);align-items:center}
+.tab{background:none;border:1px solid #77729c;color:#b9b3c9}.tab:hover{background:var(--tile);color:var(--ink)}.tab[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.arrows{margin-left:auto;display:flex;gap:10px}.arrows .btn{width:58px;min-height:56px;padding:0}.arrows svg{width:10px}.arrows .btn:disabled{opacity:.4;pointer-events:none}
+.rail{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:var(--g);padding:0 var(--g);scrollbar-width:none}.rail::-webkit-scrollbar{display:none}
+.mod{flex:0 0 min(30.2vw,580px);height:clamp(520px,42vw,760px);scroll-snap-align:start;border-radius:20px;overflow:hidden;position:relative;padding:clamp(26px,3.1vw,60px);display:flex;flex-direction:column;transition:flex-basis .7s cubic-bezier(.6,0,.1,1);cursor:pointer;background:#45426f}
+.mod:nth-child(2n+1){background:var(--deep);color:#f6ecdd}
+.mod.on{flex-basis:min(46.4vw,900px);color:#fff;cursor:auto}
+.mod img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}.mod.on img{opacity:1}
+.mod::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(12,10,30,.88),rgba(12,10,30,.5) 42%,rgba(12,10,30,0) 78%);opacity:0;transition:opacity .6s}.mod::after{background:linear-gradient(var(--ov) 26%,transparent 62%)!important}.mod.on::after{opacity:1}.mod{background:var(--ov)!important;color:var(--mt)!important}
+.mod>*:not(img){position:relative;z-index:1}
+.mod h3{font-size:clamp(28px,2.4vw,46px);line-height:1.17;letter-spacing:-.015em;margin:0 0 20px;max-width:13em}
+.mod p{font-size:19px;max-width:34em;display:none}.mod.on p{display:block}.mod .btn{margin-top:auto;align-self:flex-end;min-width:170px;min-height:52px;display:none;color:var(--ink)}.mod.on .btn{display:inline-flex}
+@media(max-width:800px){.mod,.mod.on{flex-basis:84vw;height:560px}.arrows{margin-left:0}}
+</style>
+<section class="plat" id="platform">
+  <div class="intro"><h2>Look closer</h2></div>
+  <div class="ctl"><div id="tabs" role="tablist" aria-label="Details" style="display:flex;gap:12px;flex-wrap:wrap"></div><div class="arrows"><button class="btn" id="prev" type="button" aria-label="Previous detail"><svg viewBox="0 0 8 12"><path d="M7 1L2 6l5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button><button class="btn" id="next" type="button" aria-label="Next detail"><svg viewBox="0 0 8 12"><path d="M1 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button></div></div>
+  <div class="rail" id="rail" tabindex="0" aria-label="Detail cards"></div>
+</section>
+
+<style>
+.nums{--n:5}.nums li{text-align:left;padding:26px 22px 40px}.nums b{font-size:clamp(40px,4.2vw,80px);font-weight:400;line-height:1;letter-spacing:-.03em;white-space:nowrap}.nums small{font-size:.42em;letter-spacing:0;margin-left:.16em}.nums span{margin-top:14px;font-size:18px}@media(max-width:1100px){.nums{--n:3}}@media(max-width:760px){.nums{--n:2}}
+.quote{position:relative;margin-top:clamp(40px,5vw,90px);min-height:min(100vh,1000px);display:grid;align-items:center;justify-items:end;color:#fff;background:#e8b983;overflow:hidden}
+.quote>img{position:absolute;inset:-12% 0;width:100%;height:124%;object-fit:cover}.quote::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,2,4,.2),rgba(10,2,4,.62));z-index:1}
+.quote div{position:relative;z-index:2;padding:120px var(--g) 140px;width:min(100%,790px)}.quote h2{font-size:clamp(36px,4vw,76px)}.quote p{margin-top:26px;max-width:30em;font-size:20px;color:#f4eee8}
+.quote .edge{z-index:2;bottom:-1px}
+@media(max-width:760px){.quote{align-items:end}.quote::before{background:linear-gradient(transparent 30%,rgba(10,2,4,.92) 68%)}.quote div{padding-bottom:70px}}
+</style>
+<section id="built">
+  <div class="intro"><h2>In numbers</h2></div>
+  <ul class="grid nums"><li><b>1800<small>K</small></b><span>At its warmest</span></li><li><b>0.8<small>W</small></b><span>At its lowest, left on all night</span></li><li><b>2<small>s</small></b><span>From dark to lit</span></li><li><b>25<small>yr</small></b><span>Expected life at four hours an evening</span></li><li><b>3<small></small></b><span>Kinds of glass</span></li></ul><p class="note" style="text-align:center;padding:24px var(--g) 0">Sample figures for a fictional product.</p>
+  <div class="quote"><img src="img/bg_night.webp" alt="" loading="lazy" id="qimg"><div><h2>Home is the window with the light on.</h2><p>You can see it from the corner, before you have found your keys.</p></div>
+  <svg class="edge" viewBox="0 0 1440 28" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M0 28V22H226C250 22 258 4 284 4H1156C1182 4 1190 22 1214 22H1440V29H0z"/></svg></div>
+</section>
+
+<style>
+.talk{padding:clamp(80px,8vw,150px) var(--g)}
+.talk .two{margin:0;align-items:stretch}.talk h2{font-size:clamp(34px,3.4vw,64px)}.talk .two>div:first-child p{margin-top:24px;max-width:30em;font-size:19px}
+.talk form{background:var(--tile);border-radius:20px;padding:clamp(24px,2.8vw,54px)}.talk form .btn{width:100%;min-height:58px;margin-top:28px;background:var(--ruby);color:#fff}.talk form .btn{background:#ffb765!important;color:#2a1a0c!important}.talk form .btn:hover{background:#ffcd90!important}
+.talk output{display:block;margin-top:16px;font-size:18px}.talk textarea{resize:vertical;min-height:84px}
+.faq{padding:0 var(--g) clamp(90px,9vw,170px);display:grid;grid-template-columns:.94fr 1fr;gap:32px}
+.faq h2{font-size:clamp(32px,2.5vw,48px)}.faq>div:first-child p{margin-top:28px;max-width:30em}
+#ft{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:28px}
+.faq details{border-bottom:1px solid var(--line)}.faq summary{list-style:none;display:flex;justify-content:space-between;gap:20px;align-items:center;min-height:78px;padding:16px 0;font-size:clamp(20px,1.5vw,28px);line-height:1.25;letter-spacing:-.01em;cursor:pointer}.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";flex:none;width:22px;height:22px;background:linear-gradient(var(--ink),var(--ink)) 50%/1.5px 100% no-repeat,linear-gradient(var(--ink),var(--ink)) 50%/100% 1.5px no-repeat;transition:transform .3s}.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{padding:0 40px 28px 0;max-width:38em;color:#b9b3c9;font-size:18px}
+@media(max-width:900px){.faq{grid-template-columns:1fr}}
+</style>
+<section class="talk" id="contact"><div class="two">
+  <div><h2>Ask for one</h2><p>Tell us where it would stand and what happens there in the evening. We will suggest a glass.</p></div>
+  <form id="tf"><div class="fields"><div class="f"><label for="tn">Name</label><input id="tn" autocomplete="name"></div><div class="f"><label for="te">Email</label><input id="te" type="email" required autocomplete="email"></div><div class="f full"><label for="th">Your setting</label><input id="th" ></div><div class="f full"><label for="tq">Where would it stand?</label><textarea id="tq"></textarea></div></div><button class="btn">Send</button><output></output></form>
+</div></section>
+
+<section class="faq" id="faq"><div><h2>Questions</h2><p>If yours is not here, ask it in the form above.</p></div><div><div id="ft" role="tablist" aria-label="Question topics"></div><div id="fl"></div></div></section>
+
+<style>
+.end{position:relative;background:var(--deep);color:#f6ecdd;overflow:hidden}.end>.edge{top:-1px}
+.close{position:relative;text-align:center;padding:clamp(130px,13vw,250px) var(--g) clamp(110px,10vw,190px)}.close h2{max-width:10em;margin:auto}.close .btn{margin-top:54px;min-height:58px;padding:0 48px}
+.close svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.close h2,.close .btn{position:relative}#sweep{animation:sw 60s linear infinite}@keyframes sw{to{transform:rotate(360deg)}}
+.foot{position:relative;padding:0 var(--g) 34px;display:grid;grid-template-columns:2.4fr 1fr 1fr 1.4fr;gap:40px 24px}.foot .brand{color:#f6ecdd;font-size:32px;margin:0}.foot .brand svg{width:34px;height:34px}
+.foot h3{font:500 17px var(--sans);color:#d6cde0;margin-bottom:14px}.foot li a{display:inline-flex;min-height:36px;align-items:center;font-size:18px}.foot li a:hover{color:#f6ecdd}.foot ul{list-style:none;margin:0;padding:0}
+.legal{grid-column:1/-1;margin-top:clamp(40px,6vw,110px);font-size:16px;color:#d6cde0}
+@media(max-width:800px){.foot{grid-template-columns:1fr 1fr}.foot>a{grid-column:1/-1}}
+</style>
+<footer class="end">
+  <svg class="edge" viewBox="0 0 1440 28" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M0 0H1440V4H1214C1190 4 1182 22 1156 22H284C258 22 250 4 226 4H0z"/></svg>
+  <div class="close">
+    <h2>Leave it on for somebody</h2><a class="btn lime" href="#set">Set yours</a></div>
+  <div class="foot"><a class="brand" href="#top"><svg viewBox="0 0 26 26" aria-hidden="true"><path fill="currentColor" d="M13 2.500c6.600 0 10.500 4.200 10.500 9.500h-21C2.500 6.700 6.400 2.500 13 2.500zM12 13.500h2v7h-2zM8 21.500h10v2.500H8z"/></svg>Emmerlow</a><div><h3>Emmerlow</h3><ul><li><a href="#paths">Evenings</a></li><li><a href="#set">Set yours</a></li><li><a href="#built">In numbers</a></li></ul></div><div><h3>The lamp</h3><ul><li><a href="#why">The light</a></li><li><a href="#notes">The notes</a></li><li><a href="#faq">Questions</a></li></ul></div><div><h3>Reach us</h3><ul><li><a href="#contact">Ask about one</a></li></ul></div>
+    <p class="legal">Emmerlow is a fictional brand. This is a portfolio demo by <a href="/work.html" style="text-decoration:underline;text-underline-offset:3px">THE GRID LABS</a>. Products and figures are invented, and images are computer renderings. The room is a simulation.</p></div>
+</footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const G=window.gsap; if(G&&window.ScrollTrigger)G.registerPlugin(ScrollTrigger);
+
+/* ---------- smooth scroll ---------- */
+let lenis=null;
+if(G&&window.Lenis&&!calm){lenis=new Lenis({lerp:.11});lenis.on('scroll',ScrollTrigger.update);G.ticker.add(t=>lenis.raf(t*1000));G.ticker.lagSmoothing(0)}
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const t=$(a.getAttribute('href'));if(!t)return;e.preventDefault();$('#nav').classList.remove('open');$('#burger').setAttribute('aria-expanded','false');shut();
+  const o={offset:t.id==='top'?0:/contact/.test(t.id)?-20:-130};lenis?lenis.scrollTo(t,o):scrollTo({top:t.getBoundingClientRect().top+scrollY+o.offset,behavior:'auto'})});
+
+/* ---------- nav ---------- */
+const tg=$$('#menu button');const shut=x=>tg.forEach(b=>b!==x&&b.setAttribute('aria-expanded','false'));
+tg.forEach(b=>b.onclick=()=>{shut(b);b.setAttribute('aria-expanded',b.getAttribute('aria-expanded')!=='true')});
+document.addEventListener('click',e=>{if(!e.target.closest('#menu'))shut()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){shut();$('#nav').classList.remove('open');$('#burger').setAttribute('aria-expanded','false')}});
+$('#burger').onclick=e=>{e.currentTarget.setAttribute('aria-expanded',$('#nav').classList.toggle('open'))};
+
+/* ---------- hero: frame sequence on a 2D canvas ---------- */
+const N=172,cv=$('#cv'),cx=cv.getContext('2d'),imgs=Array(N),st={f:0};
+const small=innerWidth<800,step=small?2:1;let shown=-1,loaded=0,total=0;
+// on tall screens the exploded view is drawn smaller so more of it fits: [frame, 0..1]
+const WIDE=innerWidth/innerHeight>1.5,FX=WIDE?[[0, 0], [172, 0]]:innerWidth<innerHeight?[[0, 0.82], [24, 1], [44, 1], [56, 2], [82, 2], [98, 0.4], [106, 0], [130, 0], [140, 0.7], [156, 1], [172, 1]]:[[0, 0], [172, 0]];
+const shrink=f=>{for(let i=1;i<FX.length;i++)if(f<=FX[i][0]){const[a,b]=FX[i-1],[c,d]=FX[i];return b+(d-b)*(f-a)/(c-a)}return 0};
+function near(f){for(let d=0;d<N;d++){const a=imgs[f-d],b=imgs[f+d];if(a&&a.ok)return f-d;if(b&&b.ok)return f+d}return -1}
+function draw(force){const i=near(Math.round(st.f));if(i<0||(i===shown&&!force))return;shown=i;const im=imgs[i],W=cv.width,H=cv.height,nw=im.naturalWidth,nh=im.naturalHeight,full=Math.max(W/nw,H/nh),tight=Math.min(full,Math.max(W*(W<H?1.32:.9)/nw,H*.42/nh)),k=shrink(i),s=k>1?tight+(W*1.02/nw-tight)*(k-1):full+(tight-full)*k,w=nw*s,h=nh*s,x=(W-w)/2,y0=(H-h)/2*(1+(W<H?-.12:.95)*Math.min(1,k)),y=W<H&&i<24?Math.min(y0,H*.045)+(y0-Math.min(y0,H*.045))*i/24:y0;
+  if(h<H-1){cx.fillStyle='#2b2a4e';cx.fillRect(0,0,W,H)}cx.drawImage(im,x,y,w,h);
+  if(h<H-1)for(const[a,b]of(W>H?[]:[[y,y+h*.10],[y+h,y+h*.90]])){const g=cx.createLinearGradient(0,a,0,b);g.addColorStop(0,'#2b2a4e');g.addColorStop(1,'rgba(43,42,78,0)');cx.fillStyle=g;cx.fillRect(0,Math.min(a,b)-1,W,Math.abs(b-a)+2)}
+  if(0)for(const[a,b]of[[x,x+w*.08],[x+w,x+w*.92]]){const g=cx.createLinearGradient(a,0,b,0);g.addColorStop(0,'#2b2a4e');g.addColorStop(1,'rgba(43,42,78,0)');cx.fillStyle=g;cx.fillRect(Math.min(a,b)-1,0,Math.abs(b-a)+2,H)}
+  labels(i,x,y,w,h,W);cv.parentNode.style.setProperty('--fd',Math.max(0,Math.min(1,i<118?(100-i)/8:(i-134)/8)))}
+/* part names, placed from the 3D scene's own coordinates */
+const CALL={"n":["Glass dome","Diffuser","Light board","Heat sink","Reflector","Brass cup","Stem","Dimmer","Stone base"],"f":{"62":[[0.1565,0.5563],[0.278,0.5053],[0.3775,0.4895],[0.4664,0.5051],[0.5209,0.4653],[0.6264,0.4975],[0.7187,0.478],[0.7784,0.4856],[0.8412,0.453]],"63":[[0.1572,0.5538],[0.2783,0.5028],[0.3776,0.487],[0.4665,0.5025],[0.5207,0.4628],[0.6261,0.4948],[0.7181,0.4754],[0.7782,0.4828],[0.8427,0.4503]],"64":[[0.1579,0.5512],[0.2786,0.5005],[0.3778,0.4847],[0.4665,0.5001],[0.5205,0.4605],[0.6259,0.4924],[0.7176,0.473],[0.7776,0.4804],[0.842,0.448]],"65":[[0.1587,0.5487],[0.2791,0.4984],[0.3779,0.4827],[0.4664,0.498],[0.5203,0.4587],[0.6253,0.4904],[0.7169,0.4711],[0.7767,0.4785],[0.8411,0.4463]],"66":[[0.1595,0.5463],[0.2794,0.4966],[0.3779,0.4811],[0.466,0.4963],[0.5199,0.4574],[0.6243,0.4888],[0.7156,0.4698],[0.7752,0.4771],[0.8396,0.4452]],"67":[[0.1603,0.5441],[0.2798,0.4951],[0.3778,0.4799],[0.4653,0.495],[0.5192,0.4566],[0.6229,0.4877],[0.714,0.4689],[0.7732,0.4761],[0.8378,0.4447]],"68":[[0.1612,0.542],[0.2801,0.4939],[0.3776,0.479],[0.4644,0.4939],[0.5184,0.4561],[0.6212,0.4869],[0.7121,0.4684],[0.771,0.4756],[0.8358,0.4446]],"69":[[0.162,0.5401],[0.2803,0.493],[0.3773,0.4785],[0.4633,0.4932],[0.5176,0.456],[0.6192,0.4864],[0.71,0.4683],[0.7685,0.4755],[0.8337,0.445]],"70":[[0.1627,0.5384],[0.2805,0.4923],[0.377,0.4781],[0.4621,0.4928],[0.5166,0.4562],[0.6172,0.4863],[0.7079,0.4686],[0.7659,0.4757],[0.8315,0.4457]],"71":[[0.1634,0.537],[0.2807,0.4919],[0.3766,0.4781],[0.4609,0.4925],[0.5157,0.4567],[0.6152,0.4863],[0.7057,0.469],[0.7633,0.4761],[0.8293,0.4466]],"72":[[0.1639,0.5357],[0.2808,0.4916],[0.3762,0.4782],[0.4598,0.4925],[0.5148,0.4573],[0.6132,0.4866],[0.7037,0.4697],[0.7609,0.4767],[0.8273,0.4478]],"73":[[0.1643,0.5346],[0.2809,0.4916],[0.3758,0.4785],[0.4586,0.4926],[0.5141,0.4581],[0.6114,0.487],[0.7018,0.4705],[0.7587,0.4775],[0.8256,0.449]],"74":[[0.1646,0.5338],[0.2809,0.4916],[0.3755,0.4789],[0.4576,0.4929],[0.5134,0.459],[0.6098,0.4876],[0.7003,0.4714],[0.7568,0.4784],[0.8242,0.4504]],"75":[[0.1647,0.5332],[0.2809,0.4918],[0.3752,0.4794],[0.4568,0.4933],[0.5129,0.4599],[0.6085,0.4882],[0.6991,0.4724],[0.7554,0.4793],[0.8233,0.4518]],"76":[[0.1646,0.5328],[0.2809,0.4921],[0.375,0.4799],[0.4562,0.4938],[0.5127,0.4608],[0.6077,0.489],[0.6984,0.4734],[0.7546,0.4803],[0.8229,0.4531]],"77":[[0.1642,0.5326],[0.2807,0.4925],[0.3749,0.4805],[0.4558,0.4943],[0.5127,0.4618],[0.6073,0.4897],[0.6982,0.4744],[0.7544,0.4813],[0.8232,0.4544]],"78":[[0.1635,0.5326],[0.2806,0.4929],[0.3749,0.4811],[0.4556,0.4949],[0.5131,0.4626],[0.6074,0.4904],[0.6988,0.4753],[0.755,0.4822],[0.8243,0.4556]],"79":[[0.1626,0.5328],[0.2803,0.4934],[0.375,0.4817],[0.4559,0.4955],[0.5138,0.4634],[0.6083,0.4912],[0.7001,0.4762],[0.7565,0.4831],[0.8263,0.4566]],"80":[[0.1612,0.5332],[0.28,0.4938],[0.3753,0.4822],[0.4565,0.4961],[0.5149,0.464],[0.6098,0.4919],[0.7023,0.4769],[0.7591,0.4839],[0.8294,0.4574]],"81":[[0.1595,0.5338],[0.2796,0.4943],[0.3758,0.4827],[0.4576,0.4966],[0.5165,0.4645],[0.6123,0.4925],[0.7055,0.4775],[0.7629,0.4845],[0.8336,0.458]],"82":[[0.1572,0.5346],[0.2791,0.4947],[0.3764,0.483],[0.4592,0.4971],[0.5187,0.4647],[0.6158,0.493],[0.71,0.4779],[0.7681,0.485],[0.8392,0.4583]],"83":[[0.1544,0.5357],[0.2785,0.4951],[0.3773,0.4833],[0.4614,0.4975],[0.5215,0.4647],[0.6204,0.4933],[0.7158,0.478],[0.7749,0.4852],[0.8464,0.4582]],"84":[[0.1509,0.537],[0.2778,0.4954],[0.3784,0.4833],[0.4644,0.4979],[0.5251,0.4643],[0.6264,0.4935],[0.7231,0.4778],[0.7836,0.4852],[0.8554,0.4576]],"85":[[0.1459,0.5394],[0.2768,0.4959],[0.3803,0.4832],[0.4691,0.4982],[0.5306,0.4635],[0.6357,0.4936],[0.7344,0.4773],[0.7968,0.4848],[0.8688,0.4563]],"86":[[0.1386,0.5436],[0.2756,0.4968],[0.3833,0.4831],[0.4767,0.4989],[0.5388,0.462],[0.6502,0.4936],[0.7515,0.4762],[0.817,0.484],[0.8887,0.4539]],"87":[[0.1288,0.55],[0.274,0.4982],[0.3876,0.483],[0.4873,0.4998],[0.55,0.4598],[0.6701,0.4936],[0.7747,0.4745],[0.8444,0.4827],[0.9152,0.4502]]}};
+function labels(i,x,y,w,h,W){const p=CALL.f[i],r=W/cv.clientWidth;if(!p||cv.clientWidth<900)return;const a=Math.min(1,(i-61)/5,(86-i)/5);cx.globalAlpha=Math.max(0,a);cx.strokeStyle='rgba(246,236,221,0.6)';cx.fillStyle='#f6ecdd';cx.lineWidth=r;cx.font=`500 ${17*r}px Outfit,sans-serif`;cx.textAlign='center';
+  p.forEach(([u,v],k)=>{const X=x+u*w,Y=y+v*h,up=![1, 3, 5, 7].includes(k),L=(up?-1:1)*[120, 50, 44, 46, 104, 44, 40, 44, 60][k]*r;cx.beginPath();cx.moveTo(X,Y);cx.lineTo(X,Y+L);cx.stroke();cx.beginPath();cx.arc(X,Y,2.6*r,0,7);cx.fill();{const ty=Y+L+(up?-9:21)*r;cx.save();cx.lineJoin='round';cx.lineWidth=6*r;cx.globalAlpha*=.8;cx.strokeStyle=cx.canvas.dataset.halo;cx.strokeText(CALL.n[k],X,ty);cx.restore();cx.fillText(CALL.n[k],X,ty)}});cx.globalAlpha=1}
+function size(){const r=Math.min(devicePixelRatio||1,2);cv.width=Math.round(cv.clientWidth*r);cv.height=Math.round(cv.clientHeight*r);draw(true)}
+new ResizeObserver(size).observe(cv);
+// coarse to fine, so scrubbing works long before every frame has arrived
+const order=[],seen=new Set();for(const s of[16,8,4,2,1]){if(s<step)break;for(let i=0;i<N;i+=s)if(!seen.has(i)){seen.add(i);order.push(i)}}
+total=order.length;
+function pull(){const i=order.shift();if(i===undefined)return;const im=new Image();im.decoding='async';const done=ok=>{im.ok=ok;loaded++;$('#bar').style.transform=`scaleX(${loaded/total})`;if(loaded===total)$('#bar').style.opacity=0;if(ok&&Math.abs(i-st.f)<17)draw(true);pull()};
+  im.onload=()=>done(true);im.onerror=()=>done(false);imgs[i]=im;im.src=`frames/${String(i+1).padStart(4,'0')}.webp`}
+for(let k=0;k<6;k++)pull();
+
+/* split text into words and characters, keeping it readable for screen readers */
+function split(el){const t=el.textContent;el.setAttribute('aria-label',t);if(el.tagName==='P')el.setAttribute('role','text');el.innerHTML='';const out=[];t.split(' ').forEach((w,i)=>{if(i)el.append(' ');const s=document.createElement('span');s.className='w';s.ariaHidden='true';for(const ch of w){const c=document.createElement('span');c.className='c';c.textContent=ch;s.append(c);out.push(c)}el.append(s)});return out}
+
+if(G&&window.ScrollTrigger){
+  const LIME='#f6ecdd';
+  const tl=G.timeline({defaults:{ease:'none'},scrollTrigger:{trigger:'#hero',start:'top top',end:'bottom bottom',scrub:calm?true:.5}});
+  tl.to(st,{f:N-1,duration:100,onUpdate:()=>draw()},0).to('#hint',{opacity:0,duration:3},1);
+  [[3, 18], [35, 50], [84, 999]].forEach(([a,b],k)=>{const el=$$('.say')[k],cs=split(el);tl.set(el,{visibility:'visible'},a);
+    tl.fromTo(cs,{opacity:0},{opacity:1,duration:1.2,stagger:{amount:11}},a).fromTo(cs,{color:LIME},{color:'#f6ecdd',duration:3,stagger:{amount:11}},a+1.2);
+    if(b<900)tl.to(cs,{opacity:0,duration:1.2,stagger:{amount:4}},b).set(el,{visibility:'hidden'},b+5.4)});
+  /* step copy: grey, then lime, then ink */
+  $$('.step').forEach(s=>{const cs=[...split(s.querySelector('h3')),...split(s.querySelector('p'))];
+    G.timeline({scrollTrigger:{trigger:s,start:innerWidth>800?'top 62%':'top 88%',end:innerWidth>800?'center 46%':'center 74%',scrub:calm?true:.4}}).fromTo(cs,{color:'#77729c'},{keyframes:[{color:'#ffcd90',duration:.5},{color:'#2b2a4e',duration:1}],ease:'none',stagger:{amount:3}})});
+  G.fromTo('#qimg',{yPercent:-6},{yPercent:6,ease:'none',scrollTrigger:{trigger:'.quote',scrub:true}});
+}else{$('.say').style.visibility='visible'}
+
+/* ---------- notched shapes ---------- */
+const cut=(w,h,{t,l})=>{const r=9,d=clampN(w*.032,14,30);let p=`M${r} 0`;
+  if(t)p+=`H${t[0]} q${d*.5} 0 ${d*.8} ${d*.55} t${d*.8} ${d*.55} H${t[1]-d*1.6} q${d*.5} 0 ${d*.8} ${-d*.55} t${d*.8} ${-d*.55}`;
+  p+=`H${w-r} Q${w} 0 ${w} ${r} V${h-r} Q${w} ${h} ${w-r} ${h} H${r} Q0 ${h} 0 ${h-r}`;
+  if(l)p+=`V${l[1]} q0 ${-d*.5} ${d*.5} ${-d*.9} t${d*.5} ${-d*.9} V${l[0]+d*1.8} q0 ${-d*.5} ${-d*.5} ${-d*.9} t${-d*.5} ${-d*.9}`;
+  return p+`V${r} Q0 0 ${r} 0Z`};
+const clampN=(v,a,b)=>Math.min(b,Math.max(a,v));
+const setCut=(el,o)=>{el.style.clipPath=`path("${cut(el.clientWidth,el.clientHeight,o)}")`};
+const pn=$('.panel');const drawPanel=()=>{const w=pn.clientWidth,h=pn.clientHeight;setCut(pn,{t:w>420?[w*.48,w*.93]:null,l:[h*.36,h*.60]})};
+new ResizeObserver(drawPanel).observe(pn);
+
+/* ---------- pinned videos ---------- */
+const fr=$('#frame'),vids=$$('#frame video'),pos={y:.2};let cur=-1,inView=false;
+const drawFrame=()=>{const w=fr.clientWidth,h=fr.clientHeight;innerWidth>800?setCut(fr,{l:[h*pos.y,h*(pos.y+.42)]}):fr.style.clipPath='none'};
+new ResizeObserver(drawFrame).observe(fr);
+const play=()=>vids.forEach((v,i)=>{if(i===cur&&inView&&!calm)v.play().catch(()=>{});else v.pause()});
+function go(i){if(i===cur)return;cur=i;vids.forEach((v,k)=>v.classList.toggle('on',k===i));play();const y=.08+i*.14;G&&!calm?G.to(pos,{y,duration:.9,ease:'power3.inOut',onUpdate:drawFrame}):(pos.y=y,drawFrame())}
+go(0);
+const ios=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&go($$('.step').indexOf(e.target))),{rootMargin:'-50% 0px -49% 0px'});$$('.step').forEach(s=>ios.observe(s));
+new IntersectionObserver(([e])=>{inView=e.isIntersecting;play()}).observe(fr);
+
+/* ---------- parts ---------- */
+$('#parts').innerHTML=[["dome", "Glass dome", "Blown by mouth, so no two match"], ["diffuser", "Diffuser", "Hides the bright points"], ["board", "Light board", "Twenty-four tiny warm lamps"], ["sink", "Heat sink", "Keeps it cool enough to touch"], ["reflector", "Reflector", "Sends half the light down to your book"], ["cup", "Cup", "Holds the glass without glue"], ["stem", "Stem", "Brushed brass, the cable runs inside"], ["knob", "Dimmer", "Turns, and does not beep"], ["base", "Stone base", "Every slab has its own clouds"], ["felt", "Felt", "So it slides instead of scratching"], ["finial", "Finial", "One screw holds the dome on"], ["cord", "Cord", "Two metres of woven cotton"]].map(p=>`<li><img src="img/part_${p[0]}.webp" alt="" loading="lazy"><b>${p[1]}</b><span>${p[2]}</span></li>`).join('');
+
+/* ---------- set your evening ---------- */
+{
+const go=m=>document.addEventListener('click',e=>{const a=e.target.closest('[data-mix]');if(a)m(JSON.parse(a.dataset.mix))});
+const setR=(n,v)=>{const i=$(`#cf input[name=${n}][value="${v}"]`);if(i)i.checked=true},getR=n=>$(`#cf input[name=${n}]:checked`).value;
+const copyText=async(b,t)=>{let ok=true;try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(_){ok=false}a.remove()}const o=b.dataset.o||(b.dataset.o=b.textContent);b.textContent=ok?'Copied':'Copy did not work';setTimeout(()=>b.textContent=o,1800)};
+const say=(el,t)=>{if(el.textContent===t)return;el.textContent=t;if(!calm)el.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:700,easing:'cubic-bezier(.2,.7,.2,1)'})};
+const loadImg=s=>new Promise((y,x)=>{const i=new Image();i.onload=()=>y(i);i.onerror=x;i.src='img/'+s+'.webp'});
+
+/* Each picture holds the light of one source alone. Light adds up, so any evening is a weighted sum of them. */
+const EX={win:1,big:2**1.5,lamp:8},W=1120,H=700,pv=$('#pv'),px=pv.getContext('2d'),LN=Float32Array.from({length:256},(_,i)=>{const v=i/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}),CV=new Uint8ClampedArray(8193),SQ=new Float32Array(256);
+for(let i=0;i<=8192;i++){const x=(i/8192)**2*12,y=Math.min(1,Math.max(0,x*(2.51*x+.03)/(x*(2.43*x+.59)+.14)));CV[i]=255*(y<=.0031308?y*12.92:1.055*y**(1/2.4)-.055)}
+const lay={},bd=document.createElement('canvas');bd.width=W;bd.height=H;const bx=bd.getContext('2d',{willReadFrequently:true});
+async function layer(n){if(!lay[n]){const i=await loadImg('lay_'+n);bx.drawImage(i,0,0,W,H);lay[n]=bx.getImageData(0,0,W,H).data}return lay[n]}
+/* colour of a glowing body, from its temperature */
+function kelvin(k){const t=k/100;const g=Math.min(255,99.47*Math.log(t)-161.12),b=t<=19?0:Math.min(255,138.52*Math.log(t-10)-305.04);return[1,(g/255)**1.7,(Math.max(10,b)/255)**1.9]}
+const mixc=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+/* the window, from sunset to midnight: colour and strength */
+const SKY=[[0,[1,.62,.40],1.15],[.22,[.95,.50,.46],.62],[.42,[.42,.40,.86],.26],[.62,[.20,.30,.90],.12],[1,[.14,.22,.70],.055]];
+function sky(u){for(let i=1;i<SKY.length;i++)if(u<=SKY[i][0]){const a=SKY[i-1],b=SKY[i],t=(u-a[0])/(b[0]-a[0]);return[mixc(a[1],b[1],t),a[2]*(b[2]/a[2])**t]}return[SKY[4][1],SKY[4][2]]}
+let cur=null,goal=null,raf=0,dark=false,gl='opal';
+function want(){const u=$('#tm').value/100,b=dark?0:$('#br').value/100,[wc,ws]=sky(u),lc=kelvin(+$('#wa').value),B=$('#big').checked?1:0,l=.42*b**2.1;return[...lc.map(v=>v*l*EX.lamp*.9),...wc.map(v=>v*ws*EX.win*.9),...[1,.94,.86].map(v=>v*B*.62*EX.big*.9)]}
+function paint(){const a=lay['lamp_'+gl],w=lay.win,g=lay.big;if(!a||!w||!cur)return;const o=px.createImageData(W,H),d=o.data,n=W*H*4,[l0,l1,l2,w0,w1,w2,g0,g1,g2]=cur,B=g&&g0>.002,K=8192/Math.sqrt(12);const L=[l0,l1,l2].map(k=>LN.map(v=>v*k)),V=[w0,w1,w2].map(k=>LN.map(v=>v*k)),Z=[g0,g1,g2].map(k=>LN.map(v=>v*k));
+  for(let i=0;i<n;i+=4){for(let c=0;c<3;c++){let x=L[c][a[i+c]]+V[c][w[i+c]];if(B)x+=Z[c][g[i+c]];d[i+c]=CV[Math.min(8192,Math.sqrt(x)*K)|0]}d[i+3]=255}px.putImageData(o,0,0)}
+function ease(){let far=0;cur=cur.map((v,i)=>{const e=goal[i]-v;far=Math.max(far,Math.abs(e));return v+e*.22});if(far<.004){cur=goal;raf=0}else raf=requestAnimationFrame(ease);paint()}
+const clock=u=>{const m=Math.round((18*60+50+u*310)/5)*5,h=Math.floor(m/60)%24;return`${(h+11)%12+1}:${String(m%60).padStart(2,'0')}`};
+function words(){const u=$('#tm').value/100,b=+$('#br').value,k=+$('#wa').value,t=clock(u);
+  if($('#big').checked)return['Oh. No. Turn that off.','Every room has one, and nobody has ever felt better under it.'];
+  if(dark||b<4)return[u>.6?`${t}. Goodnight.`:`${t}. Not yet, stay a bit.`,'The glass keeps a little of its shape in the dark.'];
+  if(k>3400)return[`${t}. You are supposed to be finished working.`,'A cool light like this keeps you alert. Bring the warmth down when you are done for the day.'];
+  if(u<.25)return[b>60?`${t}. Too early for it, but why wait.`:`${t}. The sun is still doing most of the work.`,'Turn the time on and watch the lamp take over.'];
+  if(u<.52)return[b>55?`${t}. Enough to read by, and to see who is talking.`:`${t}. The dishes can wait.`,`${k} kelvin, about as warm as ${k<2100?'a candle':k<2600?'an old light bulb':'a hallway'}.`];
+  if(u<.82)return[b>55?`${t}. One more chapter.`:`${t}. Low voices only.`,`${k} kelvin, about as warm as ${k<2100?'a candle':k<2600?'an old light bulb':'a hallway'}.`];
+  return[b>45?`${t}. Somebody is not home yet.`:`${t}. Just enough to find your way back.`,'At its lowest the lamp uses less than one watt, so you can leave it on all night.']}
+async function update(){const u=$('#tm').value/100;$('#tmO').textContent=clock(u);$('#brO').textContent=dark?'Off':$('#br').value+'%';$('#waO').textContent=$('#wa').value+' K';const w=words();say($('#sm'),w[0]);$('#sn').textContent=w[1];$('#off').textContent=dark?'Switch it on':'Switch it off';$('#th').value=`${getR('glass')==='opal'?'milk':getR('glass')} glass, ${$('#br').value}%, ${$('#wa').value} K`;
+  goal=want();gl=getR('glass');try{await Promise.all([layer('lamp_'+gl),layer('win'),$('#big').checked?layer('big'):0])}catch(e){return}if(!cur||calm){cur=goal;paint()}else if(!raf)raf=requestAnimationFrame(ease)}
+$('#cf').addEventListener('input',e=>{if(e.target.id==='br'||e.target.id==='wa')dark=false;update()});$('#off').onclick=()=>{dark=!dark;update()};
+go(q=>{$('#tm').value=q[0];$('#br').value=q[1];$('#wa').value=q[2];setR('glass',q[3]);$('#big').checked=false;dark=false;update()});update();
+
+/* ---------- notes on the wall ---------- */
+const nw=$('#notes');let nx=.5,ny=.58,tx=.5,ty=.58,held=false,nr=0;
+nw.addEventListener('pointermove',e=>{const b=nw.getBoundingClientRect();tx=(e.clientX-b.left)/b.width;ty=(e.clientY-b.top)/b.height;held=true});nw.addEventListener('pointerleave',()=>held=false);
+function drift(t){if(!held){tx=.5+.34*Math.sin(t*.00032);ty=.40+.24*Math.sin(t*.00051+1)}nx+=(tx-nx)*(held?.16:.03);ny+=(ty-ny)*(held?.16:.03);nw.style.setProperty('--x',nx*100+'%');nw.style.setProperty('--y',ny*100+'%');nr=requestAnimationFrame(drift)}
+new IntersectionObserver(([e])=>{cancelAnimationFrame(nr);if(e.isIntersecting){if(calm){nw.addEventListener('pointermove',()=>{nw.style.setProperty('--x',tx*100+'%');nw.style.setProperty('--y',ty*100+'%')})}else nr=requestAnimationFrame(drift)}}).observe(nw);
+}
+
+$('#tf').onsubmit=e=>{e.preventDefault();e.target.querySelector('output').textContent="This is a demo form, so nothing was sent or saved."};
+
+/* ---------- carousel ---------- */
+const mods=[["Dimmer", "One knob, no app", "Press to switch, turn to dim. It remembers last night, so it comes on the way you left it.", "car_knob"], ["Glass", "Not quite even", "Blown glass is thicker in places. When it is lit you can see where somebody took a breath.", "car_edge"], ["Stone", "Heavy enough to trust", "Two kilos of green marble. Cats have tried.", "car_base"], ["Cord", "The colour of old brick", "Woven cotton, because you will see it every day.", "car_cord"]];
+$('#rail').innerHTML=mods.map(m=>`<article class="mod"><img src="img/${m[3]}.webp" alt="" loading="lazy"><h3>${m[1]}</h3><p>${m[2]}</p><a class="btn white" href="#set">Set yours</a></article>`).join('');
+$('#tabs').innerHTML=mods.map(m=>`<button class="btn tab" role="tab" type="button">${m[0]}</button>`).join('');
+[["#5c4348", "#f6ecdd"], ["#3c3c66", "#f6ecdd"], ["#2c474a", "#f6ecdd"], ["#684030", "#f6ecdd"]].forEach((c,i)=>{$$('.mod')[i].style.setProperty('--ov',c[0]);$$('.mod')[i].style.setProperty('--mt',c[1])});
+const cards=$$('.mod'),tabs=$$('#tabs .tab'),rail=$('#rail');let at=0;
+function pick(i,move=true){at=clampN(i,0,cards.length-1);cards.forEach((c,k)=>c.classList.toggle('on',k===at));tabs.forEach((t,k)=>t.setAttribute('aria-selected',k===at));$('#prev').disabled=at===0;$('#next').disabled=at===cards.length-1;
+  if(move){const g=parseFloat(getComputedStyle(rail).paddingLeft),small=innerWidth<=800,w=small?cards[0].offsetWidth:Math.min(innerWidth*.302,580);rail.scrollTo({left:at*(w+20),behavior:calm?'auto':'smooth'})}}
+cards.forEach((c,i)=>c.addEventListener('click',()=>i!==at&&pick(i)));tabs.forEach((t,i)=>t.onclick=()=>pick(i));$('#prev').onclick=()=>pick(at-1);$('#next').onclick=()=>pick(at+1);
+rail.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();pick(at+1)}if(e.key==='ArrowLeft'){e.preventDefault();pick(at-1)}});
+let rt;rail.addEventListener('scroll',()=>{if(innerWidth>800)return;clearTimeout(rt);rt=setTimeout(()=>pick(Math.round(rail.scrollLeft/(cards[0].offsetWidth+20)),false),120)},{passive:true});pick(0,false);
+
+/* ---------- questions ---------- */
+const qa={"The light": [["Is it bright enough to read by?", "Yes, if you sit within arm’s reach. It will not light a whole living room, and is not meant to."], ["Can I change the bulb?", "There is no bulb. The light board comes out with two screws and can be replaced."], ["Does it flicker?", "It should not, even at its lowest. We test that with a camera, because eyes are easy to fool."]], "Living with it": [["Can I leave it on all night?", "Yes. At the lowest setting it uses under one watt and the glass stays cool."], ["What if the glass breaks?", "We can send a new dome. Unscrew the top, lift, replace."], ["How do I clean it?", "A soft damp cloth, with the plug out."]], "Ordering": [["When can I buy one?", "Not yet. Leave your email and you will hear when orders open."], ["What does it cost?", "The price is announced at launch."], ["Will it work with my plug?", "It is planned for 100 to 240 volts with a plug for your country."]]};
+$('#ft').innerHTML=Object.keys(qa).map(k=>`<button class="btn tab" role="tab" type="button" data-k="${k}">${k.replace('_',' ')}</button>`).join('');
+const faq=k=>{$$('#ft .tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===k));$('#fl').innerHTML=qa[k].map(([q,a],i)=>`<details ${i?'':'open'}><summary>${q}</summary><p>${a}</p></details>`).join('');window.ScrollTrigger&&ScrollTrigger.refresh()};
+$$('#ft .tab').forEach(b=>b.onclick=()=>faq(b.dataset.k));faq("The light");
+document.fonts?.ready.then(()=>window.ScrollTrigger&&ScrollTrigger.refresh());
+}
+</script>
+
+</body>
+</html>
