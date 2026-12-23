@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>푸드링크 ERP · 대시보드</title>
+<meta name="description" content="A working dashboard for a fictional food distribution ERP: AI order suggestions, route planning, alerts and sales trend.">
+<meta property="og:title" content="푸드링크 ERP 대시보드"><meta property="og:description" content="식자재 유통 ERP 대시보드 데모 — AI 발주 제안, 배차 경로, 알림, 매출 추이"><meta property="og:type" content="website"><meta property="og:url" content="https://thegrid-labs.com/erp-dashboard/"><meta property="og:image" content="https://thegrid-labs.com/demos-thumbs/erp-dashboard.jpg">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--g:#1f8a4c;--g2:#166b3a;--g3:#e9f6ee;--g4:#d3eedd;--ink:#16201a;--mute:#5d6b62;--line:#e4e9e5;--bg:#f6f8f6;--side:#0f2b1d;--side2:#173d2a;--red:#e04646;--blue:#2d6fe0;--purple:#7b4bd6;--amber:#e39a1b}
+*{box-sizing:border-box}html,body{margin:0}body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background:var(--bg);font-size:14px;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}.app>div{min-width:0}
+/* sidebar */
+.side{background:var(--side);color:#dfe9e2;padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 10px 22px}.brand b{display:block;font-size:19px;color:#fff;letter-spacing:-.02em}.brand small{font-size:12px;color:#9fb5a7}
+.nav a,.nav button{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;border:0;background:none;border-radius:10px;color:#dfe9e2;text-decoration:none;font-size:15.5px;font-weight:500;text-align:left}
+.nav a:hover,.nav button:hover{background:var(--side2)}.nav .on{background:var(--g);color:#fff;font-weight:700}
+.nav svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav .chev{margin-left:auto;width:16px;height:16px;transition:transform .2s}.grp.open .chev{transform:rotate(180deg)}
+.sub{display:none;padding:2px 0 6px 46px}.grp.open .sub{display:block}.sub a{padding:7px 10px;font-size:14px;color:#b9cbbf}
+.sep{height:1px;background:#2b4a39;margin:14px 10px}.ai-h{display:flex;gap:10px;align-items:center;padding:8px 14px;font-weight:700;font-size:16px;color:#fff}.ai-h svg{width:20px;height:20px;stroke:#5fd08d;fill:none;stroke-width:1.8}
+.ai a{padding-left:38px;font-size:15px}
+/* top */
+.top{display:flex;align-items:center;gap:16px;padding:12px 28px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.search{position:relative;flex:0 1 620px;min-width:0}.search input{width:100%;padding:11px 14px 11px 42px;border:1px solid var(--line);border-radius:10px;background:#fff}.search input:focus{outline:2px solid var(--g);border-color:transparent}
+.search svg{position:absolute;left:14px;top:50%;translate:0 -50%;width:18px;height:18px;stroke:var(--mute);fill:none;stroke-width:2}
+.sres{position:absolute;left:0;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.08);padding:6px;display:none}.sres.show{display:block}
+.sres div{padding:9px 12px;border-radius:8px;display:flex;justify-content:space-between;cursor:pointer}.sres div:hover,.sres div.act{background:var(--g3)}.sres small{color:var(--mute)}
+.tico{margin-left:auto;display:flex;gap:18px;align-items:center}.ib{position:relative;border:0;background:none;padding:6px;border-radius:8px}.ib:hover{background:var(--bg)}.ib svg{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:1.8}
+.dot{position:absolute;top:3px;right:3px;min-width:16px;height:16px;border-radius:8px;background:var(--red);color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+.user{display:flex;align-items:center;gap:8px;font-weight:600}.av{width:30px;height:30px;border-radius:50%;background:#5e6b63;color:#fff;font-size:12px;display:grid;place-items:center}
+/* main */
+main{padding:22px 28px 40px;min-width:0}
+.head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}.head h1{margin:0;font-size:27px;letter-spacing:-.03em}.head p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.head .ctl{margin-left:auto;display:flex;gap:12px}
+.date{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:#fff}.date button{border:0;background:none;padding:10px 12px}.date button:hover{color:var(--g)}.date span{padding:0 10px;font-weight:600;min-width:170px;text-align:center;white-space:nowrap}
+.sel{appearance:none;padding:10px 38px 10px 16px;border:1px solid #bfe3cc;border-radius:10px;background:var(--g3) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23166b3a' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;color:var(--g2);font-weight:700}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:18px}
+.kpi{padding:18px 20px;display:grid;grid-template-columns:auto 1fr auto;gap:4px 14px;align-items:center}
+.kpi .ic{grid-row:span 3;align-self:start;width:40px;height:40px;border-radius:10px;background:var(--g3);display:grid;place-items:center}.kpi .ic svg{width:22px;height:22px;stroke:var(--g);fill:none;stroke-width:1.8}
+.kpi .l{font-weight:600;color:#33403a}.kpi .v{font-size:24px;font-weight:800;letter-spacing:-.02em}.kpi .d{font-size:13px;font-weight:600;color:var(--g)}.kpi .d.n{color:var(--red)}.kpi .vis{grid-column:3;grid-row:1/4;align-self:center}
+.row2{display:grid;grid-template-columns:1fr 1.1fr;gap:18px;margin-bottom:18px}.row3{display:grid;grid-template-columns:1fr .85fr .9fr;gap:18px}
+.sec{padding:20px}.sh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sec{min-width:0}.sh h2{margin:0;font-size:20px;letter-spacing:-.02em}.sh .badge{background:var(--g);color:#fff;font-size:12px;font-weight:800;border-radius:12px;padding:2px 9px}
+.sh .more{margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;font-size:13px}.sh .more b{color:var(--g2)}
+.sh svg{width:26px;height:26px;stroke:var(--g);fill:none;stroke-width:1.8}.sub2{color:var(--mute);margin:6px 0 14px 36px}
+.tabs{display:flex;border-bottom:1px solid var(--line);margin-bottom:4px}.tabs button{border:0;background:none;padding:10px 26px;font-weight:600;color:var(--mute);border-bottom:2px solid transparent}.tabs button.on{color:var(--ink);border-color:var(--g)}
+.tabs i{font-style:normal;background:var(--g3);color:var(--g2);font-size:12px;border-radius:9px;padding:1px 7px;margin-left:6px}
+table{width:100%;border-collapse:collapse}th{white-space:nowrap;font-size:13px;color:var(--mute);font-weight:600;text-align:right;padding:10px 8px;border-bottom:1px solid var(--line)}th:nth-child(2),td:nth-child(2){text-align:left}
+td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}tr.chk td{background:#fafdfb}
+input[type=checkbox]{width:17px;height:17px;accent-color:var(--g)}
+.pr{display:flex;align-items:center;gap:10px}.pr .em{font-size:24px}
+.qty{display:inline-flex;align-items:center;gap:4px;background:var(--g3);border-radius:8px;padding:3px 4px;color:var(--g2);font-weight:800}.qty button{border:0;background:#fff;border-radius:6px;width:22px;height:22px;line-height:1;color:var(--g2);font-weight:800}.qty span{min-width:56px;text-align:center}
+.st{white-space:nowrap;font-size:12px;font-weight:700;border-radius:8px;padding:3px 9px}.st.a{background:#fff4e0;color:#a46400}.st.b{background:var(--g3);color:var(--g2)}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+.ins{display:flex;gap:14px;align-items:center;margin-top:12px}.ins .box{flex:1;background:var(--g3);border-radius:10px;padding:10px 14px;font-size:13px}.ins .box b{display:block;font-size:14px;margin-bottom:2px}
+.pri{border:0;background:var(--side);color:#fff;font-weight:700;border-radius:10px;padding:12px 18px}.pri:hover{background:#0a2014}.pri:disabled{opacity:.4;cursor:not-allowed}
+.dispatch{display:grid;grid-template-columns:1fr 1.05fr;gap:14px}.plan{border:1px solid var(--line);border-radius:12px;padding:12px}.plan h3{margin:4px 4px 10px;font-size:16px;display:flex;align-items:center}.plan h3 span{margin-left:auto;font-size:12px;color:var(--g2);background:var(--g3);border-radius:8px;padding:4px 9px}
+.veh{display:flex;gap:12px;align-items:center;padding:10px;border-radius:10px;cursor:pointer;border:1px solid transparent}.veh:hover{background:#f7faf8}.veh.on{border-color:var(--g);background:var(--g3)}
+.veh .vi{width:36px;height:36px;border-radius:9px;background:var(--g3);display:grid;place-items:center}.veh .vi svg{width:22px;height:22px;stroke:var(--g);fill:none;stroke-width:1.8}.veh b{font-size:15px}.veh>div:nth-child(2){min-width:0}.veh small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;color:var(--mute);font-size:12.5px}.veh .st{margin-left:auto}
+.map{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#eef1ee;position:relative;min-height:270px}.map svg{width:100%;height:100%;display:block}
+.route{fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;transition:opacity .2s,stroke-width .2s}.map.f .route{opacity:.15}.map.f .route.hl{opacity:1;stroke-width:6}
+.stop circle{stroke:#fff;stroke-width:2.5}.stop text{fill:#fff;font-size:12px;font-weight:800;text-anchor:middle;dominant-baseline:central}.map.f .stop{opacity:.15}.map.f .stop.hl{opacity:1}
+.truck{transition:transform .1s linear}
+.ops{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}.op{border:1px solid var(--line);border-radius:12px;padding:16px 8px;text-align:center}.op svg{width:26px;height:26px;stroke:var(--ink);fill:none;stroke-width:1.8}.op p{margin:6px 0 4px;color:#33403a;font-size:14px}.op b{font-size:21px}.op small{display:block;color:var(--g);font-weight:700;margin-top:4px}
+.al{list-style:none;padding:0;margin:12px 0 0}.al li{display:flex;gap:10px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer}.al li:last-child{border:0}.al li.read{opacity:.45}
+.al .bd{width:20px;height:20px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;font-size:11px;font-weight:900;flex:none}.al .r{color:var(--red)}.al .bl{color:var(--blue)}.al time{margin-left:auto;color:var(--mute);font-size:12.5px;flex:none}
+.chartwrap{position:relative;margin-top:10px}.bar{fill:#c4ead2;transition:fill .15s}.bar.last{fill:var(--g)}.bar:hover{fill:#8fd3aa}.bar.last:hover{fill:var(--g2)}
+.tip{position:absolute;background:var(--side);color:#fff;font-size:12.5px;font-weight:700;padding:5px 9px;border-radius:7px;pointer-events:none;translate:-50% -100%;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:28px;translate:-50% 20px;background:var(--side);color:#fff;padding:13px 20px;border-radius:12px;font-weight:600;opacity:0;transition:.25s;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.2)}.toast.show{opacity:1;translate:-50% 0}
+.mbtn{display:none}
+.panel{position:absolute;right:80px;top:56px;width:340px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.1);padding:8px;display:none}.panel.show{display:block}.panel div{padding:10px;border-radius:8px;font-size:13.5px}.panel div:hover{background:var(--bg)}
+@media(max-width:1280px){.row2,.row3{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:860px){.hero .ctl2{flex-wrap:wrap}.hero .date span{min-width:0;font-size:13.5px}.hero{padding:22px 18px}.app{grid-template-columns:minmax(0,1fr)}.side{position:fixed;left:0;z-index:40;width:260px;transform:translateX(-100%);transition:.25s}.side.show{transform:none}.mbtn{display:block}.dispatch{grid-template-columns:minmax(0,1fr)}.sub2{margin-left:0}.tabs button{padding:10px 12px}.top{padding:10px 14px}main{padding:16px 14px}.kpis{grid-template-columns:1fr}.ops{grid-template-columns:repeat(2,1fr)}.user span{display:none}.head .ctl{margin-left:0;width:100%}.date span{min-width:0}.tbl{overflow-x:auto}}
+
+/* design layer */
+.hero{position:relative;overflow:hidden;border-radius:18px;background:linear-gradient(115deg,#123524 0%,#1b5a37 55%,#24794a 100%);color:#fff;padding:26px 30px;margin-bottom:18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+.hero:before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.09) 1.2px,transparent 1.3px);background-size:18px 18px;mask-image:linear-gradient(90deg,transparent 30%,#000 75%)}
+.hero h1{margin:0;font-size:28px;letter-spacing:-.03em;color:#fff}.hero p{margin:6px 0 0;color:#cfe6d7;font-size:15px}
+.hero .today{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px}.hero .today span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}.hero .today b{color:#a9f0c4}
+.hero .art{position:relative;width:300px;height:150px}.hero .ctl2{position:relative;display:flex;gap:10px;margin-bottom:12px;justify-content:flex-end}
+.hero .date{background:rgba(255,255,255,.95);border:0;color:var(--ink)}.hero .sel{background-color:#fff;border-color:#fff}
+.hero .float{animation:bob 5s ease-in-out infinite}.hero .drive{animation:drive 7s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-4px)}}@keyframes drive{0%,100%{transform:translateX(0)}50%{transform:translateX(10px)}}
+.kpi{transition:transform .2s,box-shadow .2s}.kpi:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(20,60,35,.08)}
+.kpi .ic{background:var(--tint,var(--g3))}.kpi .ic svg{stroke:var(--tone,var(--g))}
+.em{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:20px!important;background:var(--cat,#f1f5f2)}
+.cov{display:flex;flex-direction:column;align-items:flex-end;gap:3px}.cov i{display:block;width:48px;height:3px;border-radius:3px;background:#edf1ee;overflow:hidden}.cov i b{display:block;height:100%;border-radius:3px}.cov small{font-size:11px;font-weight:700}
+.veh .vi{position:relative}.veh .vi:after{content:"";position:absolute;right:-3px;top:-3px;width:11px;height:11px;border-radius:50%;background:var(--rc);border:2px solid #fff}
+.load{height:4px;border-radius:2px;background:#edf1ee;margin-top:6px;overflow:hidden}.load b{display:block;height:100%;background:var(--rc);border-radius:2px}
+.route{stroke-dasharray:var(--L);stroke-dashoffset:var(--L);animation:draw 1.4s ease-out forwards}.route.d1{animation-delay:.15s}.route.d2{animation-delay:.3s}.route.d3{animation-delay:.45s}@keyframes draw{to{stroke-dashoffset:0}}
+.stop{animation:pop .4s ease-out backwards}@keyframes pop{from{opacity:0;transform:scale(.6)}}
+.maplab{font-size:10.5px;fill:#8a978f;font-weight:600;letter-spacing:.04em}
+.legend{position:absolute;left:10px;bottom:10px;display:flex;gap:8px;background:rgba(255,255,255,.92);border-radius:8px;padding:6px 8px;font-size:11.5px;font-weight:600}.legend span{display:flex;align-items:center;gap:4px}.legend i{width:10px;height:3px;border-radius:2px}
+.al li{border-left:3px solid transparent;padding-left:10px;border-radius:2px}.al li:has(.r){border-left-color:var(--red)}.al li:has(.bl){border-left-color:var(--blue)}.al li:hover{background:#fafcfb}
+.op{transition:background .2s}.op:hover{background:#f7faf8}.op .oc{width:44px;height:44px;margin:0 auto;border-radius:12px;display:grid;place-items:center;background:var(--tint)}.op .oc svg{stroke:var(--tone)}
+.bar{fill:url(#bg1)}.bar.last{fill:url(#bg2)}.bar:hover{fill:#8fd3aa}
+.nav>a.on{position:relative}.side .save{margin:18px 6px 0;border-radius:14px;padding:16px;background:linear-gradient(160deg,#1c4a31,#143826);border:1px solid #2b5a40}
+.save small{color:#9fc7ae;font-size:12px}.save b{display:block;font-size:24px;color:#fff;margin:4px 0 2px}.save p{margin:0;color:#cfe3d6;font-size:12.5px;line-height:1.5}.save svg{display:block;margin-top:10px}
+.toast:before{content:"✓";display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#2fbf6b;margin-right:10px;font-size:12px}
+.sec .sh h2{position:relative}
+@media(max-width:1100px){.hero{grid-template-columns:1fr}.hero .art{display:none}.hero .ctl2{justify-content:flex-start}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.route{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side" id="side">
+  <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34"><path d="M6 10c0-4 3-6 7-6h15v7H14c-1 0-1 2 0 2h7c5 0 7 3 7 7s-3 7-7 7H6v-7h14c1 0 1-2 0-2h-7c-4 0-7-3-7-8z" fill="#2fbf6b"/></svg><div><b>푸드링크 ERP</b><small>식자재 유통 통합관리</small></div></div>
+  <nav class="nav">
+    <a href="#" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>대시보드</a>
+    <div class="grp"><button><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.5 12h12L22 7H6"/></svg>구매·발주<svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div class="sub"><a href="#">발주서 관리</a><a href="#">입고 예정</a><a href="#">매입처</a></div></div>
+    <div class="grp"><button><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>판매·주문<svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div class="sub"><a href="#">주문 접수</a><a href="#">반품·교환</a></div></div>
+    <div class="grp"><button><svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg>재고·물류<svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div class="sub"><a href="#">재고 현황</a><a href="#">센터 이동</a><a href="#">유통기한</a></div></div>
+    <div class="grp"><button><svg viewBox="0 0 24 24"><path d="M2 6h12v10H2zM14 10h4l4 4v2h-8"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>배송·배차<svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div class="sub"><a href="#">배차 계획</a><a href="#">차량 관리</a></div></div>
+    <div class="grp"><button><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M22 21c0-3-2-5-4-6"/></svg>거래처·정산<svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div class="sub"><a href="#">거래처</a><a href="#">미수금</a><a href="#">세금계산서</a></div></div>
+    <div class="grp"><button><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>매출·분석<svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div class="sub"><a href="#">매출 리포트</a><a href="#">품목 분석</a></div></div>
+    <div class="grp"><button><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>기준정보<svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div class="sub"><a href="#">상품</a><a href="#">센터</a><a href="#">사용자</a></div></div>
+    <div class="sep"></div>
+    <div class="ai-h"><svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.3L20 10l-5.8 1.7L12 18l-2.2-6.3L4 10l5.8-1.7z"/></svg>AI 자동화</div>
+    <div class="ai"><a href="#order"><svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg>발주 자동화</a><a href="#dispatch"><svg viewBox="0 0 24 24"><path d="M2 6h12v10H2zM14 10h4l4 4v2h-8"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>배차 자동화</a><a href="#trend"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>수요 예측</a></div>
+    <div class="sep"></div>
+    <div class="save"><small>이번 달 AI 발주 효과</small><b>폐기율 −18%</b><p>수요예측으로 남는 신선식품이 줄었어요. 지난달 대비 약 ₩3,240만 절감.</p><svg style="width:100%;height:34px" viewBox="0 0 180 34" preserveAspectRatio="none"><path d="M0 8 L30 10 L60 14 L90 13 L120 20 L150 24 L180 28" fill="none" stroke="#5fd08d" stroke-width="2.5"/><path d="M0 8 L30 10 L60 14 L90 13 L120 20 L150 24 L180 28 L180 34 L0 34Z" fill="#5fd08d" opacity=".15"/></svg></div>
+    <div class="sep"></div>
+    <a href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>설정</a>
+  </nav>
+</aside>
+<div>
+<header class="top">
+  <button class="ib mbtn" id="mbtn" aria-label="메뉴"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+  <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" placeholder="상품, 거래처, 주문, 차량, 문서 검색 (⌘K)" autocomplete="off"><div class="sres" id="sres"></div></div>
+  <div class="tico">
+    <button class="ib" id="bell" aria-label="알림"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="dot" id="bdot">3</span></button>
+    <button class="ib" aria-label="도움말" onclick="toast('도움말 센터는 데모에서 열리지 않습니다')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg></button>
+    <div class="user"><div class="av">관</div><span>관리자</span></div>
+  </div>
+  <div class="panel" id="panel"></div>
+</header>
+<main>
+  <section class="hero">
+    <div style="position:relative"><h1>안녕하세요, 푸드링크 ERP입니다.</h1><p>발주부터 배차까지, 식자재 유통의 운영을 AI로 더 효율적으로 관리하세요.</p><div class="today" id="today"></div></div>
+    <div><div class="ctl2"><div class="date"><button id="dprev" aria-label="이전 날">&#8249;</button><span id="dlab"></span><button id="dnext" aria-label="다음 날">&#8250;</button></div>
+      <select class="sel" id="center" aria-label="센터"><option value="all">전체 센터</option><option value="sudo">수도권 센터</option><option value="yeong">영남 센터</option><option value="honam">호남 센터</option></select></div>
+      <svg class="art" viewBox="0 0 300 150" aria-hidden="true">
+        <ellipse cx="150" cy="138" rx="140" ry="9" fill="#0d2a1b" opacity=".35"/>
+        <g class="drive"><rect x="168" y="64" width="86" height="56" rx="8" fill="#f4f8f5"/><rect x="176" y="72" width="70" height="40" rx="4" fill="#dff1e6"/><path d="M190 92h42M190 101h28" stroke="#1f8a4c" stroke-width="4" stroke-linecap="round"/><path d="M254 82h18l14 18v20h-32z" fill="#ffffff"/><path d="M258 86h12l9 12h-21z" fill="#9fd9b7"/><circle cx="190" cy="124" r="10" fill="#16201a"/><circle cx="190" cy="124" r="4" fill="#c9d3cc"/><circle cx="268" cy="124" r="10" fill="#16201a"/><circle cx="268" cy="124" r="4" fill="#c9d3cc"/></g>
+        <g class="float"><path d="M22 92h120l-10 40H32z" fill="#c98d4f"/><path d="M22 92h120v8H22z" fill="#a8703a"/><path d="M40 106h84M44 118h76" stroke="#a8703a" stroke-width="3"/>
+          <circle cx="50" cy="80" r="17" fill="#4fbf63"/><path d="M38 74c6-8 18-8 24 0" stroke="#2e8f43" stroke-width="3" fill="none"/><circle cx="82" cy="78" r="16" fill="#e5483b"/><path d="M78 63c3 3 6 3 9 0" stroke="#2e8f43" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="112" cy="82" r="14" fill="#f2b33d"/><ellipse cx="66" cy="68" rx="7" ry="13" fill="#88d06e" transform="rotate(-30 66 68)"/><ellipse cx="128" cy="70" rx="5" ry="12" fill="#5bb85a" transform="rotate(25 128 70)"/></g>
+        <g fill="#a9f0c4" opacity=".9"><path d="M156 30l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path d="M280 30l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" opacity=".6"/></g>
+      </svg></div>
+  </section>
+
+  <section class="kpis" id="kpis"></section>
+
+  <div class="row2">
+    <section class="card sec" id="order">
+      <div class="sh"><svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.3L20 10l-5.8 1.7L12 18l-2.2-6.3L4 10l5.8-1.7zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><h2>발주 자동화</h2><span class="badge">AI</span><button class="more" id="omore">오늘 제안 <b id="ocount"></b> &#8250;</button></div>
+      <p class="sub2">수요예측, 재고, 리드타임을 반영해 최적의 발주를 자동으로 제안합니다.</p>
+      <div class="tabs" role="tablist"><button class="on" data-t="sug">발주 제안<i id="t1"></i></button><button data-t="prog">발주 진행<i id="t2"></i></button><button data-t="done">발주 완료<i id="t3"></i></button></div>
+      <div class="tbl"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+      <div class="ins"><div class="box"><b>✦ AI 인사이트</b><span id="insight"></span></div><button class="pri" id="po">선택 상품으로 발주하기</button></div>
+    </section>
+
+    <section class="card sec" id="dispatch">
+      <div class="sh"><svg viewBox="0 0 24 24"><path d="M2 6h12v10H2zM14 10h4l4 4v2h-8"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg><h2>배차 자동화</h2><span class="badge">AI</span><button class="more" id="dmore">오늘 배송 <b id="dcount"></b> &#8250;</button></div>
+      <p class="sub2">주문, 배송지, 차량 조건을 고려해 최적의 배차와 경로를 자동으로 계획합니다.</p>
+      <div class="dispatch">
+        <div class="plan"><h3>배차 계획 (총 <span style="all:unset" id="vtot"></span>대)<span id="optim">✓ 최적화 완료</span></h3><div id="vlist"></div></div>
+        <div class="map" id="map"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="row3">
+    <section class="card sec"><div class="sh"><h2 style="font-size:18px">오늘의 운영 현황</h2></div><div class="ops" id="ops"></div></section>
+    <section class="card sec"><div class="sh"><svg viewBox="0 0 24 24" style="stroke:var(--ink);width:22px"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><h2 style="font-size:18px">주요 알림</h2></div><ul class="al" id="alerts"></ul></section>
+    <section class="card sec" id="trend"><div class="sh"><h2 style="font-size:18px">매출 추이</h2><select class="more" id="range" style="margin-left:auto"><option value="7">최근 7일</option><option value="14">최근 14일</option></select></div><div class="chartwrap" id="chart"></div></section>
+  </div>
+  <p style="margin:28px 0 0;color:var(--mute);font-size:12.5px">푸드링크는 가상 브랜드이며, 이 화면은 <a href="/work.html" style="color:inherit;text-underline-offset:3px">THE GRID LABS</a>의 포트폴리오 데모입니다. 모든 숫자와 거래처는 예시이고, 버튼은 실제로 아무것도 주문하거나 보내지 않습니다.</p>
+</main>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const won=n=>'₩'+Math.round(n).toLocaleString('ko-KR'),num=n=>Math.round(n).toLocaleString('ko-KR');
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2400)}
+/* seeded random so each day and centre has its own stable numbers */
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const CEN={all:1,sudo:.52,yeong:.29,honam:.19},CN={all:'전체 센터',sudo:'수도권 센터',yeong:'영남 센터',honam:'호남 센터'};
+let day=new Date(2026,11,22),center='all';
+const DOW='일월화수목금토';const fmt=d=>`${d.getFullYear()}.${d.getMonth()+1}.${String(d.getDate()).padStart(2,'0')} (${DOW[d.getDay()]})`;
+const md=d=>`${d.getMonth()+1}.${String(d.getDate()).padStart(2,'0')}`;
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const isToday=d=>d.toDateString()===new Date(2026,11,22).toDateString();
+const REF=()=>isToday(day)&&center==='all';const seed=()=>day.getFullYear()*1000+day.getMonth()*40+day.getDate()+({all:0,sudo:7,yeong:13,honam:19}[center])*1e5;
+
+/* ---------- products for ordering ---------- */
+const CAT={'양상추':'#e7f6df','토마토':'#fde7e4','닭가슴살':'#fbeee4','모짜렐라 치즈':'#fdf4d8','양파':'#f6ecdf','계란':'#fbf1e3','새송이버섯':'#f1ede6','돼지 앞다리':'#fde6e8','쌀':'#f1f3ee','무염버터':'#fdf6dc'};
+const cov=o=>{const d=o.stock/(o.fc/7),c=d<1.5?'#e04646':d<2.5?'#e39a1b':'#1f8a4c';return`<div class="cov" title="재고 ${d.toFixed(1)}일분">${o.stock}${o.u}<i><b style="width:${Math.min(100,d/4*100)}%;background:${c}"></b></i></div>`};
+const PROD=[['🥬','양상추','12개/박스','박스',42,180,160,2],['🍅','토마토','5kg/박스','박스',26,120,100,2],['🍗','닭가슴살','2kg/팩','팩',53,240,200,1],['🧀','모짜렐라 치즈','1kg','팩',18,80,70,2],['🧅','양파','20kg/망','망',31,96,70,1],['🥚','계란','30구/판','판',64,210,150,1],['🍄','새송이버섯','2kg/박스','박스',12,48,40,2],['🥩','돼지 앞다리','1kg','팩',40,150,120,1],['🍚','쌀','20kg/포','포',22,60,45,3],['🧈','무염버터','450g','개',15,52,40,2]];
+let orders=[];
+function makeOrders(){const r=rng(seed()+3),k=CEN[center];orders=PROD.map((p,i)=>{const R=REF(),stock=R?p[4]:Math.max(3,Math.round(p[4]*k*(.75+r()*.5))),fc=R?p[5]:Math.round(p[5]*k*(.85+r()*.3)),q=R?p[6]:Math.max(10,Math.round((fc-stock*.6)/10)*10);return{id:i,em:p[0],name:p[1],unit:p[2],u:p[3],stock,fc,q,lead:p[7],st:'sug',chk:i<2}})}
+let tab='sug';
+const arr=o=>{const d=add(day,o.lead);return md(d)+` (${DOW[d.getDay()]})`};
+function renderOrders(){setTimeout(()=>window.chips&&alerts.length&&chips());
+  const S=orders.filter(o=>o.st==='sug').length,P=orders.filter(o=>o.st==='prog').length,D=orders.filter(o=>o.st==='done').length,sugN=REF()?56:Math.round(56*CEN[center]*(.9+rng(seed())()*.2));
+  $('#t1').textContent=S;$('#t2').textContent=P;$('#t3').textContent=D;$('#ocount').textContent=sugN+'건';
+  const list=orders.filter(o=>o.st===tab);
+  if(tab==='sug'){$('#thead').innerHTML=`<tr><th style="width:34px"><input type="checkbox" id="all" aria-label="전체 선택"></th><th>상품</th><th title="막대는 며칠 버틸 재고인지 보여줍니다">현재 재고</th><th>예측 수요(7일)</th><th>제안 발주량</th><th>예상 입고일</th></tr>`;
+    $('#tbody').innerHTML=list.length?list.slice(0,6).map(o=>`<tr class="${o.chk?'chk':''}"><td><input type="checkbox" data-c="${o.id}" ${o.chk?'checked':''} aria-label="${o.name} 선택"></td><td><div class="pr"><span class="em" style="--cat:${CAT[o.name]}">${o.em}</span>${o.name} <span style="color:var(--mute)">(${o.unit})</span></div></td><td>${cov(o)}</td><td>${o.fc}${o.u}</td><td><span class="qty"><button data-m="${o.id}" aria-label="줄이기">−</button><span>▲ ${o.q}${o.u}</span><button data-p="${o.id}" aria-label="늘리기">+</button></span></td><td>${arr(o)}</td></tr>`).join(''):`<tr><td colspan="6" class="empty">오늘 제안된 발주를 모두 처리했습니다.</td></tr>`;
+    const a=$('#all');if(a){const v=list.slice(0,6);a.checked=v.length&&v.every(o=>o.chk);a.indeterminate=!a.checked&&v.some(o=>o.chk);a.onchange=()=>{v.forEach(o=>o.chk=a.checked);renderOrders()}}
+  }else{$('#thead').innerHTML=`<tr><th style="width:34px"></th><th>상품</th><th>발주량</th><th>${tab==='prog'?'상태':'입고'}</th><th>입고일</th><th></th></tr>`;
+    $('#tbody').innerHTML=list.length?list.map(o=>`<tr><td></td><td><div class="pr"><span class="em" style="--cat:${CAT[o.name]}">${o.em}</span>${o.name}</div></td><td>${o.q}${o.u}</td><td><span class="st ${tab==='prog'?'a':'b'}">${tab==='prog'?'매입처 확인 중':'입고 완료'}</span></td><td>${arr(o)}</td><td>${tab==='prog'?`<button class="more" data-d="${o.id}">입고 처리</button>`:''}</td></tr>`).join(''):`<tr><td colspan="6" class="empty">${tab==='prog'?'진행 중인 발주가 없습니다. 제안 탭에서 상품을 골라 발주하세요.':'아직 입고 완료된 발주가 없습니다.'}</td></tr>`}
+  const n=orders.filter(o=>o.st==='sug'&&o.chk).length;$('#po').disabled=tab!=='sug'||!n;$('#po').textContent=n?`선택 상품 ${n}개 발주하기`:'선택 상품으로 발주하기';
+  const top=orders.filter(o=>o.st==='sug').sort((a,b)=>b.fc/b.stock-a.fc/a.stock)[0];
+  $('#insight').textContent=REF()&&orders.filter(o=>o.st==='sug').length>8?'연말 외식 수요 증가로 채소류 수요가 평소 대비 +22% 증가할 것으로 예상됩니다.':top?`연말 외식 수요 증가로 ${top.name} 수요가 평소 대비 +${Math.round(top.fc/top.stock*7)}% 늘 것으로 예상됩니다.`:'처리할 발주 제안이 없습니다.'}
+$('#tbody').addEventListener('click',e=>{const t=e.target,id=+(t.dataset.m??t.dataset.p??t.dataset.d??-1);if(id<0)return;const o=orders[id];
+  if('m' in t.dataset)o.q=Math.max(10,o.q-10);if('p' in t.dataset)o.q+=10;if('d' in t.dataset){o.st='done';toast(`${o.name} ${o.q}${o.u} 입고 처리했습니다`)}renderOrders()});
+$('#tbody').addEventListener('change',e=>{const c=e.target.dataset.c;if(c!==undefined){orders[+c].chk=e.target.checked;renderOrders()}});
+$$('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;$$('.tabs button').forEach(x=>x.classList.toggle('on',x===b));renderOrders()});
+$('#po').onclick=()=>{const s=orders.filter(o=>o.st==='sug'&&o.chk);s.forEach(o=>{o.st='prog';o.chk=false});toast(`${s.length}개 상품을 발주했습니다 · ${s.map(o=>o.name).join(', ')}`);renderOrders()};
+$('#omore').onclick=()=>{tab='sug';$$('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t==='sug'));renderOrders();toast('오늘 제안 중 상위 6개 품목을 보여줍니다')};
+
+/* ---------- dispatch ---------- */
+const RT=[{c:'#1f8a4c',pts:[[150,140],[118,72],[140,30],[205,30],[190,70],[170,128]],t:'3.5톤'},{c:'#2d6fe0',pts:[[150,140],[205,128],[250,124],[282,126],[305,170],[260,150]],t:'3.5톤'},{c:'#7b4bd6',pts:[[150,140],[140,190],[85,200],[70,240],[130,225],[195,220]],t:'5톤'},{c:'#e39a1b',pts:[[150,140],[100,140],[48,118],[40,80],[78,90]],t:'2.5톤'}];
+let vsel=-1,veh=[];
+function makeVeh(){const r=rng(seed()+9),k=CEN[center];veh=RT.map((v,i)=>{const R=REF(),n=R?[32,29,48,26][i]:Math.max(4,Math.round([32,29,48,26][i]*k*(.85+r()*.3))),km=R?[186,172,214,129][i]:Math.round([186,172,214,129][i]*(.6+.4*k)*(.9+r()*.2)),m=R?[320,305,370,260][i]:Math.round(km*1.7+n*2);return{...v,ld:Math.min(98,Math.round(62+n/1.6+r()*8)),n,km,h:`${Math.floor(m/60)}시간 ${m%60}분`,st:isToday(day)?'배차 완료':day<new Date(2026,11,22)?'배송 완료':'배차 예정'}})}
+function path(p){return'M'+p.map(q=>q.join(',')).join(' L')}
+function renderMap(){const W=330,H=270;let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="배차 경로 지도"><rect width="${W}" height="${H}" fill="#eef1ee"/>
+<path d="M230 0 C210 60 250 90 228 130 C205 172 248 205 232 270 L262 270 C278 205 238 172 260 130 C282 90 240 60 262 0 Z" fill="#cfe3f3"/><path d="M0 214 C60 196 120 214 160 200 C190 190 210 200 232 196 L232 214 C210 220 190 208 160 220 C120 236 60 218 0 236Z" fill="#cfe3f3"/>
+${Array.from({length:9},(_,i)=>`<path d="M${i*40} 0 L${i*40+20} ${H}" stroke="#dfe5df" stroke-width="2"/><path d="M0 ${i*32} L${W} ${i*32+14}" stroke="#dfe5df" stroke-width="2"/>`).join('')}
+<rect x="12" y="150" width="60" height="40" rx="6" fill="#dbe9d8"/><rect x="270" y="20" width="50" height="60" rx="6" fill="#dbe9d8"/>`;
+  s+=`<text class="maplab" x="40" y="22">북부 상권</text><text class="maplab" x="268" y="100">동부 물류단지</text><text class="maplab" x="30" y="262">남부 외식거리</text>`;veh.forEach((v,i)=>{const L=v.pts.slice(1).reduce((a,p,k)=>a+Math.hypot(p[0]-v.pts[k][0],p[1]-v.pts[k][1]),0)+2;s+=`<path class="route d${i} ${i===vsel?'hl':''}" style="--L:${L.toFixed(0)}" d="${path(v.pts)}" stroke="${v.c}"/>`});
+  veh.forEach((v,i)=>v.pts.slice(1).forEach((p,k)=>{s+=`<g class="stop ${i===vsel?'hl':''}"><circle cx="${p[0]}" cy="${p[1]}" r="10" fill="${v.c}"/><text x="${p[0]}" y="${p[1]}">${i+1}</text></g>`}));
+  s+=`<g><rect x="138" y="128" width="24" height="24" rx="6" fill="#16201a"/><path d="M143 141l7-6 7 6v6h-14z" fill="#fff"/></g>`;
+  if(vsel>=0&&veh[vsel].st==='배송 중')s+=`<g id="trk"><circle r="7" fill="#fff" stroke="${veh[vsel].c}" stroke-width="3"/></g>`;
+  $('#map').innerHTML=s+'</svg><div class="legend">'+veh.map((v,i)=>`<span><i style="background:${v.c}"></i>${i+1}호차</span>`).join('')+'</div>';$('#map').classList.toggle('f',vsel>=0);animTruck()}
+let raf;function animTruck(){cancelAnimationFrame(raf);const g=$('#trk');if(!g)return;const p=$('#map .route.hl'),L=p.getTotalLength();const t0=performance.now();const f=t=>{const q=p.getPointAtLength(((t-t0)/9000%1)*L);g.setAttribute('transform',`translate(${q.x},${q.y})`);raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
+function renderVeh(){$('#vtot').textContent=Math.round(28*CEN[center]+.4);$('#dcount').textContent=num(1327*CEN[center])+'건';
+  $('#vlist').innerHTML=veh.map((v,i)=>`<div class="veh ${i===vsel?'on':''}" data-v="${i}" tabindex="0" style="--rc:${v.c}"><div class="vi"><svg viewBox="0 0 24 24"><path d="M2 6h12v10H2zM14 10h4l4 4v2h-8"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg></div><div><b>${i+1}호차 (${v.t})</b><small>${v.n}건 · ${v.km}km · ${v.h}</small><div class="load" title="적재율 ${v.ld}%"><b style="width:${v.ld}%"></b></div></div><span class="st ${v.st==='배송 중'?'a':'b'}">${v.st}</span></div>`).join('');renderMap()}
+$('#vlist').addEventListener('click',e=>{const d=e.target.closest('.veh');if(!d)return;vsel=vsel===+d.dataset.v?-1:+d.dataset.v;renderVeh()});
+$('#vlist').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.click()});
+$('#optim').onclick=()=>{$('#optim').textContent='최적화 중…';setTimeout(()=>{veh.forEach(v=>{v.km=Math.round(v.km*.97)});renderVeh();$('#optim').textContent='✓ 최적화 완료';toast('경로를 다시 계산해 총 이동거리를 3% 줄였습니다')},900)};$('#optim').style.cursor='pointer';
+$('#dmore').onclick=()=>toast(`${CN[center]} 오늘 배송 ${$('#dcount').textContent}`);
+
+/* ---------- KPIs, ops, alerts, chart ---------- */
+function spark(v,c='#1f8a4c'){const w=90,h=40,mx=Math.max(...v),mn=Math.min(...v),p=v.map((y,i)=>[i/(v.length-1)*w,h-4-(y-mn)/(mx-mn||1)*(h-8)]);const d='M'+p.map(q=>q.map(z=>z.toFixed(1)).join(',')).join(' L');return`<svg width="${w}" height="${h}" class="vis"><path d="${d} L${w},${h} L0,${h}Z" fill="${c}" opacity=".12"/><path d="${d}" fill="none" stroke="${c}" stroke-width="2.2"/></svg>`}
+function donut(p){const r=22,c=2*Math.PI*r;return`<svg width="60" height="60" class="vis" viewBox="0 0 60 60"><circle cx="30" cy="30" r="${r}" fill="none" stroke="#e4f2e9" stroke-width="7"/><circle cx="30" cy="30" r="${r}" fill="none" stroke="#1f8a4c" stroke-width="7" stroke-dasharray="${c*p/100} ${c}" transform="rotate(-90 30 30)" stroke-linecap="round"/></svg>`}
+function bars(v){return`<svg width="80" height="50" class="vis">${v.map((y,i)=>`<rect x="${i*16}" y="${50-y*48}" width="11" height="${y*48}" rx="2" fill="${i===v.length-1?'#1f8a4c':'#9fdab6'}"/>`).join('')}</svg>`}
+const IC={db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',box:'<path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/>',truck:'<path d="M2 6h12v10H2zM14 10h4l4 4v2h-8"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>'};
+let sales=[];
+function makeSales(n){const r=rng(seed()+21),k=CEN[center];sales=Array.from({length:n},(_,i)=>{const d=add(day,i-n+1),wk=d.getDay()===0?.7:d.getDay()===6?.85:1;return{d,v:(2.3+i/n*1.6+r()*.5)*wk*k*1e8}})}
+function renderTop(){const r=rng(seed()),k=CEN[center];makeSales(+$('#range').value);if(REF()){sales.at(-1).v=428760000;sales.at(-2).v=428760000/1.084}const today=sales.at(-1).v,prev=sales.at(-2).v,dd=(today/prev-1)*100;
+  let orders_=Math.round(1842*k*(.92+r()*.16)),rate=(97.6+r()*1.6).toFixed(1),turn=(8.2+r()*1.4).toFixed(1),dl=[4+r()*4,r()*2-.4,r()*1.2-.2];if(REF()){orders_=1842;rate='98.7';turn='8.9';dl=[6.2,1.1,.8]}
+  const K=[['db','금일 매출',won(today),dd,'(전일 대비)',spark(sales.slice(-7).map(s=>s.v))],['box','주문 건수',num(orders_)+'건',dl[0],'',spark(Array.from({length:7},()=>r()+.5).map((v,i)=>v+i*.2))],['truck','배송 완료율',rate+'%',dl[1],'',donut(+rate)],['box','재고 회전율',turn+'회',dl[2],'',bars([.3,.45,.55,.65,.8,1].map(v=>v*(.85+r()*.15)))]];
+  const TN=[['#e9f6ee','#1f8a4c'],['#e6f4f3','#14857a'],['#e8f0fd','#2d6fe0'],['#fdf3e2','#c27c0e']];$('#kpis').innerHTML=K.map(([ic,l,v,d,x,vis],j)=>`<div class="card kpi" style="--tint:${TN[j][0]};--tone:${TN[j][1]}"><div class="ic"><svg viewBox="0 0 24 24">${IC[ic]}</svg></div><div class="l">${l}</div>${vis}<div class="v">${v}</div><div class="d ${d<0?'n':''}">${d<0?'▼':'▲'} ${l==='재고 회전율'?'':''}${Math.abs(d).toFixed(1)}${l==='재고 회전율'?'회':'%'} <span style="color:var(--mute);font-weight:500">${x}</span></div></div>`).join('');
+  const prep=REF()?1327:Math.round(orders_*.72),moving=Math.round(28*k),done=REF()?1311:Math.round(prep*.988);
+  const O=[['<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 11h6M9 15h4"/>','신규 주문',num(orders_)+'건','▲ +6.2%'],[IC.box,'출고 준비',num(prep)+'건','▲ +5.9%'],[IC.truck,'배송 중',isToday(day)?moving+'대':'0대','—'],['<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>','배송 완료',num(done)+'건','▲ +7.1%']];
+  const OT=[['#e9f6ee','#1f8a4c'],['#fdf3e2','#c27c0e'],['#e8f0fd','#2d6fe0'],['#efe9fb','#7b4bd6']];$('#ops').innerHTML=O.map((o,j)=>`<div class="op"><div class="oc" style="--tint:${OT[j][0]};--tone:${OT[j][1]}"><svg viewBox="0 0 24 24">${o[0]}</svg></div><p>${o[1]}</p><b>${o[2]}</b><small style="${o[3]==='—'?'color:var(--mute)':''}">${o[3]}</small></div>`).join('');
+  renderChart();countUp()}
+function countUp(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;$$('#kpis .v,#ops b').forEach(el=>{const t=el.textContent,m=t.match(/[\d,.]+/);if(!m)return;const goal=parseFloat(m[0].replace(/,/g,'')),dec=(m[0].split('.')[1]||'').length,t0=performance.now();const f=n=>{const p=Math.min(1,(n-t0)/700),e=1-Math.pow(1-p,3),v=goal*e;el.textContent=t.replace(m[0],dec?v.toFixed(dec):Math.round(v).toLocaleString('ko-KR'));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
+function renderChart(){const W=400,H=200,pl=34,pb=26,n=sales.length,mx=Math.ceil(Math.max(...sales.map(s=>s.v))/1e8),bw=(W-pl-10)/n;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%"><defs><linearGradient id="bg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b5e4c6"/><stop offset="1" stop-color="#e2f4e8"/></linearGradient><linearGradient id="bg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f8a4c"/><stop offset="1" stop-color="#2fbf6b"/></linearGradient></defs>`;for(let i=0;i<=mx;i++){const y=H-pb-(H-pb-14)*i/mx;s+=`<line x1="${pl}" x2="${W}" y1="${y}" y2="${y}" stroke="#eef1ee"/><text x="${pl-8}" y="${y+4}" font-size="11" fill="#5d6b62" text-anchor="end">${i?i+'억':0}</text>`}
+  sales.forEach((d,i)=>{const h=(H-pb-14)*d.v/1e8/mx,x=pl+i*bw+bw*.18;s+=`<rect class="bar ${i===n-1?'last':''}" data-i="${i}" x="${x}" y="${H-pb-h}" width="${bw*.64}" height="${h}" rx="3"/>`;if(n<=7||i%2===n%2-1||i===n-1)s+=`<text x="${x+bw*.32}" y="${H-8}" font-size="11" fill="#5d6b62" text-anchor="middle">${md(d.d)}</text>`});
+  const av=sales.reduce((a,b)=>a+b.v,0)/n,ay=H-pb-(H-pb-14)*av/1e8/mx;s+=`<line x1="${pl}" x2="${W}" y1="${ay}" y2="${ay}" stroke="#16201a" stroke-dasharray="4 4" opacity=".45"/><text x="${pl+4}" y="${ay-5}" font-size="10.5" fill="#33403a" font-weight="700">${n}일 평균 ${(av/1e8).toFixed(2)}억</text>`;
+  $('#chart').innerHTML=s+`</svg><div class="tip" id="tip"></div>`;const last=sales.at(-1);showTip(n-1)}
+function showTip(i){const b=$(`#chart .bar[data-i="${i}"]`),c=$('#chart').getBoundingClientRect(),r=b.getBoundingClientRect(),t=$('#tip');t.textContent=(sales[i].v/1e8).toFixed(2)+'억 · '+md(sales[i].d);t.style.left=(r.left-c.left+r.width/2)+'px';t.style.top=(r.top-c.top-6)+'px'}
+$('#chart').addEventListener('mousemove',e=>{const b=e.target.closest('.bar');if(b)showTip(+b.dataset.i)});$('#chart').addEventListener('mouseleave',()=>showTip(sales.length-1));
+$('#range').onchange=renderTop;addEventListener('resize',()=>showTip(sales.length-1));
+
+let alerts=[];
+function makeAlerts(){alerts=[{t:'r',b:'재고부족:',m:REF()?'대파 외 3개 품목 (즉시 발주 권장)':`${orders.filter(o=>o.stock<o.fc/4).slice(0,1).map(o=>o.name)[0]||'대파'} 외 ${Math.max(1,orders.filter(o=>o.stock<o.fc/4).length-1)}개 품목 (즉시 발주 권장)`,w:'10분 전',go:'#order'},{t:'bl',b:'지연 예상:',m:'2호차 (교통 혼잡, +25분)',w:'24분 전',go:'#dispatch',v:1},{t:'bl',b:'입고 예정:',m:`한결푸드 – ${md(add(day,2))} (${DOW[add(day,2).getDay()]}) 08:00`,w:'1시간 전',go:'#order'}].map(a=>({...a,read:false}))}
+function renderAlerts(){setTimeout(()=>window.chips&&chips());const h=a=>`<span class="bd ${a.t}">${a.t==='r'?'!':'i'}</span><span><b>${a.b}</b> ${a.m}</span><time>${a.w}</time>`;$('#alerts').innerHTML=alerts.map((a,i)=>`<li class="${a.read?'read':''}" data-a="${i}" tabindex="0">${h(a)}</li>`).join('');
+  const n=alerts.filter(a=>!a.read).length;$('#bdot').textContent=n;$('#bdot').style.display=n?'':'none';$('#panel').innerHTML=alerts.map((a,i)=>`<div data-a="${i}" style="${a.read?'opacity:.5':''}">${h(a)}</div>`).join('')+'<div style="text-align:center;color:var(--g2);font-weight:700" id="readall">모두 읽음으로 표시</div>'}
+function openAlert(i){const a=alerts[i];a.read=true;renderAlerts();document.querySelector(a.go).scrollIntoView({behavior:'smooth',block:'center'});if(a.v!==undefined){vsel=a.v;renderVeh()}}
+$('#alerts').addEventListener('click',e=>{const l=e.target.closest('li');if(l)openAlert(+l.dataset.a)});
+$('#bell').onclick=e=>{e.stopPropagation();$('#panel').classList.toggle('show')};
+$('#panel').addEventListener('click',e=>{e.stopPropagation();if(e.target.id==='readall'){alerts.forEach(a=>a.read=true);renderAlerts();return}const d=e.target.closest('[data-a]');if(d){$('#panel').classList.remove('show');openAlert(+d.dataset.a)}});
+document.addEventListener('click',()=>{$('#panel').classList.remove('show');$('#sres').classList.remove('show')});
+
+/* ---------- search ---------- */
+const IDX=()=>[...PROD.map(p=>({n:p[0]+' '+p[1],k:'상품',go:'#order'})),...['한식당 다온','이탈리안 비노','급식 센터 해오름','카페 모모','한결푸드','농협 식자재'].map(n=>({n,k:'거래처'})),...veh.map((v,i)=>({n:`${i+1}호차 (${v.t})`,k:'차량',go:'#dispatch',v:i})),{n:'발주서 PO-20261222-018',k:'문서',go:'#order'},{n:'주문 #A-48213',k:'주문'}];
+let sa=0,res=[];
+$('#q').addEventListener('input',()=>{const q=$('#q').value.trim();res=q?IDX().filter(x=>x.n.includes(q)).slice(0,7):[];sa=0;drawRes()});
+function drawRes(){const b=$('#sres');b.innerHTML=res.length?res.map((x,i)=>`<div class="${i===sa?'act':''}" data-i="${i}"><span>${x.n}</span><small>${x.k}</small></div>`).join(''):($('#q').value?'<div style="cursor:default"><span>검색 결과가 없습니다</span></div>':'');b.classList.toggle('show',!!$('#q').value)}
+function pick(x){$('#sres').classList.remove('show');$('#q').value='';if(x.go){document.querySelector(x.go).scrollIntoView({behavior:'smooth',block:'center'});if(x.v!==undefined){vsel=x.v;renderVeh()}}toast(`${x.k}: ${x.n}`)}
+$('#sres').addEventListener('click',e=>{e.stopPropagation();const d=e.target.closest('[data-i]');if(d)pick(res[+d.dataset.i])});
+$('#q').addEventListener('click',e=>e.stopPropagation());
+$('#q').addEventListener('keydown',e=>{if(e.key==='ArrowDown'){sa=Math.min(res.length-1,sa+1);drawRes();e.preventDefault()}if(e.key==='ArrowUp'){sa=Math.max(0,sa-1);drawRes();e.preventDefault()}if(e.key==='Enter'&&res[sa])pick(res[sa]);if(e.key==='Escape'){$('#q').blur();$('#sres').classList.remove('show')}});
+addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#q').focus()}});
+
+/* ---------- sidebar ---------- */
+$$('.grp>button').forEach(b=>b.onclick=()=>b.parentElement.classList.toggle('open'));
+$$('.sub a,.ai a').forEach(a=>a.addEventListener('click',e=>{if(a.getAttribute('href')==='#'){e.preventDefault();toast(`'${a.textContent}' 화면은 데모에 포함되지 않았습니다`)}$('#side').classList.remove('show')}));
+$('#mbtn').onclick=e=>{e.stopPropagation();$('#side').classList.toggle('show')};
+
+/* ---------- date and centre ---------- */
+function chips(){const k=CEN[center],o=$('#kpis .v')?.textContent;$('#today').innerHTML=`<span>발주 제안 <b>${orders.filter(x=>x.st==='sug').length}개 품목</b> 대기</span><span>배차 <b>${$('#vtot').textContent}대</b> 운행</span><span>미확인 알림 <b>${alerts.filter(a=>!a.read).length}건</b></span>`}
+function all(){$('#dlab').textContent=(isToday(day)?'오늘 ':'')+fmt(day);makeOrders();makeVeh();renderOrders();renderVeh();renderTop();makeAlerts();renderAlerts();chips()}
+$('#dprev').onclick=()=>{day=add(day,-1);vsel=-1;all()};$('#dnext').onclick=()=>{day=add(day,1);vsel=-1;all()};
+$('#center').onchange=e=>{center=e.target.value;vsel=-1;all();toast(`${CN[center]} 기준으로 바꿨습니다`)};
+all();
+</script>
+</body>
+</html>
