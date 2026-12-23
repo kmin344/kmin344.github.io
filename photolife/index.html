@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PhotoLife · 사진이 기억하는 내 일상</title>
+<meta name="description" content="A working demo of a photo-life report app: on-device photo analysis, daily summary by month and year, and reports on places, food, activities and people.">
+<meta property="og:title" content="PhotoLife 일상 리포트 앱"><meta property="og:description" content="사진첩을 기기 안에서 분석해 사람·장소·음식·활동으로 정리하는 일상 리포트 앱 데모"><meta property="og:type" content="website"><meta property="og:url" content="https://thegrid-labs.com/photolife/"><meta property="og:image" content="https://thegrid-labs.com/demos-thumbs/photolife.jpg">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+:root{--t:#12a088;--t2:#0b7f6c;--t3:#e7f6f2;--t4:#cfeee6;--ink:#121a18;--mute:#66736f;--line:#e8eeec;--bg:#eef6f4;--card:#fff;--amber:#f2a33a;--red:#ef5b4d;--blue:#3d7be3}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:var(--ink);background:var(--bg);display:flex;align-items:center;justify-content:center;gap:56px;min-height:100vh;padding:32px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+/* side panel */
+.side{width:340px}
+.side .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px}
+.side h1{font-size:30px;line-height:1.3;margin:22px 0 12px;letter-spacing:-.5px}
+.side p{color:var(--mute);line-height:1.6;font-size:15.5px}
+.jump{margin-top:26px;display:grid;gap:8px}
+.jump button{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border-radius:12px;background:#fff;border:1.5px solid transparent;font-weight:600;font-size:15px}
+.jump button small{display:block;color:var(--mute);font-weight:500;font-size:13px;margin-top:2px}
+.jump button.on{border-color:var(--t);background:var(--t3)}
+.jump i{font-style:normal;width:28px;height:28px;border-radius:8px;background:var(--t3);color:var(--t2);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.jump button.on i{background:var(--t);color:#fff}
+.note{margin-top:22px;font-size:12.5px;color:var(--mute);line-height:1.5}
+/* phone */
+.phone{width:390px;height:844px;border-radius:54px;background:#111;padding:12px;box-shadow:0 30px 60px -20px rgba(10,60,50,.35);position:relative;flex:none}
+.screen{width:100%;height:100%;border-radius:43px;background:#fff;overflow:hidden;position:relative}
+.status{height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 30px 0 34px;font-weight:700;font-size:15px;position:relative;z-index:5;background:inherit}
+.status .isl{position:absolute;left:50%;top:11px;transform:translateX(-50%);width:120px;height:34px;border-radius:20px;background:#111}
+.status .ic{display:flex;gap:6px;align-items:center}
+.view{position:absolute;inset:50px 0 0 0;overflow-y:auto;overflow-x:hidden;padding:0 20px 28px;opacity:0;pointer-events:none;transform:translateX(24px);transition:opacity .28s,transform .28s;scrollbar-width:none}
+.view::-webkit-scrollbar{display:none}
+.view.on{opacity:1;pointer-events:auto;transform:none}
+.view.back{transform:translateX(-24px)}
+.top{display:flex;align-items:center;justify-content:space-between;height:52px;position:sticky;top:0;background:#fff;z-index:4;margin:0 -20px;padding:0 16px}
+.top h2{font-size:19px;font-weight:800}
+.ib{width:40px;height:40px;border-radius:12px;display:grid;place-items:center}
+.ib:active{background:var(--t3)}
+.ib svg{width:24px;height:24px}
+/* home */
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px}
+.logo b{width:30px;height:30px;border-radius:9px;background:var(--t);display:grid;place-items:center}
+.ava{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#ffd9a8,#f39c6b);display:grid;place-items:center;font-weight:800;color:#7a3b12;font-size:14px}
+.hero{font-size:30px;line-height:1.33;font-weight:800;letter-spacing:-.6px;margin:20px 0 14px}
+.hero em{font-style:normal;color:var(--t)}
+.lead{color:#3e4946;font-size:15.5px;line-height:1.6;position:relative}
+.spark{position:absolute;right:6px;bottom:-12px;width:34px;height:34px;color:var(--t)}
+.collage{position:relative;height:170px;margin:26px 0 22px}
+.ph{position:absolute;border-radius:14px;border:4px solid #fff;box-shadow:0 10px 22px -10px rgba(0,0,0,.35);overflow:hidden;background:#ddd;transition:transform .3s}
+.ph svg{width:100%;height:100%;display:block}
+.cta{display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;background:#fff;box-shadow:0 8px 26px -12px rgba(18,90,75,.35);border:1px solid var(--line);width:100%;text-align:left}
+.cta:active{transform:scale(.985)}
+.cta b{display:block;font-size:16.5px}
+.cta small{color:var(--mute);font-size:13px}
+.cta .go{margin-left:auto;width:44px;height:44px;border-radius:50%;background:var(--t);display:grid;place-items:center;flex:none}
+.feat{display:flex;gap:14px;align-items:flex-start;padding:14px 4px;border-bottom:1px solid var(--line)}
+.feat:last-child{border:0}
+.feat svg{width:26px;height:26px;color:var(--t);flex:none;margin-top:2px}
+.feat b{display:block;font-size:15.5px}
+.feat span{font-size:13.5px;color:var(--mute)}
+/* analyzing */
+.ring{position:relative;width:220px;height:220px;margin:14px auto 18px}
+.ring svg.r{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .stack{position:absolute;left:50%;top:50%;width:92px;height:84px;transform:translate(-50%,-50%)}
+.ring .stack .ph{width:84px;height:76px}
+.an h3{text-align:center;font-size:22px;font-weight:800}
+.an p.s{text-align:center;color:var(--mute);font-size:14.5px;line-height:1.55;margin-top:8px}
+.pct{text-align:center;font-size:40px;font-weight:800;color:var(--t);margin-top:16px;font-variant-numeric:tabular-nums}
+.cnt{text-align:center;color:#3e4946;font-size:14.5px;font-variant-numeric:tabular-nums}
+.steps{margin-top:18px;border:1px solid var(--line);border-radius:16px;padding:4px 16px}
+.step{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15.5px;font-weight:600;color:#9aa5a1;transition:color .3s}
+.step:last-child{border:0}
+.step .dot{width:22px;height:22px;border-radius:50%;border:2px solid #d7dedc;display:grid;place-items:center;flex:none;transition:.3s}
+.step.done{color:var(--ink)}
+.step.done .dot{background:var(--t);border-color:var(--t)}
+.step.done .dot::after{content:"";width:9px;height:5px;border:2.4px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.step.run{color:var(--ink)}
+.step.run .dot{border-color:var(--t4);border-top-color:var(--t);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.safe{margin-top:16px;display:flex;gap:12px;align-items:center;background:var(--t3);border-radius:14px;padding:13px 16px;font-size:13.5px;color:#2f4d46;line-height:1.5}
+.safe svg{width:26px;height:26px;color:var(--t2);flex:none}
+.done-btn{display:none;margin-top:14px;width:100%;height:52px;border-radius:14px;background:var(--t);color:#fff;font-weight:700;font-size:16px}
+.done-btn.on{display:block;animation:pop .3s}
+@keyframes pop{from{transform:scale(.94);opacity:0}}
+/* daily */
+.seg{display:flex;gap:8px;margin:4px 0 14px}
+.seg button{height:38px;padding:0 20px;border-radius:19px;background:#f1f4f3;font-weight:700;font-size:14.5px;color:#4b5653}
+.seg button.on{background:var(--t);color:#fff}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:-4px -20px 12px;padding:0 20px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;height:32px;padding:0 13px;border-radius:16px;border:1.5px solid var(--line);font-size:13.5px;font-weight:600;color:#4b5653;background:#fff}
+.chips button.on{border-color:var(--t);color:var(--t2);background:var(--t3)}
+.chips:empty{display:none}
+.big{position:relative;border-radius:18px;overflow:hidden;height:180px;display:block;width:100%;text-align:left;color:#fff}
+.big #bigArt svg{position:absolute;inset:0;width:100%;height:100%}
+.big::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,18,40,.45),rgba(20,18,40,0) 65%)}
+.big .tx,.big .go{z-index:1}
+.big .tx{position:absolute;left:18px;bottom:18px;right:70px}
+.big small{font-size:13.5px;opacity:.9;font-weight:600}
+.big b{display:block;font-size:23px;line-height:1.3;font-weight:800;margin-top:4px;text-shadow:0 2px 10px rgba(0,0,0,.25)}
+.big .go{position:absolute;right:16px;bottom:18px;width:38px;height:38px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.duo{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:16px;margin:12px 0 10px}
+.duo div{display:flex;gap:10px;align-items:center;padding:13px 14px}
+.duo div+div{border-left:1px solid var(--line)}
+.duo .ico{width:38px;height:38px;border-radius:11px;background:var(--t3);color:var(--t2);display:grid;place-items:center;flex:none}
+.duo .ico svg{width:21px;height:21px}
+.duo small{display:block;font-size:12.5px;color:var(--mute)}
+.duo b{font-size:16.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cat{border:1px solid var(--line);border-radius:16px;padding:14px;text-align:left;display:flex;gap:10px;align-items:flex-start;background:#fbfdfc}
+.cat:active{background:var(--t3)}
+.cat .ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none}
+.cat .ico svg{width:21px;height:21px}
+.cat b{display:block;font-size:15px}
+.cat small{font-size:12px;color:var(--mute)}
+.cat strong{display:block;font-size:19px;margin-top:3px;font-variant-numeric:tabular-nums}
+.hd{display:flex;justify-content:space-between;align-items:center;margin:22px 0 10px}
+.hd h4{font-size:17px;font-weight:800}
+.hd button{font-size:13.5px;color:var(--mute);font-weight:600}
+.hl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hl button{position:relative;aspect-ratio:1/1.1;border-radius:14px;overflow:hidden}
+.hl button svg.sc{width:100%;height:100%;display:block}
+.hl .ai{position:absolute;top:7px;right:7px;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;color:var(--t)}
+.hl .ai svg{width:14px;height:14px}
+.hl .cap{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 6px;font-size:11.5px;font-weight:700;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.55));text-align:left}
+/* report */
+.rtabs{display:flex;gap:4px;margin:2px -20px 14px;padding:0 20px;overflow-x:auto;scrollbar-width:none}
+.rtabs button{flex:none;height:36px;padding:0 15px;border-radius:18px;font-weight:700;font-size:14.5px;color:#4b5653}
+.rtabs button.on{background:var(--t);color:#fff}
+.ins{border:1px solid var(--t4);background:linear-gradient(180deg,#f2fbf8,#fff);border-radius:16px;padding:14px 16px}
+.ins b{display:flex;gap:6px;align-items:center;font-size:15.5px}
+.ins b svg{width:18px;height:18px;color:var(--t)}
+.ins p{font-size:14px;line-height:1.6;color:#33403c;margin-top:6px}
+.sec{font-size:16.5px;font-weight:800;margin:22px 0 10px}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:16px}
+.tri div{text-align:center;padding:13px 4px}
+.tri div+div{border-left:1px solid var(--line)}
+.tri svg{width:22px;height:22px;color:var(--t)}
+.tri small{display:block;font-size:12.5px;color:var(--mute);margin-top:3px}
+.tri b{font-size:21px;font-variant-numeric:tabular-nums}
+.bars{display:flex;align-items:flex-end;gap:5px;height:130px;padding-top:24px;position:relative}
+.bars button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;position:relative}
+.bars i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#2fc0a3,#8ddcca);transition:height .5s cubic-bezier(.3,.8,.3,1)}
+.bars button.sel i{background:var(--t2)}
+.bars span{font-size:11px;color:var(--mute);font-weight:600}
+.bars em{position:absolute;top:-22px;font-style:normal;font-size:11.5px;font-weight:700;background:var(--ink);color:#fff;border-radius:6px;padding:2px 6px;white-space:nowrap;display:none}
+.bars button.sel em{display:block}
+.donut{display:flex;align-items:center;gap:16px}
+.donut .dw{position:relative;width:138px;height:138px;flex:none}
+.donut .dw svg{width:100%;height:100%;transform:rotate(-90deg)}
+.donut .dw div{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:13.5px;font-weight:700}
+.donut .dw div b{font-size:17px;display:block}
+.leg{flex:1;display:grid;gap:9px}
+.leg div{display:flex;align-items:center;gap:8px;font-size:13px}
+.leg i{width:9px;height:9px;border-radius:50%;flex:none}
+.leg span{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
+.list{display:grid;gap:8px}
+.row{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:11px 13px}
+.row .thumb{width:46px;height:46px;border-radius:11px;overflow:hidden;flex:none}
+.row .thumb svg{width:100%;height:100%;display:block}
+.row .mid{flex:1;min-width:0}
+.row b{font-size:15px}
+.row small{display:block;font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .meter{height:6px;border-radius:3px;background:#eef2f1;margin-top:6px;overflow:hidden}
+.row .meter i{display:block;height:100%;background:var(--t);border-radius:3px}
+.row strong{font-size:14.5px;font-variant-numeric:tabular-nums}
+.people{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 8px}
+.people div{text-align:center;font-size:12.5px;font-weight:600}
+.people .pa{width:58px;height:58px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;font-weight:800;font-size:18px;color:#fff;position:relative}
+.people small{display:block;color:var(--mute);font-weight:500;font-size:11.5px}
+.mapc{position:relative;height:190px;border-radius:16px;background:#eaf4f1;overflow:hidden}
+.mapc svg{width:100%;height:100%}
+/* overlays */
+.sheet{position:absolute;inset:0;background:rgba(10,20,18,.35);z-index:20;opacity:0;pointer-events:none;transition:.25s}
+.sheet.on{opacity:1;pointer-events:auto}
+.sheet .pn{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:24px 24px 0 0;padding:10px 20px 26px;transform:translateY(100%);transition:.3s cubic-bezier(.3,.8,.3,1);max-height:82%;overflow:auto}
+.sheet.on .pn{transform:none}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:#d9e0de;margin:0 auto 14px}
+.sheet h5{font-size:17px;font-weight:800;margin-bottom:12px}
+.srch{display:flex;align-items:center;gap:8px;height:46px;border-radius:13px;background:#f1f4f3;padding:0 14px;margin-bottom:12px}
+.srch input{border:0;background:none;outline:0;font:inherit;font-size:15px;flex:1}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.grid3 div{aspect-ratio:1;border-radius:10px;overflow:hidden;position:relative}
+.grid3 div svg{width:100%;height:100%;display:block}
+.grid3 div span{position:absolute;left:5px;bottom:4px;font-size:10.5px;font-weight:700;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.empty{text-align:center;color:var(--mute);font-size:14px;padding:26px 0}
+.photo-view{position:absolute;inset:0;background:#000;z-index:30;display:none;flex-direction:column}
+.photo-view.on{display:flex}
+.photo-view .pv{flex:1;display:flex;align-items:center}
+.photo-view .pv svg{width:100%}
+.photo-view .meta{background:#fff;border-radius:22px 22px 0 0;padding:18px 20px 28px}
+.photo-view .meta b{font-size:17px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tags span{font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:12px;background:var(--t3);color:var(--t2)}
+.photo-view .x{position:absolute;top:58px;right:16px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-size:22px}
+.toast{position:absolute;left:50%;bottom:34px;transform:translate(-50%,20px);background:#1c2523;color:#fff;font-size:14px;font-weight:600;padding:11px 16px;border-radius:12px;opacity:0;transition:.25s;z-index:40;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.foot{position:fixed;left:0;right:0;bottom:10px;text-align:center;font-size:12px;color:var(--mute)}
+@media (max-width:860px){.side{display:none}}
+@media (max-height:930px){.foot{display:none}}
+@media (max-width:500px){
+ body{padding:0;display:block;background:#fff}
+ .phone{width:100%;height:100vh;height:100dvh;border-radius:0;padding:0;box-shadow:none}
+ .screen{border-radius:0}
+ .status{display:none}
+ .view{inset:0;padding-top:env(safe-area-inset-top)}
+ .photo-view .x{top:16px}
+ .foot{display:none}
+}
+</style>
+</head>
+<body>
+<aside class="side">
+ <div class="brand"><span class="logo"><b><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M5 19c8 0 14-6 14-14-8 0-14 6-14 14z"/><path d="M5 19 13 11"/></svg></b>PhotoLife</span></div>
+ <h1>사진첩 2만 장이<br>1년치 일상 리포트로</h1>
+ <p>기기 안에서 사진을 분석해 사람, 장소, 음식, 활동으로 나누고 한 해를 숫자와 하이라이트로 정리하는 앱입니다. 오른쪽 화면을 직접 눌러 보세요.</p>
+ <div class="jump" id="jump">
+  <button data-go="home"><i>1</i><span>시작하기<small>사진 분석 시작</small></span></button>
+  <button data-go="an"><i>2</i><span>사진 분석 중<small>기기 안에서 단계별 처리</small></span></button>
+  <button data-go="daily"><i>3</i><span>내 일상<small>전체·월별·연도별 요약</small></span></button>
+  <button data-go="report"><i>4</i><span>일상 리포트<small>장소·음식·활동·사람 분석</small></span></button>
+ </div>
+ <p class="note">화면 속 사진은 일러스트이고 숫자는 예시 데이터입니다.</p>
+</aside>
+
+<div class="phone"><div class="screen" id="scr">
+ <div class="status"><span>9:41</span><span class="isl"></span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round"><path d="M1.5 4.5a9.5 9.5 0 0 1 13 0M4 7.3a6 6 0 0 1 8 0"/><circle cx="8" cy="10" r="1.2" fill="#111"/></svg><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="#111" opacity=".4"/><rect x="2" y="2" width="19" height="8" rx="2"/><rect x="23.5" y="4" width="2" height="4" rx="1" opacity=".4"/></svg></span></div>
+
+ <!-- 1 home -->
+ <section class="view on" id="v-home">
+  <div class="top" style="position:static"><span class="logo" style="padding-left:4px"><b><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M5 19c8 0 14-6 14-14-8 0-14 6-14 14z"/><path d="M5 19 13 11"/></svg></b>PhotoLife</span>
+   <span style="display:flex;gap:6px;align-items:center"><button class="ib" id="bell" aria-label="알림"><svg viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="1.8" stroke-linecap="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></button><span class="ava">지</span></span></div>
+  <h1 class="hero">사진이<br>기억하는 내 일상을<br><em>한눈에 정리</em>해요</h1>
+  <p class="lead">사진첩의 사진을 AI가 분석해<br>사람, 장소, 음식, 활동, 여행까지<br>자동으로 정리해 드려요.<svg class="spark" viewBox="0 0 24 24" fill="currentColor"><path d="M10 2l1.8 5.6L17 9.4l-5.2 1.8L10 17l-1.8-5.8L3 9.4l5.2-1.8z"/><path d="M18.5 13l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/></svg></p>
+  <div class="collage" id="collage"></div>
+  <button class="cta" id="start"><svg width="40" height="40" viewBox="0 0 40 40"><g transform="translate(20 20)">
+   <ellipse rx="6" ry="11" cy="-8" fill="#f6c343"/><ellipse rx="6" ry="11" cy="-8" fill="#f08a3c" transform="rotate(45)"/><ellipse rx="6" ry="11" cy="-8" fill="#e8504a" transform="rotate(90)"/><ellipse rx="6" ry="11" cy="-8" fill="#c04ea8" transform="rotate(135)"/><ellipse rx="6" ry="11" cy="-8" fill="#6a5be0" transform="rotate(180)"/><ellipse rx="6" ry="11" cy="-8" fill="#3c8de6" transform="rotate(225)"/><ellipse rx="6" ry="11" cy="-8" fill="#36b7a0" transform="rotate(270)"/><ellipse rx="6" ry="11" cy="-8" fill="#86c84a" transform="rotate(315)"/></g></svg>
+   <span><b>사진 분석 시작하기</b><small>사진은 기기에 안전하게 처리돼요.</small></span><span class="go"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+  <div style="margin-top:12px">
+   <div class="feat"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><div><b>자동 분류</b><span>사람, 장소, 음식, 활동을 알아서</span></div></div>
+   <div class="feat"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="12" width="4" height="8" rx="1"/><rect x="10" y="7" width="4" height="13" rx="1"/><rect x="16" y="3" width="4" height="17" rx="1"/></svg><div><b>일상 리포트</b><span>내 일상을 데이터로 한눈에</span></div></div>
+   <div class="feat"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg><div><b>개인정보 보호</b><span>사진은 내 기기에서만 분석</span></div></div>
+  </div>
+ </section>
+
+ <!-- 2 analyzing -->
+ <section class="view an" id="v-an">
+  <div class="top"><button class="ib" data-back="home" aria-label="뒤로"><svg viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>사진 분석 중</h2><span class="ib"></span></div>
+  <div class="ring"><svg class="r" viewBox="0 0 220 220"><circle cx="110" cy="110" r="98" fill="none" stroke="#dff3ee" stroke-width="12"/><circle id="arc" cx="110" cy="110" r="98" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="615.75" stroke-dashoffset="615.75"/><defs><linearGradient id="rg"><stop offset="0" stop-color="#7fd9c4"/><stop offset="1" stop-color="#0f9a82"/></linearGradient></defs></svg>
+   <div class="stack" id="stack"></div></div>
+  <h3>사진을 분석하고 있어요</h3>
+  <p class="s">사진 속 사람, 장소, 음식, 활동을<br>AI(VLM)가 이해하고 정리하고 있어요.</p>
+  <div class="pct" id="pct">0%</div>
+  <div class="cnt" id="cnt">24,618장 중 0장 분석 완료</div>
+  <div class="steps" id="steps">
+   <div class="step"><span class="dot"></span>사진 불러오기</div>
+   <div class="step"><span class="dot"></span>사진 이해하기 (VLM)</div>
+   <div class="step"><span class="dot"></span>정보 정리하기</div>
+   <div class="step"><span class="dot"></span>일상 리포트 만들기</div>
+  </div>
+  <div class="safe"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg><span>분석은 기기에서 안전하게 진행돼요.<br>사진 원본은 서버로 전송되지 않아요.</span></div>
+  <button class="done-btn" id="toDaily">내 일상 보기</button>
+ </section>
+
+ <!-- 3 daily -->
+ <section class="view" id="v-daily">
+  <div class="top"><h2 style="font-size:23px;padding-left:4px">내 일상</h2><button class="ib" id="openSearch" aria-label="검색"><svg viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button></div>
+  <div class="seg" id="seg"><button data-m="all" class="on">전체</button><button data-m="month">월별</button><button data-m="year">연도별</button></div>
+  <div class="chips" id="chips"></div>
+  <button class="big" id="bigCard"><span id="bigArt"></span><span class="tx"><small id="bigSmall">2026년의 나</small><b>사진으로 보는<br>나의 일상 요약</b></span><span class="go"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+  <div class="duo">
+   <div><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/></svg></span><span><small>사진 수</small><b id="dPhotos">24,618</b></span></div>
+   <div><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span><small>기간</small><b id="dRange">2026.01 - 12</b></span></div>
+  </div>
+  <div class="cards" id="cats"></div>
+  <div class="hd"><h4>최근 하이라이트</h4><button id="moreHl">더보기 ›</button></div>
+  <div class="hl" id="hl"></div>
+ </section>
+
+ <!-- 4 report -->
+ <section class="view" id="v-report">
+  <div class="top"><button class="ib" data-back="daily" aria-label="뒤로"><svg viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>일상 리포트</h2><button class="ib" id="share" aria-label="공유"><svg viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="1.9"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg></button></div>
+  <div class="rtabs" id="rtabs"><button data-t="sum" class="on">요약</button><button data-t="place">장소</button><button data-t="food">음식</button><button data-t="act">활동</button><button data-t="ppl">사람</button></div>
+  <div id="rbody"></div>
+ </section>
+
+ <div class="sheet" id="sheet"><div class="pn"><div class="grab"></div><div id="sheetBody"></div></div></div>
+ <div class="photo-view" id="pv"><button class="x" id="pvx" aria-label="닫기">×</button><div class="pv" id="pvArt"></div><div class="meta" id="pvMeta"></div></div>
+ <div class="toast" id="toast"></div>
+</div></div>
+<p class="foot"><a href="/work.html" style="color:inherit;text-underline-offset:3px">THE GRID LABS</a> 포트폴리오 데모 · 사진은 일러스트, 숫자는 예시 데이터</p>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const fmt=n=>n.toLocaleString('ko-KR');
+let uid=0;
+/* ---------- illustrations ---------- */
+function art(kind,w=300,h=300){const id='g'+(uid++);const v=`viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"`;
+ const T={
+ tower:()=>`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b5f9c"/><stop offset=".45" stop-color="#e8857a"/><stop offset=".75" stop-color="#f7b77a"/><stop offset="1" stop-color="#f3cf9a"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#${id})"/><circle cx="${w*.25}" cy="${h*.62}" r="${h*.08}" fill="#fde3b0" opacity=".8"/><path d="M0 ${h*.72} Q${w*.3} ${h*.6} ${w*.62} ${h*.66} T${w} ${h*.62} V${h} H0z" fill="#6c5370" opacity=".55"/><path d="M${w*.3} ${h} Q${w*.6} ${h*.5} ${w*.95} ${h*.78} L${w} ${h}z" fill="#2c2a3e"/><rect x="${w*.62-2}" y="${h*.18}" width="4" height="${h*.16}" fill="#2c2a3e"/><path d="M${w*.6} ${h*.34} h${w*.04} l3 ${h*.3} h-${w*.04+6}z" fill="#2c2a3e"/><ellipse cx="${w*.62}" cy="${h*.36}" rx="${w*.05}" ry="${h*.025}" fill="#2c2a3e"/>${Array.from({length:14},(_,i)=>`<rect x="${(i*37)%w}" y="${h*.8+(i%4)*8}" width="${10+(i%3)*6}" height="${h*.2}" fill="#3a3550" opacity=".7"/>`).join('')}`,
+ day:()=>`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fc8f0"/><stop offset="1" stop-color="#e2f2fb"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#${id})"/><path d="M0 ${h*.62} Q${w*.35} ${h*.45} ${w*.7} ${h*.58} T${w} ${h*.55} V${h} H0z" fill="#6aa06a"/><path d="M0 ${h*.75} Q${w*.5} ${h*.62} ${w} ${h*.74} V${h} H0z" fill="#3f7a52"/><rect x="${w*.55-2}" y="${h*.22}" width="4" height="${h*.12}" fill="#e9eef2"/><path d="M${w*.535} ${h*.34} h${w*.03} l3 ${h*.22} h-${w*.03+6}z" fill="#e9eef2"/><ellipse cx="${w*.55}" cy="${h*.36}" rx="${w*.04}" ry="${h*.02}" fill="#cfd8de"/>${Array.from({length:10},(_,i)=>`<rect x="${i*w/10+4}" y="${h*.8-(i%3)*10}" width="${w/12}" height="${h*.3}" fill="#dfe7ec" opacity=".9"/>`).join('')}<path d="M0 ${h*.92} Q${w/2} ${h*.86} ${w} ${h*.92} V${h} H0z" fill="#5aa0c8"/>`,
+ coffee:()=>`<rect width="${w}" height="${h}" fill="#e7d3bb"/><rect width="${w}" height="${h}" fill="#c9a27e" opacity=".25"/><ellipse cx="${w*.52}" cy="${h*.56}" rx="${w*.4}" ry="${h*.33}" fill="#f6f1ea"/><ellipse cx="${w*.52}" cy="${h*.53}" rx="${w*.3}" ry="${h*.24}" fill="#8a5432"/><ellipse cx="${w*.52}" cy="${h*.53}" rx="${w*.25}" ry="${h*.19}" fill="#b07448"/><path d="M${w*.52} ${h*.4} c${w*.12} ${h*.05} ${w*.1} ${h*.2} 0 ${h*.24} c-${w*.1}-${h*.04}-${w*.12}-${h*.19} 0-${h*.24}z" fill="#f4e6d2"/><path d="M${w*.52} ${h*.46} v${h*.2}" stroke="#b07448" stroke-width="3"/><path d="M${w*.9} ${h*.5} q${w*.12} 0 ${w*.1} ${h*.1} q-${w*.02} ${h*.08} -${w*.1} ${h*.06}" fill="none" stroke="#f6f1ea" stroke-width="${w*.04}"/>`,
+ dog:()=>`<rect width="${w}" height="${h}" fill="#9cc78a"/><rect y="${h*.7}" width="${w}" height="${h*.3}" fill="#6fa560"/><ellipse cx="${w*.5}" cy="${h*.62}" rx="${w*.3}" ry="${h*.32}" fill="#d9a45c"/><ellipse cx="${w*.26}" cy="${h*.5}" rx="${w*.1}" ry="${h*.2}" fill="#b9823e" transform="rotate(18 ${w*.26} ${h*.5})"/><ellipse cx="${w*.74}" cy="${h*.5}" rx="${w*.1}" ry="${h*.2}" fill="#b9823e" transform="rotate(-18 ${w*.74} ${h*.5})"/><ellipse cx="${w*.5}" cy="${h*.48}" rx="${w*.22}" ry="${h*.22}" fill="#e3b26b"/><ellipse cx="${w*.5}" cy="${h*.6}" rx="${w*.12}" ry="${h*.09}" fill="#f3d6a4"/><circle cx="${w*.41}" cy="${h*.44}" r="${w*.025}" fill="#2a1d14"/><circle cx="${w*.59}" cy="${h*.44}" r="${w*.025}" fill="#2a1d14"/><ellipse cx="${w*.5}" cy="${h*.55}" rx="${w*.04}" ry="${h*.028}" fill="#2a1d14"/><path d="M${w*.46} ${h*.63} q${w*.04} ${h*.08} ${w*.08} 0" fill="#e86a6a"/>`,
+ blossom:()=>`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd0f2"/><stop offset="1" stop-color="#e9f5fd"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#${id})"/><rect x="${w*.62-2}" y="${h*.3}" width="4" height="${h*.12}" fill="#f2f4f6"/><path d="M${w*.605} ${h*.42} h${w*.03} l3 ${h*.25} h-${w*.03+6}z" fill="#f2f4f6"/><path d="M0 ${h*.8} Q${w*.5} ${h*.62} ${w} ${h*.78} V${h} H0z" fill="#7fae7a"/><path d="M-10 ${h*.15} Q${w*.3} ${h*.25} ${w*.45} ${h*.05}" stroke="#6e4a3a" stroke-width="5" fill="none"/><path d="M-10 ${h*.6} Q${w*.2} ${h*.5} ${w*.35} ${h*.62}" stroke="#6e4a3a" stroke-width="5" fill="none"/>${Array.from({length:46},(_,i)=>{const a=i*2.39996,r=Math.sqrt(i)/7;const cx=(i%2? w*.18:w*.25)+Math.cos(a)*r*w*.55,cy=(i<23?h*.18:h*.6)+Math.sin(a)*r*h*.32;return `<circle cx="${cx}" cy="${cy}" r="${w*.035+(i%3)*2}" fill="${['#f7b9cc','#f39bb5','#fbd3df'][i%3]}"/>`}).join('')}`,
+ bowl:()=>`<rect width="${w}" height="${h}" fill="#3b2a22"/><rect width="${w}" height="${h}" fill="#5b3e2e" opacity=".5"/><ellipse cx="${w*.5}" cy="${h*.55}" rx="${w*.44}" ry="${h*.36}" fill="#1f1714"/><ellipse cx="${w*.5}" cy="${h*.52}" rx="${w*.38}" ry="${h*.3}" fill="#f3ede2"/>${[['#e9543b',-.5],['#f2b13c',-.17],['#4f9b45',.17],['#8b5a3c',.5],['#f7e38a',.83],['#c74b8a',1.17]].map(([c,a],i)=>{const ang=a*Math.PI;return `<ellipse cx="${w*.5+Math.cos(ang)*w*.2}" cy="${h*.52+Math.sin(ang)*h*.16}" rx="${w*.12}" ry="${h*.09}" fill="${c}" transform="rotate(${a*180} ${w*.5+Math.cos(ang)*w*.2} ${h*.52+Math.sin(ang)*h*.16})"/>`}).join('')}<circle cx="${w*.5}" cy="${h*.52}" r="${w*.09}" fill="#fff"/><circle cx="${w*.5}" cy="${h*.52}" r="${w*.045}" fill="#f6b42c"/>`,
+ beach:()=>`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3e5a8a"/><stop offset=".5" stop-color="#f08b5b"/><stop offset=".62" stop-color="#ffcf7a"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#${id})"/><circle cx="${w*.5}" cy="${h*.6}" r="${w*.1}" fill="#ffe2a2"/><rect y="${h*.62}" width="${w}" height="${h*.16}" fill="#c5715a"/><rect y="${h*.64}" width="${w}" height="3" fill="#ffd9a0" opacity=".7"/><rect y="${h*.78}" width="${w}" height="${h*.22}" fill="#6b3a35"/><g transform="translate(${w*.58} ${h*.56}) scale(${w/300})" fill="#2a1a1c"><circle cx="0" cy="0" r="7"/><path d="M-4 8 L6 8 L10 34 L4 34 L2 22 L-8 36 L-14 32 L-4 20z"/><path d="M-3 12 L-18 22 L-15 26 L0 18zM6 12 L20 4 L22 8 L8 18z"/></g>`,
+ mountain:()=>`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9d6ee"/><stop offset="1" stop-color="#f1f8fb"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#${id})"/><path d="M0 ${h*.75} L${w*.35} ${h*.3} L${w*.55} ${h*.55} L${w*.75} ${h*.35} L${w} ${h*.7} V${h} H0z" fill="#5f8f6f"/><path d="M${w*.35} ${h*.3} L${w*.42} ${h*.4} L${w*.3} ${h*.38}z" fill="#fff"/><path d="M0 ${h*.85} Q${w*.5} ${h*.72} ${w} ${h*.86} V${h} H0z" fill="#355e46"/>`,
+ night:()=>`<rect width="${w}" height="${h}" fill="#1d2448"/>${Array.from({length:16},(_,i)=>`<rect x="${i*w/16}" y="${h*(.35+((i*7)%5)/12)}" width="${w/18}" height="${h}" fill="${['#2b3566','#36407a','#283058'][i%3]}"/>`).join('')}${Array.from({length:40},(_,i)=>`<rect x="${(i*53)%w}" y="${h*.5+((i*29)%40)/100*h}" width="3" height="4" fill="#ffd27a" opacity=".8"/>`).join('')}<circle cx="${w*.8}" cy="${h*.18}" r="${w*.05}" fill="#f6edc8"/>`,
+ market:()=>`<rect width="${w}" height="${h}" fill="#f3e3c8"/>${Array.from({length:5},(_,i)=>`<path d="M${i*w/5} ${h*.2} h${w/5} l-${w*.02} ${h*.12} h-${w/5-w*.04}z" fill="${['#e9543b','#fff','#e9543b','#fff','#e9543b'][i]}"/>`).join('')}<rect y="${h*.55}" width="${w}" height="${h*.45}" fill="#b98657"/>${Array.from({length:18},(_,i)=>`<circle cx="${(i%6)*w/6+w/12}" cy="${h*.62+Math.floor(i/6)*h*.11}" r="${w*.05}" fill="${['#e94b3c','#f2a03a','#7cb342','#f6d04d','#c0392b','#8bc34a'][i%6]}"/>`).join('')}`,
+ people:()=>`<rect width="${w}" height="${h}" fill="#f6d9c4"/><rect y="${h*.72}" width="${w}" height="${h*.28}" fill="#e8b99a"/>${[[.3,'#4a6fb5','#f1c7a3'],[.52,'#e0794b','#e9b48c'],[.74,'#3f9a7f','#f3cda9']].map(([x,c,s])=>`<path d="M${w*x-w*.12} ${h} q0-${h*.34} ${w*.12}-${h*.34} q${w*.12} 0 ${w*.12} ${h*.34}z" fill="${c}"/><circle cx="${w*x}" cy="${h*.48}" r="${w*.08}" fill="${s}"/><path d="M${w*x-w*.085} ${h*.46} q${w*.085}-${h*.12} ${w*.17} 0" fill="#3a2a22"/>`).join('')}`
+ };return `<svg ${v}>${(T[kind]||T.day)()}</svg>`}
+
+/* ---------- data ---------- */
+const MONTHS=[1180,1540,2440,1520,2080,1460,2520,3200,3210,2290,2380,2320]; // sum 26140 -> scaled
+const SUMM=MONTHS.reduce((a,b)=>a+b,0);
+const YEARS={2024:{photos:16240,people:88,places:241,food:1210,act:17,cities:8,trips:2,out:21},2025:{photos:21390,people:109,places:302,food:1604,act:20,cities:10,trips:3,out:23},2026:{photos:24618,people:127,places:368,food:1942,act:24,cities:12,trips:4,out:36}};
+const monthOf=(m)=>{const k=MONTHS[m]/SUMM;const Y=YEARS[2026];return {photos:Math.round(Y.photos*k),people:Math.max(9,Math.round(Y.people*Math.min(1,k*4.2))),places:Math.round(Y.places*k*1.6),food:Math.round(Y.food*k),act:Math.max(3,Math.round(Y.act*Math.min(1,k*3.4))),k}};
+const PHOTOS=[
+ {k:'blossom',t:'벚꽃 핀 서울타워',d:'4월 6일 · 남산',tags:['장소','풍경·여행','봄'],m:3},
+ {k:'bowl',t:'비빔밥 점심',d:'7월 14일 · 전주',tags:['음식','한식','여행'],m:6},
+ {k:'beach',t:'해 질 녘 러닝',d:'8월 23일 · 강릉',tags:['활동','러닝','바다'],m:7},
+ {k:'coffee',t:'주말 라떼',d:'11월 2일 · 성수',tags:['음식','카페'],m:10},
+ {k:'dog',t:'공원 산책',d:'5월 18일 · 한강공원',tags:['반려동물','야외 활동'],m:4},
+ {k:'tower',t:'노을 진 도심',d:'9월 9일 · 서울',tags:['장소','풍경·여행'],m:8},
+ {k:'mountain',t:'가을 산행',d:'10월 12일 · 북한산',tags:['활동','등산','야외 활동'],m:9},
+ {k:'night',t:'부산 야경',d:'8월 2일 · 부산',tags:['장소','여행','야경'],m:7},
+ {k:'market',t:'제철 과일 시장',d:'6월 29일 · 광장시장',tags:['음식','시장'],m:5},
+ {k:'people',t:'친구들과 저녁',d:'12월 6일 · 을지로',tags:['사람','친구','음식'],m:11},
+ {k:'day',t:'맑은 날 도심 풍경',d:'3월 21일 · 서울',tags:['장소','풍경·여행'],m:2},
+ {k:'coffee',t:'새로 찾은 카페',d:'2월 15일 · 연남동',tags:['음식','카페'],m:1}
+];
+const PLACES=[['서울','성수·을지로·연남동',9420,'tower'],['부산','해운대·광안리',2140,'night'],['강릉','안목해변·경포',1310,'beach'],['전주','한옥마을',860,'bowl'],['제주','애월·성산',820,'mountain'],['경주','황리단길',540,'day']];
+const FOODS=[['카페·디저트','라떼, 크루아상, 케이크',612,'coffee'],['한식','비빔밥, 국밥, 삼겹살',548,'bowl'],['일식','초밥, 라멘',301,'night'],['시장·간식','과일, 떡볶이',264,'market'],['양식','파스타, 피자',217,'people']];
+const ACTS=[['러닝','주로 한강·해변, 저녁 시간대',9,'beach'],['등산','북한산·한라산',7,'mountain'],['산책','공원·반려견과 함께',11,'dog'],['자전거','한강 자전거길',5,'day'],['전시·공연','미술관, 페스티벌',4,'people']];
+const PPL=[['엄마','가족',1240,'#ef8a5b'],['지민','친구',986,'#4a7fd6'],['서연','친구',742,'#c46bb5'],['아빠','가족',690,'#3c9c80'],['도윤','동료',418,'#e2a13a'],['하늘','친구',366,'#5a6fd8'],['초코','반려견',1105,'#b9823e'],['민준','동료',254,'#7a8a86']];
+const DONUT=[['풍경 · 여행',34,'#0f9a82'],['음식 · 카페',21,'#35b89b'],['사람 · 가족',18,'#79d0bb'],['반려동물',9,'#b5e3d6'],['기타 (일상, 쇼핑 등)',18,'#d8e2df']];
+
+/* ---------- nav ---------- */
+let cur='home';const order=['home','an','daily','report'];
+function go(v){if(v===cur)return;const back=order.indexOf(v)<order.indexOf(cur);const o=$('#v-'+cur),n=$('#v-'+v);o.classList.remove('on');o.classList.toggle('back',!back);n.classList.toggle('back',back);void n.offsetWidth;n.classList.remove('back');n.classList.add('on');n.scrollTop=0;cur=v;$$('#jump button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));if(v==='an')startAnalysis();if(v==='report')renderReport();}
+$$('[data-back]').forEach(b=>b.onclick=()=>go(b.dataset.back));
+$$('#jump button').forEach(b=>b.onclick=()=>go(b.dataset.go));
+$('#jump button').classList.add('on');
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)}
+
+/* ---------- home ---------- */
+$('#collage').innerHTML=[['day',0,18,128,118,-7],['coffee',108,40,96,104,4],['dog',184,0,92,108,8],['blossom',258,52,82,96,10]].map(([k,x,y,w,h,r])=>`<div class="ph" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;transform:rotate(${r}deg)">${art(k,w,h)}</div>`).join('');
+$('#start').onclick=()=>go('an');
+$('#bell').onclick=()=>toast('새 알림이 없어요');
+
+/* ---------- analysis ---------- */
+let anT=null,anDone=false;
+function startAnalysis(){if(anDone){setAn(1);return}cancelAnimationFrame(anT);const t0=performance.now(),D=5200;$('#toDaily').classList.remove('on');
+ const st=$('#stack');st.innerHTML=['blossom','coffee','tower'].map((k,i)=>`<div class="ph" style="left:${i*4}px;top:${i*3}px;transform:rotate(${(i-1)*7}deg);width:84px;height:76px">${art(k,84,76)}</div>`).join('');
+ const tick=now=>{const p=Math.min(1,(now-t0)/D);setAn(p);if(p<1)anT=requestAnimationFrame(tick);else{anDone=true;$('#toDaily').classList.add('on')}};anT=requestAnimationFrame(tick)}
+function setAn(p){const e=1-Math.pow(1-p,1.6);const n=Math.round(24618*e);$('#pct').textContent=Math.round(e*100)+'%';$('#cnt').textContent=`24,618장 중 ${fmt(n)}장 분석 완료`;$('#arc').style.strokeDashoffset=615.75*(1-e);
+ const th=[.08,.72,.93,1];$$('#steps .step').forEach((s,i)=>{const prev=i?th[i-1]:0;s.className='step'+(e>=th[i]?' done':e>=prev?' run':'')});
+ const ph=$$('#stack .ph');ph.forEach((x,i)=>x.style.transform=`rotate(${(i-1)*7+Math.sin(p*12+i)*3}deg)`);}
+$('#toDaily').onclick=()=>go('daily');
+
+/* ---------- daily ---------- */
+let mode='all',sel={month:7,year:2026};
+const ICON={ppl:'<path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M18 14a6 6 0 0 1 4 7"/>',place:'<path d="M12 21s-7-6.3-7-12a7 7 0 0 1 14 0c0 5.7-7 12-7 12z"/><circle cx="12" cy="9" r="2.6"/>',food:'<path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 0-3 3-3 6s1 4 3 4v8"/>',act:'<circle cx="14" cy="4.5" r="2"/><path d="M8 21l3-6 3 2v4M6 12l3-4 4 1 2 4 3 1M11 15l-1-4"/>'};
+function renderDaily(){let d,label,range;
+ if(mode==='all'){d=YEARS[2026];label='2026년의 나';range='2026.01 - 12'}
+ else if(mode==='month'){d=monthOf(sel.month);label=`2026년 ${sel.month+1}월의 나`;range=`2026.${String(sel.month+1).padStart(2,'0')}`}
+ else{d=YEARS[sel.year];label=`${sel.year}년의 나`;range=`${sel.year}.01 - 12`}
+ $('#chips').innerHTML=mode==='month'?MONTHS.map((_,i)=>`<button data-c="${i}" class="${i===sel.month?'on':''}">${i+1}월</button>`).join(''):mode==='year'?[2024,2025,2026].map(y=>`<button data-c="${y}" class="${y===sel.year?'on':''}">${y}년</button>`).join(''):'';
+ $$('#chips button').forEach(b=>b.onclick=()=>{if(mode==='month')sel.month=+b.dataset.c;else sel.year=+b.dataset.c;renderDaily()});
+ $('#bigSmall').textContent=label;
+ const bk=mode==='month'?(['day','coffee','day','blossom','dog','market','bowl','beach','tower','mountain','coffee','people'][sel.month]):'tower';$('#bigArt').innerHTML=art(bk,350,180);
+ count($('#dPhotos'),d.photos);$('#dRange').textContent=range;
+ $('#cats').innerHTML=[['ppl','사람','함께한 사람들',d.people,'명','#e7f0fd','#3d7be3','ppl'],['place','장소','방문한 곳',d.places,'곳','#fff3e0','#f2a33a','place'],['food','음식','먹은 음식',d.food,'장','#fdeceb','#ef5b4d','food'],['act','활동','한 활동',d.act,'개','#e7f6f2','#0b7f6c','act']].map(([k,t,s,n,u,bg,fg,tab])=>`<button class="cat" data-tab="${tab}"><span class="ico" style="background:${bg};color:${fg}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg></span><span><b>${t}</b><small>${s}</small><strong data-n="${n}">${fmt(n)}${u}</strong></span></button>`).join('');
+ $$('#cats .cat').forEach(b=>b.onclick=()=>{rtab=b.dataset.tab;go('report')});
+ const list=(mode==='month'?PHOTOS.filter(p=>p.m===sel.month).concat(PHOTOS.filter(p=>p.m!==sel.month)):PHOTOS).slice(0,3);
+ $('#hl').innerHTML=list.map((p,i)=>`<button data-p="${PHOTOS.indexOf(p)}">${art(p.k,120,132).replace('<svg','<svg class="sc"')}<span class="ai"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 2l1.8 5.6L17 9.4l-5.2 1.8L10 17l-1.8-5.8L3 9.4l5.2-1.8z"/></svg></span><span class="cap">${p.t}</span></button>`).join('');
+ $$('#hl button').forEach(b=>b.onclick=()=>openPhoto(+b.dataset.p));}
+function count(el,to){const from=+(el.dataset.v||0);el.dataset.v=to;const t0=performance.now();const f=n=>{const p=Math.min(1,(n-t0)/500);el.textContent=fmt(Math.round(from+(to-from)*(1-Math.pow(1-p,3))));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+$$('#seg button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;$$('#seg button').forEach(x=>x.classList.toggle('on',x===b));renderDaily()});
+$('#bigCard').onclick=()=>{rtab='sum';go('report')};
+$('#moreHl').onclick=()=>openSheet('hl');
+$('#openSearch').onclick=()=>openSheet('search');
+
+/* ---------- sheets & photo ---------- */
+function gridHTML(arr){return arr.length?`<div class="grid3">${arr.map(p=>`<div data-p="${PHOTOS.indexOf(p)}">${art(p.k,110,110)}<span>${p.t}</span></div>`).join('')}</div>`:'<p class="empty">찾는 사진이 없어요. 다른 단어로 검색해 보세요.</p>'}
+function openSheet(kind){const b=$('#sheetBody');
+ if(kind==='hl'){b.innerHTML=`<h5>2026년 하이라이트 ${PHOTOS.length}장</h5>`+gridHTML(PHOTOS)}
+ else{b.innerHTML=`<h5>사진 검색</h5><label class="srch"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#66736f" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" placeholder="카페, 바다, 러닝, 부산…" autocomplete="off"></label><div class="chips" style="margin:0 -20px 12px">${['카페','여행','러닝','반려동물','한식','야경'].map(t=>`<button data-q="${t}">${t}</button>`).join('')}</div><div id="qr">${gridHTML(PHOTOS)}</div>`;
+  const run=()=>{const q=$('#q').value.trim();const r=q?PHOTOS.filter(p=>(p.t+p.d+p.tags.join(' ')).includes(q)):PHOTOS;$('#qr').innerHTML=gridHTML(r);bindGrid()};
+  $('#q').oninput=run;$$('#sheetBody [data-q]').forEach(c=>c.onclick=()=>{$('#q').value=c.dataset.q;run()})}
+ bindGrid();$('#sheet').classList.add('on')}
+function bindGrid(){$$('#sheetBody .grid3 div').forEach(d=>d.onclick=()=>openPhoto(+d.dataset.p))}
+$('#sheet').onclick=e=>{if(e.target.id==='sheet')$('#sheet').classList.remove('on')};
+function openPhoto(i){const p=PHOTOS[i];$('#pvArt').innerHTML=art(p.k,390,330);$('#pvMeta').innerHTML=`<b>${p.t}</b><p style="color:var(--mute);font-size:14px;margin-top:4px">${p.d}</p><div class="tags">${p.tags.map(t=>`<span>${t}</span>`).join('')}</div><p style="font-size:13px;color:var(--mute);margin-top:12px">AI가 기기 안에서 붙인 분류예요.</p>`;$('#pv').classList.add('on')}
+$('#pvx').onclick=()=>$('#pv').classList.remove('on');
+
+/* ---------- report ---------- */
+let rtab='sum',selBar=null;
+$$('#rtabs button').forEach(b=>b.onclick=()=>{rtab=b.dataset.t;renderReport()});
+function rowHTML(name,sub,n,unit,max,k){return `<div class="row"><span class="thumb">${art(k,46,46)}</span><span class="mid"><b>${name}</b><small>${sub}</small><span class="meter"><i style="width:${Math.round(n/max*100)}%"></i></span></span><strong>${fmt(n)}${unit}</strong></div>`}
+function renderReport(){$$('#rtabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===rtab));const R=$('#rbody');const Y=YEARS[2026];
+ if(rtab==='sum'){const mx=Math.max(...MONTHS);
+  R.innerHTML=`<div class="ins"><b><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 2l1.8 5.6L17 9.4l-5.2 1.8L10 17l-1.8-5.8L3 9.4l5.2-1.8z"/><path d="M18.5 13l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/></svg>AI 인사이트</b><p>올해는 여행과 야외 활동이 작년보다 56% 늘었고, 카페와 새로운 맛집을 많이 방문했어요. 🍰</p></div>
+  <h4 class="sec">한눈에 보는 나의 2026년</h4>
+  <div class="tri"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">${ICON.place}</svg><small>방문한 도시</small><b>${Y.cities}곳</b></div><div><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8.5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5z"/></svg><small>여행 횟수</small><b>${Y.trips}회</b></div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">${ICON.act}</svg><small>야외 활동</small><b>${Y.out}회</b></div></div>
+  <h4 class="sec">월별 사진 수</h4>
+  <div class="bars" id="bars">${MONTHS.map((v,i)=>`<button data-i="${i}" class="${selBar===i?'sel':''}"><em>${fmt(Math.round(v/SUMM*Y.photos))}장</em><i style="height:0"></i><span>${i+1}월</span></button>`).join('')}</div>
+  <h4 class="sec">가장 많이 찍은 것</h4>
+  <div class="donut"><div class="dw"><svg viewBox="0 0 42 42">${(()=>{let o=0;return DONUT.map(([n,p,c])=>{const s=`<circle cx="21" cy="21" r="15.9" fill="none" stroke="${c}" stroke-width="6" stroke-dasharray="${p*.999} ${100-p*.999}" stroke-dashoffset="${-o}"/>`;o+=p;return s}).join('')})()}</svg><div>사진<b>${fmt(Y.photos)}장</b></div></div><div class="leg">${DONUT.map(([n,p,c])=>`<div><i style="background:${c}"></i>${n}<span>${p}%</span></div>`).join('')}</div></div>`;
+  requestAnimationFrame(()=>$$('#bars i').forEach((e,i)=>e.style.height=Math.round(MONTHS[i]/mx*100)+'%'));
+  $$('#bars button').forEach(b=>b.onclick=()=>{selBar=selBar===+b.dataset.i?null:+b.dataset.i;$$('#bars button').forEach(x=>x.classList.toggle('sel',+x.dataset.i===selBar))});}
+ else if(rtab==='place'){const mx=PLACES[0][2];const pts=[[.42,.27,'서울',1],[.82,.84,'부산'],[.86,.3,'강릉'],[.45,.7,'전주'],[.3,.95,'제주'],[.86,.66,'경주']];
+  R.innerHTML=`<div class="ins"><b><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 2l1.8 5.6L17 9.4l-5.2 1.8L10 17l-1.8-5.8L3 9.4l5.2-1.8z"/></svg>AI 인사이트</b><p>올해 ${Y.cities}개 도시, ${Y.places}곳을 다녀왔어요. 서울 밖에서 찍은 사진은 ${fmt(5670)}장이고, 바다가 있는 도시를 가장 자주 찾았어요.</p></div>
+  <h4 class="sec">방문 지도</h4><div class="mapc"><svg viewBox="0 0 350 190"><path d="M150 10 C200 0 240 20 250 45 C265 80 260 120 245 150 C232 175 205 180 185 170 C160 160 150 140 140 120 C128 95 120 70 128 45 C133 28 140 14 150 10z" fill="#d3ebe4" stroke="#b9ddd2"/><ellipse cx="160" cy="182" rx="18" ry="6" fill="#d3ebe4"/>${pts.map(([x,y,n,L],i)=>{const cx=120+x*150,cy=8+y*170;const r=6+Math.sqrt(PLACES[i][2]/mx)*12;return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#12a088" opacity=".25"/><circle cx="${cx}" cy="${cy}" r="4.5" fill="#0b7f6c"/><text x="${L?cx-r-3:cx+r+3}" y="${cy+4}" text-anchor="${L?"end":"start"}" font-size="11.5" font-weight="700" fill="#1d2b28">${n}</text>`}).join('')}</svg></div>
+  <h4 class="sec">많이 찍은 도시</h4><div class="list">${PLACES.map(([n,s,c,k])=>rowHTML(n,s,c,'장',mx,k)).join('')}</div>`}
+ else if(rtab==='food'){const mx=FOODS[0][2];
+  R.innerHTML=`<div class="ins"><b><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 2l1.8 5.6L17 9.4l-5.2 1.8L10 17l-1.8-5.8L3 9.4l5.2-1.8z"/></svg>AI 인사이트</b><p>음식 사진 ${fmt(Y.food)}장 중 카페·디저트가 가장 많았어요. 처음 가 본 가게가 ${fmt(214)}곳으로, 주말 점심에 새 맛집을 자주 찾았어요.</p></div>
+  <div class="tri" style="margin-top:14px"><div><small>음식 사진</small><b>${fmt(Y.food)}</b></div><div><small>새로 간 가게</small><b>214</b></div><div><small>자주 간 카페</small><b>18</b></div></div>
+  <h4 class="sec">많이 먹은 종류</h4><div class="list">${FOODS.map(([n,s,c,k])=>rowHTML(n,s,c,'장',mx,k)).join('')}</div>`}
+ else if(rtab==='act'){const mx=Math.max(...ACTS.map(a=>a[2]));
+  R.innerHTML=`<div class="ins"><b><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 2l1.8 5.6L17 9.4l-5.2 1.8L10 17l-1.8-5.8L3 9.4l5.2-1.8z"/></svg>AI 인사이트</b><p>올해 ${Y.act}가지 활동을 했고, 야외 활동은 ${Y.out}회였어요. 7월부터 저녁 러닝 사진이 꾸준히 늘었어요.</p></div>
+  <h4 class="sec">자주 한 활동</h4><div class="list">${ACTS.map(([n,s,c,k])=>rowHTML(n,s,c,'회',mx,k)).join('')}</div>`}
+ else{R.innerHTML=`<div class="ins"><b><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 2l1.8 5.6L17 9.4l-5.2 1.8L10 17l-1.8-5.8L3 9.4l5.2-1.8z"/></svg>AI 인사이트</b><p>올해 사진 속에서 ${Y.people}명을 알아봤어요. 얼굴 정보는 기기 밖으로 나가지 않고, 이름은 직접 붙인 것만 보여요.</p></div>
+  <h4 class="sec">자주 함께한 사람</h4><div class="people">${PPL.map(([n,r,c,col])=>`<div><span class="pa" style="background:${col}">${n[0]}</span>${n}<small>${r} · ${fmt(c)}장</small></div>`).join('')}</div><h4 class="sec">함께한 순간</h4><div class="list">${[['엄마와 전주 여행','7월 · 한옥마을, 비빔밥',186,'bowl'],['지민·서연과 강릉','8월 · 안목해변 러닝',142,'beach'],['초코와 한강 산책','5월 · 매주 주말',311,'dog']].map(([n,s,c,k])=>rowHTML(n,s,c,'장',311,k)).join('')}</div>`}
+ R.parentElement.scrollTop=0}
+$('#share').onclick=()=>{const t='PhotoLife · 나의 2026년: 사진 24,618장, 도시 12곳, 여행 4회';(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('리포트 요약을 복사했어요'),()=>toast('리포트 요약: '+t.slice(0,22)+'…'))};
+
+renderDaily();
+</script>
+</body>
+</html>
