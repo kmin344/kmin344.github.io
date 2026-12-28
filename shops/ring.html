@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>아틀리에 누아르, 이니셜을 새기는 은 장신구</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#d9dbe2"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@300..700&family=Gowun+Batang:wght@700&family=Gothic+A1:wght@700&display=swap"><link rel="stylesheet" href="core.css">
+<style>
+:root{--pad:clamp(20px,3.4vw,52px);--ink:#12141b;--blue:#1c2fd0;--ground:#e6e8ee}
+body{font:400 17px/1.7 Hahmlet,serif;color:var(--ink);background:var(--ground)}
+header{position:absolute;z-index:5;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:10px var(--pad)}
+header a{text-decoration:none;min-height:44px;display:inline-flex;align-items:center;gap:6px}.logo{font-weight:600;font-size:21px}nav{display:flex;gap:28px}nav a:hover,nav a[aria-current]{color:var(--blue)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
+.go{background:var(--blue);color:#fff;transition:background .25s;font-weight:500}.go:hover{background:var(--ink)}
+.open{display:grid;grid-template-rows:minmax(0,1fr) auto;height:100svh;min-height:680px}
+.macro{overflow:hidden;position:relative;background:#d4d6dd}.macro .fig{position:absolute;width:max(104%,116svh);left:50%;top:50%;transform:translate(-50.8%,-47.5%)}
+.line{font-weight:300;font-size:clamp(25px,2.9vw,42px);line-height:1.62;letter-spacing:-.02em}
+.line select,.line input[type=text]{font-weight:500;color:var(--blue);border-bottom:2px solid var(--blue);border-radius:0;background:none;padding:0 .12em;line-height:1.3;height:1.42em;vertical-align:baseline;letter-spacing:inherit}
+.line select{appearance:none;-webkit-appearance:none;border-width:0 0 2px;cursor:pointer;field-sizing:content;max-width:100%}.line select:hover,.line input:hover{background:#1c2fd014}.line select option{font-size:17px;color:var(--ink)}
+.line input[type=text]{width:auto;field-sizing:content;min-width:2.4em;max-width:100%}.line input::placeholder{color:#1c2fd0b0;font-weight:300}
+.line :focus-visible{outline:2px solid var(--blue);outline-offset:2px;background:#fff8}
+.tell{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px clamp(32px,6vw,110px);align-items:end;padding:26px var(--pad) 34px}
+.buy{display:grid;gap:12px;justify-items:end}.buy .p{font-size:27px;font-weight:500;line-height:1}
+.seen{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));padding:clamp(110px,13vw,200px) 0 60px;row-gap:clamp(56px,8vw,130px)}
+.seen h1,.seen .top{grid-column:1/9;padding-left:var(--pad);font-size:clamp(32px,4.6vw,68px);font-weight:300;line-height:1.28;letter-spacing:-.035em}
+.seen a{text-decoration:none;display:block}.seen .fig{overflow:hidden}.seen .fig img,.seen .fig canvas{transition:transform .9s cubic-bezier(.16,1,.3,1)}.seen a:hover .fig img,.seen a:hover .fig canvas{transform:scale(1.035)}
+.cap{display:flex;justify-content:space-between;gap:20px;align-items:baseline;padding-top:16px}.cap h2{font-size:22px;font-weight:500}.cap+p{color:#454956;max-width:30em}a:hover .cap h2{color:var(--blue)}
+.seen .a{grid-column:1/8}.seen .b{grid-column:9/12;margin-top:26vh}.seen .c{grid-column:4/13;margin-top:-4vw}.seen .d{grid-column:2/6}.seen .a .t,.seen .c .t{padding-inline:var(--pad)}
+.make{position:relative;display:grid;overflow:hidden;min-height:100svh;color:#12141b}.make img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%}.make>div{position:relative;align-self:end}.make h2{padding:0 var(--pad);font-size:clamp(28px,3.4vw,48px);font-weight:300;line-height:1.35;letter-spacing:-.03em}.make .c3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px clamp(24px,4vw,64px);background:var(--ground);padding:28px var(--pad) 36px;margin-top:26px}
+.item{display:grid;grid-template-columns:minmax(0,58fr) minmax(0,42fr);min-height:100svh}.stage{position:sticky;top:0;height:100svh;overflow:hidden;background:#d4d6dd}
+.stage .fig{position:absolute;left:50%;top:50%;height:100%;min-width:100%;transform:translate(-50%,-50%)}.stage .wide{transform:translate(-50.8%,-50%)}
+.side{padding:112px var(--pad) 72px;display:grid;align-content:center;gap:30px}.side h1{font-size:17px;font-weight:600}.side .line{font-size:clamp(25px,2.35vw,35px)}.side .buy{grid-template-columns:auto 1fr;align-items:center;justify-items:start;gap:26px}.side .go{width:100%}
+.side .sum{border-top:1px solid #b9bdc9;padding-top:14px;font-size:15.5px}.fact{font-size:15.5px;color:#454956;display:grid;gap:8px}
+.bag{padding-top:120px}.bag h1{font-size:clamp(32px,4.4vw,60px);font-weight:300;letter-spacing:-.035em;margin-bottom:18px}.bag .row{border-top:1px solid #b9bdc9}.bag h2{font-size:19px;font-weight:500}.bag .said{color:var(--blue)}.bag .desc,.bag .hint{color:#454956;font-size:15px}.bag .t{border-top:1px solid var(--ink);font-size:21px;font-weight:500;margin-top:6px}
+footer{padding:28px var(--pad) 40px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;color:#454956;font-size:15px}
+@media(max-width:860px){header{position:relative}.open{height:auto;min-height:0;display:block}.macro{height:40svh}.macro .fig{width:max(160%,73svh)}.tell{grid-template-columns:1fr;gap:18px;padding-top:20px}.buy,.side .buy{grid-template-columns:auto 1fr;justify-items:start;align-items:center;gap:20px;width:100%}.buy .go{width:100%}.buy .p{font-size:22px}nav{gap:18px}
+.seen{padding-top:100px;row-gap:56px}.seen .top,.seen h1{grid-column:1/-1;padding-right:var(--pad)}.seen .a{grid-column:1/12}.seen .b{grid-column:5/13;margin-top:0}.seen .c{grid-column:1/-1;margin:0}.seen .d{grid-column:2/10}.seen .b .t{padding-right:var(--pad)}.cap{flex-wrap:wrap;gap:0 14px}
+.make{min-height:0;padding-top:78vw}.make img{height:100vw}.make h2{padding-bottom:10px;margin-top:14px}.make .c3{grid-template-columns:1fr;margin-top:0;position:relative}.item{display:block}.stage{height:42svh;z-index:4}.stage .fig{height:auto;width:112%;min-width:0}.stage .wide{width:172%}.side{padding:24px var(--pad) 48px;gap:22px}.side .buy{position:sticky;bottom:0;background:var(--ground);padding:12px 0 calc(12px + env(safe-area-inset-bottom));z-index:3}}
+</style></head>
+<body>
+<header><a class="logo" href="#home">아틀리에 누아르</a><nav><a href="#list" data-nav="list">장신구</a><a href="#bag" data-nav="bag">장바구니 <span data-n>0</span></a></nav></header>
+<main id="app" tabindex="-1"></main>
+<footer><span>아틀리에 누아르</span><span>30,000원 이상 무료 배송</span></footer>
+<script src="core.js"></script><script>
+const C={signet:['a','도장처럼 납작한 얼굴에 글자를 크게 새깁니다.'],chain:['c','사슬 가운데 놓인 판에 이름을 길게 적습니다.'],disc:['b','동전만 한 원판. 두 줄까지 들어갑니다.'],hoop:['d','글자를 새기지 않는 하나. 다른 것과 함께 끼우려고 만들었습니다.']};
+const cards=(s,h)=>`<section class="seen">${h}${['signet','disc','chain','hoop'].map(id=>`<a class="${C[id][0]}" href="#${id}">${s.fig(s.fresh(id))}<div class="t"><div class="cap"><h2>${s.P[id].name}</h2><span>${s.from(id)}</span></div><p>${C[id][1]}</p></div></a>`).join('')}</section>`;
+const say=(o,s)=>`<p class="line">${s.pick(o,'metal')} 만든 ${s.P[o.p].name}${s.P[o.p].mute?`${o.p==='hoop'?'를':'을'}`:`에 <input type="text" name="words" maxlength="12" autocomplete="off" aria-label="새길 문구" value="${esc(o.words)}" placeholder="글자 없이"> 문구를 ${s.pick(o,'face')} 새기고`} ${s.pick(o,'box')} 담아 보냅니다.</p>`;
+const buy=s=>`<div class="buy"><span class="p">${s.total}</span>${s.go()}</div>`;
+Shop({key:'ring',name:'아틀리에 누아르',tag:'이니셜을 새기는 은 장신구',listName:'장신구',ship:3000,freeShip:30000,free:4,per:4000,max:12,sample:'M & J',
+groups:{metal:{t:'금속',o:[{l:'은',j:'은으로',v:''},{l:'금도금',j:'금도금으로',add:60000,v:'-gold'},{l:'로즈골드 도금',j:'로즈골드 도금으로',add:60000,v:'-rose'}]},face:{t:'서체',o:[{l:'명조',j:'명조로',f:'"Gowun Batang"'},{l:'고딕',j:'고딕으로',f:'"Gothic A1"'}]},box:{t:'포장',o:[{l:'종이 상자',j:'종이 상자에'},{l:'가죽 상자',j:'가죽 상자에',add:18000}]}},
+products:{signet:{name:'시그넷 반지',price:180000,img:(o,v)=>'ring'+v('metal').v,ar:'2040/1147',box:[.508,.47,.235,.34],spec:'얼굴 13 × 12mm, 두께 2.4mm. 치수는 주문할 때 1호부터 25호까지 적습니다.'},
+chain:{name:'체인 팔찌',price:210000,img:(o,v)=>'ring2'+v('metal').v,box:[.507,.643,.3,.085],spec:'길이 17cm와 19cm, 판 너비 34mm. 잠금쇠는 눌러서 엽니다.'},
+disc:{name:'원형 목걸이',price:150000,img:(o,v)=>'ring3'+v('metal').v,box:[.5,.62,.3,.22],lines:2,spec:'원판 지름 22mm, 사슬 길이 45cm. 41cm에서도 걸 수 있습니다.'},
+hoop:{name:'후프 귀걸이',price:130000,mute:1,groups:['metal','box'],img:(o,v)=>'ring4'+v('metal').v,spec:'지름 19mm, 두께 4mm. 한 쌍 기준 가격입니다.'}},
+pages:{home(s){const o=s.fresh('signet');return s.form(o,`<div class="macro">${s.fig(o,'hero-fig')}</div><h1 class="vh">이니셜을 새기는 은 장신구</h1><div class="tell">${say(o,s)}${buy(s)}</div>`,'open')+cards(s,'<h2 class="top">두 글자면 충분한 선물, 네 가지</h2>')+`<section class="make"><img src="img/ring2-gold.webp" alt="" loading="lazy"><div><h2>금속을 깎아서 새깁니다</h2><div class="c3"><p>글자는 인쇄하지 않고 0.3mm 깊이로 파냅니다. 닦고 오래 끼어도 지워지지 않습니다.</p><p>네 글자까지는 값을 받지 않습니다. 다섯 번째 글자부터 하나에 4,000원입니다. 띄어쓰기는 세지 않습니다.</p><p>새긴 물건은 되돌릴 수 없어서, 작업 전에 시안을 한 번 더 보내 확인받습니다.</p></div></div></section>`},
+list:s=>cards(s,'<h1>글자를 품은 셋, 그리고 하나</h1>'),
+item(id,s){const o=s.fresh(id);return s.form(o,`<div class="stage">${s.fig(o,'hero-fig'+(id==='signet'?' wide':''))}</div><div class="side"><h1>${s.P[id].name}</h1>${say(o,s)}${buy(s)}${s.done}${s.sum}<div class="fact"><p>${s.P[id].spec}</p>${s.P[id].mute?'':`<p>${s.rule}. 띄어쓰기는 세지 않습니다.</p>`}</div></div>`,'item')}},
+paint:(o,v,p)=>p.mute?null:{fx:'engrave',font:v('face').f,weight:700,lines:p.lines||(o.p==='signet'?2:1),lh:1.1,cap:o.p==='signet'?.62:.8,...[{light:'#fff',dark:'#5b5f6b',deep:'rgba(10,12,24,.8)'},{light:'#fff6d8',dark:'#7a4d12',deep:'rgba(60,28,0,.82)'},{light:'#fff1ea',dark:'#7c3f30',deep:'rgba(60,16,6,.8)'}][o.g.metal]}});
+</script>
+</body></html>
