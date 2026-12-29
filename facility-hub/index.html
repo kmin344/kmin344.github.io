@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>바탕관제 | 이기종 설비 데이터 통합관제</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F8F8F3;--sf:#fff;--sub:#F0F0E9;--ln:#DADDD4;--tx:#252A27;--mu:#5C655D;--ac:#456650;--acb:#E8F0E9;--ok:#28734B;--warn:#8A5A08;--alarm:#B53B32;--delay:#4C6594;--none:#5C6065;--err:#824C83}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--tx);font:400 14px/1.5 'Noto Sans KR',sans-serif;word-break:keep-all}
+.n{font-family:'IBM Plex Mono','Noto Sans KR',monospace;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.app{display:grid;grid-template-columns:208px minmax(0,1fr);min-height:100vh}
+.side{background:var(--sub);border-right:1px solid var(--ln);display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.logo{height:64px;display:flex;align-items:center;gap:10px;padding:0 18px;font-weight:700;font-size:17px;border-bottom:1px solid var(--ln)}
+.nav{padding:14px 10px;display:grid;gap:4px}
+.nav button{display:flex;align-items:center;gap:10px;height:44px;border:0;background:none;border-radius:6px;padding:0 10px;font-weight:500;text-align:left;white-space:nowrap}
+.nav button[aria-current=page]{background:var(--sf);font-weight:700;box-shadow:inset 0 0 0 1px var(--ln)}
+.nav svg{flex:none}
+.role{margin-top:auto;padding:16px 18px;border-top:1px solid var(--ln);display:grid;gap:6px;font-size:12px;color:var(--mu)}
+.role select{height:44px;border:1px solid var(--ln);border-radius:5px;background:var(--sf);padding:0 8px;font-size:14px;color:var(--tx);width:100%}
+.top{height:64px;border-bottom:1px solid var(--ln);display:flex;align-items:center;gap:20px;padding:0 24px;background:var(--bg);position:sticky;top:0;z-index:5}
+.top b{font-size:15px;white-space:nowrap}
+.top .clk{margin-left:auto;font-size:15px;font-weight:500;white-space:nowrap}
+.seg{display:flex;border:1px solid var(--ln);border-radius:6px;overflow:hidden;background:var(--sf)}
+.seg button{border:0;background:none;height:42px;min-width:48px;padding:0 10px;font-size:13px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--tx);color:#fff}
+main{padding:20px 24px 40px}
+h1{font-size:24px;line-height:1.3;letter-spacing:-.02em}
+h2{font-size:17px;letter-spacing:-.01em}
+.desc{color:var(--mu);margin-top:4px}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:8px}
+.btn{height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--ln);background:var(--sf);font-weight:600;font-size:13px;white-space:nowrap}
+.btn:hover{border-color:var(--mu)}
+.btn.p{background:var(--ac);border-color:var(--ac);color:#fff}
+.btn.d{background:#FBEDEB;border-color:#E9C4C0;color:#9E3029}
+.btn:disabled{background:var(--sub);border-color:var(--ln);color:#6B726B;cursor:not-allowed}
+.srcs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.src{padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center}
+.src h2{font-size:15px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.kv{display:flex;gap:6px 15px;flex-wrap:wrap;font-size:12px;color:var(--mu)}
+.kv b{display:block;font-size:14px;color:var(--tx);font-weight:500}
+.bg{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:4px;font-size:12px;font-weight:600;white-space:nowrap}
+.s-ok{color:var(--ok);background:#E9F2EC}.s-warn{color:var(--warn);background:#F8F0DE}.s-alarm{color:var(--alarm);background:#FAEBE9}.s-delay{color:var(--delay);background:#EAEEF5}.s-none{color:var(--none);background:#ECEDEC}.s-err{color:var(--err);background:#F4EBF4}
+.sum{display:grid;grid-template-columns:repeat(6,1fr);margin:12px 0;background:var(--sf);border:1px solid var(--ln);border-radius:8px}
+.sum div{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-left:1px solid var(--ln)}
+.sum div:first-child{border-left:0}
+.sum b{font-size:24px;font-weight:600;line-height:1}
+.work{display:grid;grid-template-columns:58fr 42fr;gap:12px}.work>*,.mapg>*{min-width:0}
+.pt{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--ln);gap:12px}
+.pt span{font-size:12px;color:var(--mu)}
+.plan{padding:10px;overflow-x:auto}
+.plan svg{display:block;width:100%;min-width:600px;height:auto}
+.mk{cursor:pointer}
+.mk:focus{outline:none}.mk:focus .ring{stroke:var(--tx)}
+.det{padding:14px 16px}
+.big{font-size:32px;font-weight:600;line-height:1.2}
+.big small{font-size:15px;font-weight:500;margin-left:4px}
+.last{font-size:12px;color:var(--mu);min-height:18px}
+.pts{width:100%;border-collapse:collapse;margin:10px 0}
+.pts td{padding:0;border-top:1px solid var(--ln);height:44px;font-size:13px}
+.pts button{width:100%;height:44px;border:0;background:none;display:grid;grid-template-columns:1fr auto 84px;align-items:center;gap:10px;text-align:left;padding:0 8px}
+.pts button[aria-pressed=true]{background:var(--acb)}
+.pts .bg{justify-self:end}
+.lg{display:flex;gap:14px;font-size:12px;color:var(--mu);flex-wrap:wrap}
+.lg span{display:inline-flex;align-items:center;gap:6px}
+table.t{width:100%;border-collapse:collapse}
+.t th{height:40px;background:var(--sub);font-size:12px;font-weight:600;text-align:left;padding:0 12px;white-space:nowrap;color:var(--mu)}
+.t td{height:48px;border-top:1px solid var(--ln);padding:4px 12px;font-size:13px}
+.t tr.on td{background:var(--acb)}
+.t tr[data-act]{cursor:pointer}.t tr[data-act]:hover td{background:#F2F4EF}.t tr.on:hover td{background:var(--acb)}
+.t tr.done td{background:#FBFBF8;color:var(--mu)}
+.sc{overflow-x:auto}
+.al{margin-top:12px}
+.mapg{display:grid;grid-template-columns:68fr 32fr;gap:12px;align-items:start}
+.fld{display:grid;gap:4px;font-size:12px;color:var(--mu)}
+.fld select,.fld input{height:44px;border:1px solid var(--ln);border-radius:5px;background:var(--sf);padding:0 10px;font-size:14px;color:var(--tx);width:100%;min-width:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pv{background:var(--sub);border-radius:6px;padding:14px;display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;text-align:center}
+.pv b{display:block;font-size:20px;font-weight:600}
+.pv span{font-size:12px;color:var(--mu)}
+.msg{padding:10px 12px;border-radius:6px;font-size:13px}
+.msg.e{background:#FAEBE9;color:#9E3029}.msg.i{background:var(--acb);color:#2F4B39}
+.flt{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.flt button{height:44px;padding:0 14px;border:1px solid var(--ln);background:var(--sf);border-radius:6px;font-size:13px}
+.flt button[aria-pressed=true]{background:var(--tx);color:#fff;border-color:var(--tx)}
+.vs{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:12px}
+.vs div{padding:16px 20px;border-left:1px solid var(--ln)}.vs div:first-child{border:0}
+.vs b{font-size:32px;font-weight:600;display:block;line-height:1.2}
+.vr{display:grid;grid-template-columns:36px minmax(170px,1fr) minmax(0,1.7fr) 84px 92px;gap:12px;align-items:center;min-height:58px;padding:8px 16px;border-top:1px solid var(--ln)}
+.vr:first-child{border:0}.vr em{font-style:normal;color:var(--mu);font-size:13px}
+.log{background:var(--sub);border-radius:8px;padding:14px 16px;margin-top:12px;font-size:12px;height:216px;overflow:auto;white-space:pre-wrap}
+.empty{padding:26px;text-align:center;color:var(--mu)}
+.toast{position:fixed;right:24px;bottom:24px;background:var(--tx);color:#fff;padding:12px 16px;border-radius:8px;box-shadow:0 8px 24px rgba(30,40,30,.18);opacity:0;pointer-events:none;transition:opacity .2s;max-width:340px;z-index:9}
+.toast.on{opacity:1}
+@media(max-width:1200px){.app{grid-template-columns:176px minmax(0,1fr)}main{padding:16px}.top{padding:0 16px}.nav button{font-size:13px;gap:8px}}
+@media(max-width:1020px){.work,.mapg{grid-template-columns:1fr}.app{grid-template-columns:64px minmax(0,1fr)}.nav span,.logo span,.role label{display:none}.logo{padding:0;justify-content:center}.nav button{justify-content:center;padding:0}.role{padding:10px 4px}.role select{font-size:12px;padding:0 2px}.vr{grid-template-columns:28px 1fr 84px}.vr em{grid-column:2/4;grid-row:2}.vr .ms{display:none}}
+@media(max-width:640px){.app{display:block;padding-bottom:64px}.side{position:fixed;bottom:0;top:auto;height:64px;width:100%;z-index:8;border:0;border-top:1px solid var(--ln)}.logo{display:none}.role{display:none}.nav{grid-template-columns:repeat(4,1fr);padding:8px}.nav button{height:48px;flex-direction:column;gap:0}.nav span{display:block;font-size:12px}.nav svg{width:18px;height:18px}.srcs{grid-template-columns:1fr}.sum{grid-template-columns:repeat(3,1fr)}.sum div{padding:10px;border-left:0}.sum b{font-size:20px}.top{gap:10px}.top .bg{display:none}.top b{font-size:14px}.src{grid-template-columns:1fr}.vs{grid-template-columns:1fr 1fr}.vs div{border:0}.toast{bottom:80px;right:16px;left:16px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+<div class="logo"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M2 20h22M2 14h14M2 8h8" stroke="#252A27" stroke-width="3"/><path d="M19 14h5M13 8h11" stroke="#C4622D" stroke-width="3" stroke-dasharray="3 2"/></svg><span>바탕관제</span></div>
+<nav class="nav" id="nav" aria-label="화면 이동"></nav>
+<div class="role"><label for="role">로그인 역할</label><select id="role" aria-label="로그인 역할"><option>관리자</option><option>운영자</option><option>열람자</option></select></div>
+</aside>
+<div>
+<header class="top"><b>새솔 지하상가</b><span id="sys"></span><span class="clk n" id="clk"></span><div class="seg" role="group" aria-label="시간 배속"><button data-act="spd" data-v="1" data-k="s1">1배속</button><button data-act="spd" data-v="6" data-k="s6">6배속</button></div></header>
+<main id="main"></main>
+</div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+'use strict';
+/* ---------- 상태 정의 ---------- */
+var ST={ok:'정상',warn:'주의',alarm:'경보',delay:'지연',none:'미수신',err:'오류'};
+var COL={ok:'#28734B',warn:'#8A5A08',alarm:'#B53B32',delay:'#4C6594',none:'#5C6065',err:'#824C83'};
+var RANK={ok:0,warn:1,delay:2,none:3,err:4,alarm:5};
+function shape(s){var c=COL[s];
+ if(s==='ok')return '<circle r="5.5" fill="'+c+'"/>';
+ if(s==='warn')return '<path d="M0-6L6.5 5.5H-6.5Z" fill="'+c+'"/>';
+ if(s==='alarm')return '<rect x="-5.5" y="-5.5" width="11" height="11" fill="'+c+'"/>';
+ if(s==='delay')return '<circle r="5" fill="none" stroke="'+c+'" stroke-width="2"/><path d="M0-2.6V.4H2.4" fill="none" stroke="'+c+'" stroke-width="1.6"/>';
+ if(s==='none')return '<circle r="5" fill="none" stroke="'+c+'" stroke-width="2"/><path d="M-3.4 3.4L3.4-3.4" stroke="'+c+'" stroke-width="2"/>';
+ return '<path d="M-4.5-4.5L4.5 4.5M4.5-4.5L-4.5 4.5" stroke="'+c+'" stroke-width="2.6"/>';}
+function ico(s){return '<svg width="14" height="14" viewBox="-7 -7 14 14" aria-hidden="true">'+shape(s)+'</svg>';}
+function badge(s,t){return '<span class="bg s-'+s+'">'+ico(s)+(t||ST[s])+'</span>';}
+/* ---------- 설비·포인트·원본 항목 ---------- */
+var EQ=[
+ {id:'ch1',nm:'냉동기 1호',sp:'기계실',x:92,y:82,g:'냉'},
+ {id:'pm1',nm:'순환펌프 1호',sp:'기계실',x:200,y:58,g:'펌'},
+ {id:'pm2',nm:'순환펌프 2호',sp:'기계실',x:200,y:118,g:'펌'},
+ {id:'sw1',nm:'수배전반',sp:'전기실',x:322,y:58,g:'전'},
+ {id:'gn1',nm:'비상발전기',sp:'전기실',x:322,y:118,g:'발'},
+ {id:'aha',nm:'공조기 A동',sp:'공조실',x:470,y:58,g:'공'},
+ {id:'ahb',nm:'공조기 B동',sp:'공조실',x:470,y:118,g:'공'},
+ {id:'fn3',nm:'배기팬 3호',sp:'공조실',x:590,y:82,g:'팬'},
+ {id:'pit',nm:'집수정',sp:'집수정',x:688,y:92,g:'수'},
+ {id:'dp1',nm:'배수펌프 1호',sp:'집수정',x:688,y:214,g:'배'},
+ {id:'aqa',nm:'공기질 A동',sp:'상가 A동',x:170,y:310,g:'기'},
+ {id:'aqb',nm:'공기질 B동',sp:'상가 B동',x:470,y:310,g:'기'}];
+var PT=[
+ {id:'ch1.out',eq:'ch1',nm:'냉수 출구 온도',u:'℃',d:1,w:9,a:11},{id:'ch1.in',eq:'ch1',nm:'냉수 입구 온도',u:'℃',d:1,w:15,a:17},
+ {id:'pm1.cur',eq:'pm1',nm:'전류',u:'A',d:1,w:22,a:25},{id:'pm2.cur',eq:'pm2',nm:'전류',u:'A',d:1,w:22,a:25},{id:'pm2.prs',eq:'pm2',nm:'토출 압력',u:'MPa',d:2,w:.6,a:.7},
+ {id:'sw1.kw',eq:'sw1',nm:'전력',u:'kW',d:1,w:280,a:320},{id:'gn1.ful',eq:'gn1',nm:'연료 잔량',u:'%',d:0,w:999,a:999},
+ {id:'aha.sup',eq:'aha',nm:'급기 온도',u:'℃',d:1,w:20,a:23},{id:'ahb.sup',eq:'ahb',nm:'급기 온도',u:'℃',d:1,w:20,a:23},{id:'ahb.flw',eq:'ahb',nm:'풍량',u:'m³/h',d:0,w:9000,a:9900},
+ {id:'fn3.vib',eq:'fn3',nm:'진동',u:'mm/s',d:1,w:2,a:4.5},{id:'pit.lvl',eq:'pit',nm:'수위',u:'m',d:2,w:1.5,a:1.8},
+ {id:'dp1.cur',eq:'dp1',nm:'전류',u:'A',d:1,w:9,a:11},{id:'aqa.co2',eq:'aqa',nm:'CO2',u:'ppm',d:0,w:900,a:1000},{id:'aqb.co2',eq:'aqb',nm:'CO2',u:'ppm',d:0,w:900,a:1000}];
+var MAP0=[
+ {f:'TMP_01',s:'A',pt:'ch1.out',ru:'0.1℃',k:.1,b:72,m:2},{f:'TMP_02',s:'A',pt:'ch1.in',ru:'0.1℃',k:.1,b:124,m:3},
+ {f:'KW_MAIN',s:'A',pt:'sw1.kw',ru:'W',k:.001,b:214600,m:6200},{f:'GEN_FUEL',s:'A',pt:'gn1.ful',ru:'%',k:1,b:0,m:0,bad:'QC-08 센서 단선'},
+ {f:'VIB_F3',s:'A',pt:'fn3.vib',ru:'µm/s',k:.001,b:2130,m:60},{f:'WL-003',s:'A',pt:'pit.lvl',ru:'cm',k:.01,b:132,m:3},
+ {f:'CO2_A',s:'A',pt:'aqa.co2',ru:'ppm',k:1,b:742,m:22},{f:'TMP_09',s:'A',pt:'',ru:'0.1℃',k:.1,b:73,m:2},
+ {f:'pump1.current',s:'B',pt:'pm1.cur',ru:'mA',k:.001,b:17900,m:260},{f:'pump2.current',s:'B',pt:'pm2.cur',ru:'mA',k:.001,b:18400,m:300},
+ {f:'pump2.pressure',s:'B',pt:'pm2.prs',ru:'kPa',k:.001,b:420,m:9},{f:'ahuA.supplyTemp',s:'B',pt:'aha.sup',ru:'℃',k:1,b:17.1,m:.4},
+ {f:'ahuB.supplyTemp',s:'B',pt:'ahb.sup',ru:'℃',k:1,b:16.8,m:.4},{f:'ahuB.airflow',s:'B',pt:'ahb.flw',ru:'m³/min',k:60,b:128,m:3},
+ {f:'drain1.current',s:'B',pt:'dp1.cur',ru:'mA',k:.001,b:6200,m:180},{f:'co2.b',s:'B',pt:'aqb.co2',ru:'ppm',k:1,b:688,m:20}];
+MAP0.forEach(function(m){m.tb=m.s==='A'?'원본 기록 시각':'API 측정 시각';m.qc=m.s==='A'?'STATUS 열':'quality 필드';});
+function P(id){return PT.find(function(p){return p.id===id;});}
+function E(id){return EQ.find(function(e){return e.id===id;});}
+function copy(x){return JSON.parse(JSON.stringify(x));}
+/* ---------- 수집 엔진: 화면과 검증 화면이 같은 코드를 쓴다 ---------- */
+function noise(s,t){var h=2166136261,x=s+t;for(var i=0;i<x.length;i++){h^=x.charCodeAt(i);h=Math.imul(h,16777619);}return ((h>>>0)%1000)/500-1;}
+function Engine(t0){this.t=t0;this.map=copy(MAP0);this.store={};this.log=[];this.alarms=[];this.lvl=0;this.who='시스템';this.unmapped=0;this.rejected=0;
+ this.src={A:this.mk('A','기존 모니터링 DB','읽기 전용',5),B:this.mk('B','설비 HTTP API','HTTP JSON',10)};this.prev={};}
+Engine.prototype.mk=function(id,nm,ty,c){return {id:id,nm:nm,ty:ty,cy:c,link:true,out:[],cursor:this.t,seen:0,n:0,dup:0,late:0,retry:0,k:0,next:0,recover:false};};
+Engine.prototype.note=function(kind,src,eq,txt,st,who){this.log.unshift({t:this.t,kind:kind,src:src,eq:eq,txt:txt,st:st||'기록',who:who||'시스템'});};
+Engine.prototype.produce=function(s){var t=this.t,self=this;var rows=this.map.filter(function(m){return m.s===s.id;}).map(function(m){
+  var v=m.b+m.m*(.7*Math.sin(t/170+m.b)+.3*noise(m.f,t));if(m.f==='WL-003')v+=self.lvl;
+  return {f:m.f,raw:m.b<100&&m.b%1?Math.round(v*10)/10:Math.round(v),ts:t,q:m.bad?'BAD':'GOOD'};});
+ s.out.push({ts:t,rows:rows});if(s.out.length>500)s.out.shift();};
+Engine.prototype.fetch=function(s,since){if(!s.link)throw new Error(s.id+' 연결 실패');return s.out.filter(function(b){return b.ts>since;});};
+Engine.prototype.collect=function(s){if(this.t<s.next)return;
+ try{var since=s.recover?s.cursor-2*s.cy:s.cursor,got=this.fetch(s,since),self=this,d0=s.dup,l0=s.late;
+  got.forEach(function(b){b.rows.forEach(function(r){self.ingest(s,r);});if(b.ts>s.cursor)s.cursor=b.ts;});
+  if(s.recover){this.note('원본 연결','원본 '+s.id,'-','복구 완료: 지난 값 '+(s.late-l0)+'건 채움, 중복 '+(s.dup-d0)+'건 제외','복구',this.who);s.recover=false;}
+  s.k=0;s.next=0;s.seen=this.t;
+ }catch(e){s.retry++;s.recover=true;s.next=this.t+Math.min(s.cy*Math.pow(2,s.k++),60);}};
+Engine.prototype.ingest=function(s,r){var m=this.map.find(function(x){return x.f===r.f&&x.s===s.id;});if(!m||!m.pt){this.unmapped++;return;}
+ var a=this.store[m.pt]||(this.store[m.pt]=[]);if(typeof r.raw!=='number'||!isFinite(r.raw)){this.rejected++;return;}
+ var i=a.length;while(i>0&&a[i-1].ts>r.ts)i--;if(i>0&&a[i-1].ts===r.ts){s.dup++;return;}
+ var late=this.t-r.ts>1.5*s.cy;if(late)s.late++;s.n++;
+ a.splice(i,0,{ts:r.ts,rx:this.t,v:r.q==='BAD'?null:r.raw*m.k,q:r.q,late:late,s:s.id});if(a.length>520)a.shift();};
+Engine.prototype.point=function(id){var a=this.store[id],m=this.map.find(function(x){return x.pt===id;});if(!a||!a.length||!m)return {st:'none',v:null,last:null};
+ var l=a[a.length-1],age=this.t-l.ts,c=this.src[m.s].cy,p=P(id),st;
+ if(age>3*c)st='none';else if(l.q==='BAD')st='err';else if(age>1.5*c)st='delay';else st=l.v>=p.a?'alarm':l.v>=p.w?'warn':'ok';
+ return {st:st,v:st==='none'||st==='err'?null:l.v,last:l,src:m.s,bad:m.bad};};
+Engine.prototype.equip=function(id){var self=this,w='ok';PT.forEach(function(p){if(p.eq===id){var s=self.point(p.id).st;if(RANK[s]>RANK[w])w=s;}});return w;};
+Engine.prototype.srcState=function(s){var age=this.t-s.cursor;return age>3*s.cy?'none':age>1.5*s.cy?'delay':'ok';};
+Engine.prototype.raise=function(key,st,src,eq,txt){if(this.alarms.some(function(a){return a.key===key;}))return;this.alarms.unshift({key:key,t:this.t,st:st,src:src,eq:eq,txt:txt,ack:null});this.note('경보','원본 '+src,eq,txt,'발생');};
+Engine.prototype.clear=function(key){var i=this.alarms.findIndex(function(a){return a.key===key;});if(i<0)return;var a=this.alarms.splice(i,1)[0];this.note('경보','원본 '+a.src,a.eq,a.txt,'해제');};
+Engine.prototype.watch=function(){var self=this;['A','B'].forEach(function(k){var s=self.src[k],st=self.srcState(s);if(st==='none')self.raise('src'+k,'none',k,s.nm,'원본 '+k+' 미수신: 마지막 수신 '+hms(s.cursor));else if(st==='ok')self.clear('src'+k);});
+ PT.forEach(function(p){var r=self.point(p.id),e=E(p.eq);['alarm','warn','err'].forEach(function(l){var key=p.id+l;
+  if(r.st===l){var t=l==='err'?p.nm+' '+(r.bad||'품질코드 이상'):p.nm+' '+fmt(r.v,p)+' ('+(l==='alarm'?'경보':'주의')+' 기준 '+(l==='alarm'?p.a:p.w)+p.u+')';self.raise(key,l,r.src,e.nm,t);}
+  else if(r.st!=='none'&&r.st!=='delay')self.clear(key);});});};
+Engine.prototype.step=function(n){for(var i=0;i<n;i++){this.t++;for(var k in this.src){var s=this.src[k];if(this.t%s.cy===0)this.produce(s);if(this.t%s.cy===0||(s.next&&this.t>=s.next))this.collect(s);}this.watch();}};
+Engine.prototype.cut=function(k,who){this.src[k].link=false;this.who=who||'시스템';this.note('원본 연결','원본 '+k,'-','연결 끊김 감지, 자동 재시도 시작','단절',who);};
+Engine.prototype.restore=function(k,who){var s=this.src[k];s.link=true;this.who=who||'시스템';if(s.recover){s.next=this.t;this.collect(s);this.watch();}};
+function conflicts(map){var c={};map.forEach(function(m){if(m.pt)c[m.pt]=(c[m.pt]||0)+1;});return Object.keys(c).filter(function(k){return c[k]>1;});}
+/* ---------- 표시 도우미 ---------- */
+function two(n){return (n<10?'0':'')+n;}
+function hms(t){t=((t%86400)+86400)%86400;return two(Math.floor(t/3600))+':'+two(Math.floor(t/60)%60)+':'+two(t%60);}
+function num(v,d){return v.toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d});}
+function fmt(v,p){return num(v,p.d)+p.u;}
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+var cache={};
+function put(id,h){var el=$(id);if(!el||(cache[id]===h&&el.innerHTML))return;var f=document.activeElement,k=f&&el.contains(f)?f.getAttribute('data-k'):null;cache[id]=h;el.innerHTML=h;if(k){var n=el.querySelector('[data-k="'+k+'"]');if(n)n.focus({preventScroll:true});}}
+function toast(t){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(function(){$('toast').classList.remove('on');},3200);}
+/* ---------- 앱 상태 ---------- */
+var T0=14*3600,eng=new Engine(T0-1800),page='live',sel='pm2',selPt='pm2.cur',spd=6,flt='전체',role='관리자',draft=null,mapSel='pump2.current',ver=[],vlog='',busy=false,hold=false;
+eng.step(620);eng.cut('B','시스템');eng.step(230);eng.restore('B','시스템');eng.step(250);eng.lvl=52;eng.step(110);eng.lvl=0;eng.step(590);
+var can=function(a){return a==='map'?role==='관리자':role!=='열람자';};
+var NAV=[['live','통합 관제','관제','M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'],['map','원본·항목 매핑','매핑','M3 6h6v4H3zM15 14h6v4h-6zM9 8h3v8h3'],['hist','경보·운영 이력','이력','M5 4h14v16H5zM8 9h8M8 13h8M8 17h5'],['test','통합 검증','검증','M4 12l5 5L20 6']];
+function nav(){put('nav',NAV.map(function(n){return '<button data-act="go" data-v="'+n[0]+'" data-k="n'+n[0]+'"'+(page===n[0]?' aria-current="page"':'')+' aria-label="'+n[1]+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="'+n[3]+'"/></svg><span>'+(innerWidth<=640?n[2]:n[1])+'</span></button>';}).join(''));}
+function hd(t,d,r){return '<div class="hd"><div><h1>'+t+'</h1><p class="desc">'+d+'</p></div>'+(r||'')+'</div>';}
+function shell(){cache={};var h='';
+ if(page==='live')h=hd('시설 통합 관제','설비 12대의 상태와 수집 상황을 한 화면에서 봅니다. 값이 들어오지 않으면 숫자 대신 미수신으로 표시합니다.')+'<div class="srcs"><section class="card src" id="srcA"></section><section class="card src" id="srcB"></section></div><div class="sum" id="sum"></div><div class="work"><section class="card"><div class="pt"><h2>지하 1층 평면도</h2><span>설비를 누르면 오른쪽에 값이 열립니다</span></div><div class="plan"><svg viewBox="0 0 760 400" id="plan" role="group" aria-label="지하상가 평면도"></svg></div></section><section class="card" id="det"></section></div><section class="card al" id="al"></section>';
+ if(page==='map')h=hd('원본 데이터 매핑','원본마다 다른 항목명과 단위를 표준 설비 포인트에 연결합니다.','<button class="btn p" id="save" data-act="save" data-k="save">변경사항 저장</button>')+'<div class="mapg"><section class="card sc" id="mt"></section><section class="card det" id="md"></section></div>';
+ if(page==='hist')h=hd('경보 및 운영 이력','경보 발생부터 해제까지, 원본 단절과 복구, 매핑 변경을 시간순으로 봅니다.','<button class="btn" data-act="csv" data-k="csv">CSV 내보내기</button>')+'<div class="flt" id="fl"></div><section class="card sc" id="ht"></section>';
+ if(page==='test')h=hd('통합 수집 검증','관제 화면과 같은 수집 코드를 별도로 띄워 8개 시나리오를 실제로 돌립니다.','<button class="btn p" id="run" data-act="run" data-k="run">전체 실행</button>')+'<div class="card vs" id="vs"></div><section class="card" id="vl"></section><div class="log n" id="vg" tabindex="0" aria-label="실행 기록"></div>';
+ $('main').innerHTML=h;nav();draw();}
+function draw(){put('clk',hms(eng.t));var a=eng.srcState(eng.src.A),b=eng.srcState(eng.src.B);put('sys',a==='ok'&&b==='ok'?badge('ok','원본 2종 수집 중'):badge(a==='ok'?b:a,'원본 '+(a==='ok'?'B':'A')+' 확인 필요'));
+ document.querySelectorAll('[data-act=spd]').forEach(function(x){x.setAttribute('aria-pressed',+x.dataset.v===spd);});
+ if(page==='live')live();if(page==='map')mapv();if(page==='hist')hist();if(page==='test')testv();}
+/* ---------- 화면 1 ---------- */
+function live(){['A','B'].forEach(function(k){var s=eng.src[k],st=eng.srcState(s);
+  put('src'+k,'<div><h2>원본 '+k+'. '+s.nm+' '+badge(st,st==='ok'?'연결 정상':st==='delay'?'연결 지연':'연결 끊김')+'</h2><div class="kv" style="margin-top:8px"><span>방식<b>'+s.ty+' · '+s.cy+'초</b></span><span>마지막 수신<b class="n">'+hms(s.cursor)+'</b></span><span>누적 수집<b class="n">'+num(s.n,0)+'건</b></span><span>재시도<b class="n">'+s.retry+'회</b></span><span>늦은 값 · 중복 제외<b class="n">'+s.late+' · '+s.dup+'건</b></span></div></div><button class="btn '+(s.link?'d':'p')+'" data-act="link" data-v="'+k+'" data-k="l'+k+'"'+(can()?'':' disabled')+'>'+(s.link?'연결 끊기':'복구')+'</button>');});
+ var c={};Object.keys(ST).forEach(function(k){c[k]=0;});EQ.forEach(function(e){c[eng.equip(e.id)]++;});
+ put('sum',Object.keys(ST).map(function(k){return '<div>'+badge(k)+'<b class="n">'+c[k]+'</b></div>';}).join(''));
+ plan();detail();
+ put('al','<div class="pt"><h2>발생 중인 경보 <span class="n">'+eng.alarms.length+'</span></h2><button class="btn" data-act="lvl" data-k="lvl"'+(can()?'':' disabled')+'>'+(eng.lvl?'집수정 수위 되돌리기':'집수정 수위 올려 보기')+'</button></div>'+(eng.alarms.length?'<div class="sc"><table class="t"><thead><tr><th>발생 시각</th><th>상태</th><th>설비</th><th>내용</th><th>처리</th></tr></thead><tbody>'+eng.alarms.map(function(a){return '<tr class="'+(a.ack?'done':'')+'"><td class="n">'+hms(a.t)+'</td><td>'+badge(a.st)+'</td><td style="white-space:nowrap">'+a.eq+'</td><td>'+esc(a.txt)+'</td><td>'+(a.ack?'<span style="white-space:nowrap">'+a.ack+' 확인</span>':'<button class="btn" data-act="ack" data-v="'+a.key+'" data-k="a'+a.key+'"'+(can()?'':' disabled')+'>확인 처리</button>')+'</td></tr>';}).join('')+'</tbody></table></div>':'<p class="empty">현재 발생 중인 경보가 없습니다.</p>'));}
+var ROOM=[['기계실',14,14,240,150,'#E9EBE6'],['전기실',262,14,130,150,'#E3E6E1'],['공조실',400,14,232,150,'#E9EBE6'],['집수정',640,14,106,246,'#DDEBE8'],['중앙 통로',14,172,618,88,'#F6EEDD'],['상가 A동',14,268,302,118,'#FBF8EE'],['상가 B동',324,268,422,118,'#FBF8EE']];
+function plan(){var h='<rect width="760" height="400" fill="#F4F3ED"/>'+ROOM.map(function(r){return '<rect x="'+r[1]+'" y="'+r[2]+'" width="'+r[3]+'" height="'+r[4]+'" fill="'+r[5]+'" stroke="#AEB5AC" stroke-width="3"/><text x="'+(r[1]+10)+'" y="'+(r[2]+20)+'" font-size="12.5" font-weight="600" fill="#5C655D">'+r[0]+'</text>';}).join('');
+ h+='<g fill="#F4F3ED"><rect x="110" y="161" width="34" height="14"/><rect x="310" y="161" width="34" height="14"/><rect x="500" y="161" width="34" height="14"/><rect x="150" y="257" width="60" height="14"/><rect x="450" y="257" width="60" height="14"/><rect x="629" y="196" width="14" height="34"/></g><g stroke="#D5D3C4" stroke-width="1.5"><path d="M90 268v44M240 268v44M400 268v44M560 268v44M650 268v44"/></g>';
+ h+=EQ.map(function(e){var s=eng.equip(e.id),p=PT.find(function(p){return p.eq===e.id;}),r=eng.point(p.id),on=e.id===sel;
+  var t=r.v===null?ST[r.st]:fmt(r.v,p);
+  return '<g class="mk" tabindex="0" role="button" data-act="eq" data-v="'+e.id+'" data-k="e'+e.id+'" aria-label="'+e.nm+' '+ST[s]+' '+t+'" transform="translate('+e.x+','+e.y+')"><rect x="-44" y="-26" width="88" height="66" fill="transparent"/><circle class="ring" r="18" fill="none" stroke="'+(on?'#C4622D':'transparent')+'" stroke-width="3"/><circle r="14" fill="#fff" stroke="'+COL[s]+'" stroke-width="2"/><text y="4.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#252A27">'+e.g+'</text><g transform="translate(13,-12)"><circle r="8" fill="#fff"/>'+shape(s)+'</g><text y="30" text-anchor="middle" font-size="12" font-weight="'+(on?700:500)+'" fill="#252A27">'+e.nm+'</text></g>';}).join('');
+ put('plan',h);}
+function detail(){var e=E(sel),ps=PT.filter(function(p){return p.eq===sel;});if(!ps.some(function(p){return p.id===selPt;}))selPt=ps[0].id;var p=P(selPt),r=eng.point(selPt),st=eng.equip(sel);
+ var lastGood=(eng.store[selPt]||[]).filter(function(x){return x.v!==null;}).pop();
+ var h='<div class="pt"><h2>'+e.nm+' <span style="font-weight:400">'+e.sp+' · 원본 '+(r.src||'-')+'</span></h2>'+badge(st)+'</div><div class="det"><div class="big n">'+(r.v===null?ST[r.st]:num(r.v,p.d)+'<small>'+p.u+'</small>')+'</div><p class="last">'+(r.st==='err'?r.bad+' · 값을 표시하지 않습니다':r.last?(r.v===null||r.st==='delay'?'마지막 수신값 '+(lastGood?fmt(lastGood.v,p):'-')+' · ':p.nm+' · 측정 ')+'<span class="n">'+hms(r.last.ts)+'</span>':'연결된 원본 항목이 없습니다')+'</p>';
+ h+='<table class="pts"><tbody>'+ps.map(function(q){var x=eng.point(q.id);return '<tr><td><button data-act="pt" data-v="'+q.id+'" data-k="p'+q.id+'" aria-pressed="'+(q.id===selPt)+'"><span>'+q.nm+'</span><b class="n">'+(x.v===null?'-':fmt(x.v,q))+'</b>'+badge(x.st)+'</button></td></tr>';}).join('')+'</tbody></table>'+chart(p,r)+'<div class="lg"><span><svg width="22" height="8"><path d="M0 4H22" stroke="#456650" stroke-width="2"/></svg>제때 받은 값</span><span><svg width="12" height="12"><circle cx="6" cy="6" r="4" fill="#fff" stroke="#C4622D" stroke-width="1.6" stroke-dasharray="2 1.4"/></svg>늦게 도착한 값</span><span><svg width="16" height="12"><rect width="16" height="12" fill="#E3E4DF"/></svg>미수신 구간</span></div></div>';put('det',h);}
+function chart(p,r){var W=540,H=190,L=46,B=22,t1=eng.t,t0=t1-1800,a=(eng.store[p.id]||[]).filter(function(x){return x.ts>=t0&&x.v!==null;});
+ if(!a.length)return '<p class="empty">최근 30분 동안 표시할 값이 없습니다.</p>';
+ var cy=eng.src[a[a.length-1].s].cy,lo=Infinity,hi=-Infinity;a.forEach(function(x){lo=Math.min(lo,x.v);hi=Math.max(hi,x.v);});var pad=(hi-lo)*.25||1;lo-=pad;hi+=pad;
+ var X=function(t){return L+(t-t0)/1800*(W-L-6);},Y=function(v){return 8+(hi-v)/(hi-lo)*(H-B-8);},f=function(n){return n.toFixed(1);};
+ var h='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block;margin:6px 0" role="img" aria-label="'+p.nm+' 최근 30분 추이">';
+ for(var i=0;i<4;i++){var v=lo+(hi-lo)*(i+.5)/4;h+='<path d="M'+L+' '+f(Y(v))+'H'+(W-6)+'" stroke="#E7E9E2"/><text x="'+(L-6)+'" y="'+f(Y(v)+4)+'" text-anchor="end" font-size="12" fill="#5C655D" class="n">'+num(v,p.d)+'</text>';}
+ for(i=0;i<=3;i++){var tt=t0+i*600;h+='<text x="'+f(Math.min(W-24,X(tt)+(i?0:14)))+'" y="'+(H-5)+'" text-anchor="middle" font-size="12" fill="#5C655D" class="n">'+hms(tt).slice(0,5)+'</text>';}
+ var seg=[],segs=[],dots='',j=0;
+ a.forEach(function(x,i){var pr=a[i-1];if(pr&&x.ts-pr.ts>1.6*cy){h+=gap(X(pr.ts),X(x.ts));segs.push(seg);seg=[];}if(x.late){if(seg.length){segs.push(seg);seg=[];}if(j++%4===0)dots+='<circle cx="'+f(X(x.ts))+'" cy="'+f(Y(x.v))+'" r="3.6" fill="#fff" stroke="#C4622D" stroke-width="1.6" stroke-dasharray="2 1.4"/>';}else seg.push(f(X(x.ts))+' '+f(Y(x.v)));});segs.push(seg);
+ var l=a[a.length-1];if(t1-l.ts>1.6*cy)h+=gap(X(l.ts),X(t1),t1-l.ts>90);
+ function gap(x1,x2,lab){return '<rect x="'+f(x1)+'" y="8" width="'+f(x2-x1)+'" height="'+(H-B-8)+'" fill="#E3E4DF"/>'+(lab?'<text x="'+f(Math.max(x1-6,60))+'" y="22" text-anchor="end" font-size="12" font-weight="600" fill="#5C6065">미수신</text>':'');}
+ segs.forEach(function(s){if(s.length>1)h+='<path d="M'+s.join('L')+'" fill="none" stroke="#456650" stroke-width="2" stroke-linejoin="round"/>';});
+ return h+dots+'<path d="M'+f(X(t1))+' 8V'+(H-B)+'" stroke="#252A27" stroke-dasharray="2 3"/></svg>';}
+/* ---------- 화면 2 ---------- */
+function mapv(){if(!draft)draft=copy(eng.map);var cf=conflicts(draft),dirty=JSON.stringify(draft)!==JSON.stringify(eng.map),ro=!can('map');
+ var b=$('save');b.disabled=ro||!dirty||cf.length>0||draft.some(function(m){return !(m.k>0);});
+ put('mt','<table class="t"><thead><tr><th>원본</th><th>원본 항목명</th><th>공간</th><th>설비</th><th>포인트</th><th>원본 단위</th><th>배율</th><th>표준 단위</th><th>상태</th></tr></thead><tbody>'+draft.map(function(m){var p=P(m.pt),e=p&&E(p.eq),bad=cf.indexOf(m.pt)>=0;return '<tr data-act="ms" data-v="'+m.f+'" class="'+(m.f===mapSel?'on':'')+'"><td>'+m.s+'</td><td><button class="n" data-k="m'+m.f+'" style="border:0;background:none;padding:0;min-height:40px;text-align:left">'+m.f+'</button></td><td>'+(e?e.sp:'-')+'</td><td style="white-space:nowrap">'+(e?e.nm:'-')+'</td><td style="white-space:nowrap">'+(p?p.nm:'-')+'</td><td class="n">'+m.ru+'</td><td class="n">'+m.k+'</td><td class="n">'+(p?p.u:'-')+'</td><td>'+(bad?badge('err','충돌'):p?badge('ok','연결됨'):badge('none','미연결'))+'</td></tr>';}).join('')+'</tbody></table>');
+ var m=draft.find(function(x){return x.f===mapSel;}),p=P(m.pt),s=eng.src[m.s],lb=s.out[s.out.length-1],row=lb&&lb.rows.find(function(r){return r.f===m.f;}),dis=ro?' disabled':'';
+ var key=mapSel+role;if($('md').dataset.key!==key){$('md').dataset.key=key;$('md').innerHTML='<h2 class="n">'+m.f+'</h2><p class="desc" style="margin-bottom:14px">원본 '+m.s+'. '+s.nm+'</p><div style="display:grid;gap:12px"><label class="fld">연결 대상 설비·포인트<select id="fp"'+dis+'><option value="">연결 안 함</option>'+EQ.map(function(e){return '<optgroup label="'+e.sp+' · '+e.nm+'">'+PT.filter(function(q){return q.eq===e.id;}).map(function(q){return '<option value="'+q.id+'"'+(q.id===m.pt?' selected':'')+'>'+e.nm+' · '+q.nm+' ('+q.u+')</option>';}).join('')+'</optgroup>';}).join('')+'</select></label><div class="two"><label class="fld">배율<input id="fk" class="n" type="number" step="any" min="0" value="'+m.k+'"'+dis+'></label><div class="fld">표준 단위<b class="n" id="fu" style="font-size:14px;color:var(--tx);line-height:44px"></b></div></div><div class="two"><div class="fld">측정 시각 기준<b style="font-size:14px;color:var(--tx);font-weight:500">'+m.tb+'</b></div><div class="fld">품질코드<b style="font-size:14px;color:var(--tx);font-weight:500">'+m.qc+'</b></div></div><div id="pv"></div></div>';}
+ put('fu',p?p.u:'-');var v=row&&row.raw*m.k;put('pv','<p style="font-weight:600;margin-bottom:6px">변환 결과 미리보기</p><div class="pv"><div><b class="n">'+(m.bad?'-':row?num(row.raw,row.raw%1?1:0):'-')+'</b><span>원본 '+m.ru+'</span></div><span class="n">× '+(m.k||'-')+' →</span><div><b class="n">'+(m.bad?'오류':p&&m.k>0&&row?num(v,p.d):'-')+'</b><span>'+(p?'표준 '+p.u:'연결 대상 없음')+'</span></div></div><div style="margin-top:12px">'+(ro?'<p class="msg i">매핑 변경은 관리자 역할에서 할 수 있습니다.</p>':cf.length?'<p class="msg e">'+E(P(cf[0]).eq).nm+' '+P(cf[0]).nm+'에 항목 2개가 연결되어 있습니다. 하나를 해제하면 저장할 수 있습니다.</p>':dirty?'<p class="msg i">저장하면 다음 수집부터 적용되고 지난 이력은 그대로 유지됩니다.</p>':'<p class="msg i">배율이나 연결 대상을 바꾸면 결과가 바로 바뀝니다.</p>')+'</div>');}
+/* ---------- 화면 3 ---------- */
+function rows(){return eng.log.filter(function(l){return flt==='전체'||l.kind===flt;});}
+function hist(){put('fl',['전체','경보','원본 연결','매핑 변경'].map(function(f){return '<button data-act="flt" data-v="'+f+'" data-k="f'+f+'" aria-pressed="'+(f===flt)+'">'+f+' <span class="n">'+eng.log.filter(function(l){return f==='전체'||l.kind===f;}).length+'</span></button>';}).join(''));
+ var r=rows();var m={발생:'alarm',단절:'none',복구:'ok',해제:'ok',확인:'ok',변경:'delay'};
+ put('ht',r.length?'<table class="t"><thead><tr><th>발생 시각</th><th>종류</th><th>원본</th><th>설비</th><th>이벤트 내용</th><th>처리 상태</th><th>처리자</th></tr></thead><tbody>'+r.slice(0,80).map(function(l){return '<tr><td class="n">'+hms(l.t)+'</td><td style="white-space:nowrap">'+l.kind+'</td><td style="white-space:nowrap">'+l.src+'</td><td style="white-space:nowrap">'+l.eq+'</td><td>'+esc(l.txt)+'</td><td>'+badge(m[l.st]||'ok',l.st)+'</td><td style="white-space:nowrap">'+l.who+'</td></tr>';}).join('')+'</tbody></table>':'<p class="empty">조건에 해당하는 운영 이력이 없습니다.</p>');}
+/* ---------- 화면 4: 새 엔진으로 실제 실행 ---------- */
+var CASE=[
+ ['A 수집','5초 주기로 60초 동안 받은 건수',function(){var e=new Engine(0);e.step(60);var n=e.src.A.n;return [n===12*7&&e.src.A.retry===0,'12회 수집, '+n+'건 저장, 재시도 0회'];}],
+ ['B 수집','10초 주기로 60초 동안 받은 건수',function(){var e=new Engine(0);e.step(60);var n=e.src.B.n;return [n===6*8&&e.src.B.retry===0,'6회 수집, '+n+'건 저장, 재시도 0회'];}],
+ ['단위 변환','원본 값과 배율이 표준 단위로 맞는지',function(){var e=new Engine(0);e.step(10);var r=e.src.A.out[1].rows.find(function(x){return x.f==='WL-003';}).raw,v=e.point('pit.lvl').v;return [Math.abs(v-r/100)<1e-9,r+'cm → '+v.toFixed(2)+'m'];}],
+ ['B 단절 시 A 지속','B를 끊고 120초 동안 A 수집 확인',function(){var e=new Engine(0);e.step(60);var a=e.src.A.n,b=e.src.B.n;e.cut('B');e.step(120);var da=e.src.A.n-a,db=e.src.B.n-b;return [da===24*7&&db===0&&e.src.B.retry>0,'A '+da+'건 계속 수집, B '+db+'건, B 재시도 '+e.src.B.retry+'회'];}],
+ ['미수신 표시','끊긴 값이 0이나 정상으로 보이지 않는지',function(){var e=new Engine(0);e.step(60);e.cut('B');e.step(18);var s1=e.point('pm2.cur').st;e.step(22);var r=e.point('pm2.cur');return [s1==='delay'&&r.st==='none'&&r.v===null,'18초 후 '+ST[s1]+', 40초 후 '+ST[r.st]+', 표시 값 없음'];}],
+ ['복구 후 과거 값 채움','단절 구간이 빠짐없이 채워지는지',function(){var e=new Engine(0);e.step(60);e.cut('B');e.step(120);e.restore('B');e.step(10);var a=e.store['pm2.cur'],miss=0;for(var i=1;i<a.length;i++)if(a[i].ts-a[i-1].ts!==10)miss++;var l=a.filter(function(x){return x.late;}).length;return [miss===0&&l>0&&e.point('pm2.cur').st==='ok','늦은 값 '+l+'개 채움, 빈 구간 '+miss+'곳'];}],
+ ['중복 제거','복구 때 겹쳐 받은 값이 한 번만 저장되는지',function(){var e=new Engine(0);e.step(60);e.cut('B');e.step(60);e.restore('B');e.step(10);var a=e.store['pm2.cur'],u=new Set(a.map(function(x){return x.ts;})).size;return [u===a.length&&e.src.B.dup>0,'중복 '+e.src.B.dup+'건 제외, 저장 '+a.length+'개 모두 고유'];}],
+ ['포인트 충돌 차단','한 포인트에 두 항목을 연결했을 때',function(){var m=copy(MAP0);var c0=conflicts(m).length;m.find(function(x){return x.f==='TMP_09';}).pt='ch1.out';var c=conflicts(m);return [c0===0&&c.length===1,'충돌 '+c.length+'건 감지, 저장 차단'];}]];
+function testv(){var ok=ver.filter(function(v){return v&&v.ok;}).length,ng=ver.filter(function(v){return v&&!v.ok;}).length;$('run').disabled=busy;$('run').textContent=busy?'검증 중':ver.length?'다시 실행':'전체 실행';
+ put('vs',[['전체',CASE.length],['통과',ok],['실패',ng],['대기',CASE.length-ok-ng]].map(function(x){return '<div><span style="color:var(--mu)">'+x[0]+'</span><b class="n">'+x[1]+'</b></div>';}).join(''));
+ put('vl',CASE.map(function(c,i){var v=ver[i];return '<div class="vr"><b class="n">'+(i+1)+'</b><b>'+c[0]+'</b><em>'+(v?v.m:c[1])+'</em><span class="n ms" style="font-size:12px;color:var(--mu)">'+(v?v.ms+'ms':'')+'</span><span>'+(v?badge(v.ok?'ok':'alarm',v.ok?'통과':'실패'):badge(busy&&i===ver.length?'delay':'none',busy&&i===ver.length?'검증 중':'대기'))+'</span></div>';}).join(''));
+ put('vg',vlog||'전체 실행을 누르면 시나리오별 결과가 기록됩니다.');}
+function run(){busy=true;ver=[];vlog='';testv();var i=0;(function nx(){if(i>=CASE.length){busy=false;var bad=ver.some(function(v){return !v.ok;});vlog+='\n'+(bad?'일부 검증 항목에서 문제가 발견되었습니다.':'전체 검증이 완료되었습니다.');if(page==='test')testv();return;}
+ setTimeout(function(){var s=performance.now(),r;try{r=CASE[i][2]();}catch(e){r=[false,e.message];}ver.push({ok:r[0],m:r[1],ms:(performance.now()-s).toFixed(1)});vlog+=(i?'\n':'')+two(i+1)+'  '+(r[0]?'통과':'실패')+'  '+CASE[i][0]+'  '+r[1];i++;if(page==='test')testv();nx();},320);})();}
+/* ---------- 동작 ---------- */
+var ACT={go:function(v){page=v;draft=null;shell();scrollTo(0,0);},spd:function(v){spd=+v;},eq:function(v){sel=v;},pt:function(v){selPt=v;},
+ link:function(v){var s=eng.src[v];if(s.link){eng.cut(v,role);toast('원본 '+v+' 연결을 끊었습니다. 원본 '+(v==='A'?'B':'A')+'는 계속 수집합니다.');}else{var l=s.late,d=s.dup;eng.restore(v,role);toast('원본 '+v+' 복구: 지난 값 '+(s.late-l)+'건을 채우고 중복 '+(s.dup-d)+'건을 제외했습니다.');}},
+ lvl:function(){eng.lvl=eng.lvl?0:52;toast(eng.lvl?'집수정 수위를 올렸습니다. 다음 수집에서 경보가 발생합니다.':'집수정 수위를 되돌렸습니다.');},
+ ack:function(v){var a=eng.alarms.find(function(x){return x.key===v;});if(a){a.ack=role;eng.note('경보','원본 '+a.src,a.eq,a.txt,'확인',role);}},
+ ms:function(v){mapSel=v;},flt:function(v){flt=v;},run:run,
+ save:function(){if(conflicts(draft).length)return;draft.forEach(function(m){var o=eng.map.find(function(x){return x.f===m.f;});if(o.k!==m.k||o.pt!==m.pt){var p=P(m.pt);eng.note('매핑 변경','원본 '+m.s,p?E(p.eq).nm:'-',m.f+(o.k!==m.k?' 배율 '+o.k+' → '+m.k:'')+(o.pt!==m.pt?' 연결 대상 '+(p?E(p.eq).nm+' '+p.nm:'해제'):''),'변경',role);}});eng.map=copy(draft);toast('저장했습니다. 다음 수집부터 적용됩니다.');},
+ csv:function(){var t='\ufeff발생 시각,종류,원본,설비,이벤트 내용,처리 상태,처리자\n'+rows().map(function(l){return [hms(l.t),l.kind,l.src,l.eq,'"'+l.txt.replace(/"/g,'""')+'"',l.st,l.who].join(',');}).join('\n');var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='operation-log.csv';a.click();toast(rows().length+'건을 CSV로 내보냈습니다.');}};
+document.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b||b.disabled)return;hold=false;ACT[b.dataset.act](b.dataset.v);if(b.dataset.act!=='go')draw();});
+document.addEventListener('keydown',function(e){var b=e.target.closest&&e.target.closest('.mk');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sel=b.dataset.v;draw();}});
+document.addEventListener('pointerdown',function(){hold=true;});['pointerup','pointercancel'].forEach(function(n){document.addEventListener(n,function(){setTimeout(function(){hold=false;},60);});});
+document.addEventListener('input',function(e){var i=e.target.id,m=draft&&draft.find(function(x){return x.f===mapSel;});if(i==='role'){role=e.target.value;draft=null;draw();}if(!m)return;if(i==='fk')m.k=parseFloat(e.target.value);if(i==='fp')m.pt=e.target.value;if(/^f[kp]$/.test(i))draw();});
+addEventListener('resize',nav);
+setInterval(function(){eng.step(spd);if(!hold)draw();},1000);
+shell();
+</script>
+</body>
+</html>
