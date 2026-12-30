@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>달림클럽 — 기수제 그룹 운동 클래스 신청·결제·출석·재등록</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--f:#183B32;--l:#C6F36A;--iv:#F5F4ED;--ink:#26332D;--mu:#56635C;--bd:#E3E8E1;--g:#216B45;--gb:#E7F3EA;--a:#855000;--ab:#FFF1D6;--r:#A52D2D;--rb:#FCE9E7;--b:#285B91;--bb:#E9F1FA;--gr:#58645E;--grb:#EDF0ED}
+*{box-sizing:border-box}body{margin:0;background:#E9ECE7;color:var(--ink);font:14px/1.55 'Noto Sans KR',sans-serif;word-break:keep-all}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}.n{font-family:'Inter','Noto Sans KR',sans-serif}
+.gb{height:64px;background:var(--f);color:#fff;display:flex;align-items:center;gap:14px;padding:0 28px}.gb b{font:800 19px 'Inter',sans-serif;letter-spacing:.5px}.gb .sp{flex:1}
+.sync{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600}.sync i{width:9px;height:9px;border-radius:50%;background:var(--l)}
+.gb button{height:40px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;font-weight:600}
+.vt{display:none;gap:6px}.vt button.on{background:var(--l);color:var(--f);border-color:var(--l)}
+.wrap{display:flex;gap:28px;justify-content:center;align-items:flex-start;padding:22px 28px 40px;max-width:1440px;margin:0 auto}
+.phone{width:390px;height:830px;flex:none;border:10px solid var(--f);border-radius:36px;background:var(--iv);overflow:hidden;display:flex;flex-direction:column;position:relative;box-shadow:0 14px 40px rgba(24,59,50,.18)}
+.ph{height:56px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:#fff;border-bottom:1px solid var(--bd)}.ph b{font:800 16px 'Inter',sans-serif;color:var(--f)}
+.pb{flex:1;overflow-y:auto}.pad{padding:14px 18px 20px}
+.nav{height:64px;flex:none;display:flex;background:#fff;border-top:1px solid var(--bd)}.nav button{flex:1;border:0;background:none;font-weight:600;color:var(--mu);font-size:12.5px;display:grid;place-items:center;gap:0;padding:8px 0}.nav button.on{color:var(--f)}.nav button.on span{border-bottom:3px solid var(--l)}
+.hero{background:var(--f);color:#fff;padding:20px 20px 18px;position:relative;overflow:hidden}.hero h1{margin:6px 0 4px;font-size:24px;font-weight:800;line-height:1.3}.hero p{margin:0;font-size:13px;color:#d6e2da}.hero small{font:700 12px 'Inter',sans-serif;letter-spacing:1.2px;color:var(--l)}
+.hero svg{position:absolute;right:8px;bottom:0;opacity:.95}
+.seg{display:flex;background:#fff;border:1px solid var(--bd);border-radius:12px;padding:4px;margin-bottom:10px}.seg button{flex:1;height:40px;border:0;border-radius:9px;background:none;font-weight:700}.seg button.on{background:var(--f);color:#fff}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}.chips button{flex:none;height:36px;padding:0 13px;border-radius:18px;border:1px solid #9db3a6;background:#fff;font-weight:600;font-size:13px}.chips button.on{background:var(--f);color:#fff;border-color:var(--f)}
+.card{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:16px;margin-top:12px;box-shadow:0 3px 12px rgba(24,59,50,.04);display:block;width:100%;text-align:left}
+.card h3{margin:8px 0 4px;font-size:17px}.meta{font-size:13px;color:var(--mu);line-height:1.7}
+.bdg{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:6px;font-size:12px;font-weight:600;white-space:nowrap}
+.bdg.g{background:var(--gb);color:var(--g)}.bdg.a{background:var(--ab);color:var(--a)}.bdg.r{background:var(--rb);color:var(--r)}.bdg.b{background:var(--bb);color:var(--b)}.bdg.gr{background:var(--grb);color:var(--gr)}
+.meter{height:6px;background:#E6EAE4;border-radius:4px;margin:10px 0 6px;overflow:hidden}.meter i{display:block;height:100%;background:var(--g);border-radius:4px}.meter.a i{background:var(--a)}.meter.r i{background:var(--r)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.price{font:700 17px 'Inter','Noto Sans KR',sans-serif}
+.btn{height:52px;border:0;border-radius:10px;background:var(--f);color:#fff;font-weight:700;width:100%;padding:0 18px}.btn.l{background:var(--l);color:var(--f)}.btn.s{background:#fff;border:1px solid var(--g);color:var(--g)}.btn.d{background:var(--rb);color:var(--r)}.btn:disabled{background:#DDE2DC;color:#5d6a63;cursor:not-allowed}
+.btn.sm{height:40px;width:auto;padding:0 14px;font-size:13px}
+.back{border:0;background:none;font-weight:700;height:48px;padding:0 4px;color:var(--f)}
+.tl{border-left:2px solid var(--bd);margin:8px 0 0 6px;padding-left:14px}.tl div{position:relative;padding:5px 0;font-size:13px}.tl div:before{content:'';position:absolute;left:-20px;top:11px;width:10px;height:10px;border-radius:50%;background:var(--l);border:2px solid var(--f)}
+.stamps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.st{border:1.5px dashed #b7c3ba;border-radius:12px;height:64px;display:grid;place-items:center;text-align:center;font-size:12px;font-weight:600;color:var(--mu);line-height:1.3}
+.st.o{background:var(--gb);border:1.5px solid var(--g);color:var(--g)}.st.x{background:var(--rb);border:1.5px solid var(--r);color:var(--r)}.st.c{background:var(--grb);border:1.5px solid var(--gr);color:var(--gr)}.st b{display:block;font-size:17px}
+.talk{background:#FAE64D;border-radius:4px 14px 14px 14px;padding:12px 14px;font-size:13px;color:#2b2a14;margin:12px 0;line-height:1.6}
+.opt{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px;border:1px solid var(--bd);border-radius:10px;background:#fff;margin-top:8px;font-weight:600}.opt input{width:20px;height:20px;accent-color:var(--f)}
+.toast{position:absolute;left:14px;right:14px;bottom:76px;background:var(--ink);color:#fff;border-radius:12px;padding:12px 14px;font-size:13px;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;z-index:5}.toast.on{opacity:1;transform:none}
+.adm{flex:1;min-width:0;max-width:900px;background:var(--iv);border:1px solid #d5dcd4;border-radius:16px;padding:22px 24px 26px}
+.adm h1{margin:0;font-size:22px}.sub{color:var(--mu);font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0 4px}.kpi{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:14px}.kpi b{display:block;font:700 26px/1.25 'Inter','Noto Sans KR',sans-serif}.kpi span{font-size:12.5px;color:var(--mu)}
+.kpi.flash,tr.flash td{animation:fl 1.4s}@keyframes fl{0%{background:var(--l)}100%{background:#fff}}
+.tabs{display:flex;gap:4px;margin:16px 0 12px;border-bottom:1px solid #d5dcd4}.tabs button{height:44px;padding:0 16px;border:0;background:none;font-weight:700;color:var(--mu);border-bottom:3px solid transparent}.tabs button.on{color:var(--f);border-color:var(--f)}
+.panel{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:16px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}th{background:#F3F5F1;height:42px;padding:0 12px;text-align:left;font-size:12.5px;white-space:nowrap}td{height:54px;padding:4px 12px;border-top:1px solid #E8EBE6;white-space:nowrap}td.num,th.num{text-align:right;font-family:'Inter','Noto Sans KR',sans-serif}
+tr.me td{background:#F6FBEA}tr.req td{background:#FFF8E8}
+.tg{display:inline-flex;border:1px solid var(--bd);border-radius:8px;overflow:hidden}.tg button{height:36px;min-width:62px;border:0;border-left:1px solid var(--bd);background:#fff;font-size:12.5px;font-weight:600;color:var(--mu)}.tg button:first-child{border-left:0}
+.tg button.on.o{background:var(--g);color:#fff}.tg button.on.x{background:var(--r);color:#fff}.tg button.on.c{background:var(--gr);color:#fff}
+select{height:40px;border:1px solid #DCE3DC;border-radius:9px;padding:0 10px;background:#fff}
+select:focus,button:focus-visible,input:focus-visible{outline:3px solid rgba(33,107,69,.35);outline-offset:1px}
+@media(max-width:1180px){.wrap{flex-direction:column;align-items:center}.adm{max-width:100%;width:100%}}
+@media(max-width:767px){.vt{display:flex}.gb .hide{display:none}.gb{padding:0 12px}.wrap{padding:12px 8px}.wrap.va .phone,.wrap.vb .adm{display:none}.kpis{grid-template-columns:repeat(2,1fr)}.phone{width:100%;max-width:390px}}
+</style>
+</head>
+<body>
+<header class="gb"><b>DALLIM CLUB</b><span class="sync hide"><i></i>회원 화면 ↔ 관리자 화면 실시간 연동</span><span class="sp"></span><div class="vt"><button id="va" class="on">회원</button><button id="vb">관리자</button></div><button id="reset" class="hide">↺ 처음 상태로</button></header>
+<main class="wrap vb" id="wrap">
+<section class="phone"><div class="ph"><b>DALLIM CLUB</b><span class="bdg g">● 한지수 님</span></div><div class="pb" id="app"></div><nav class="nav"><button data-nav="list"><span>클래스</span></button><button data-nav="my"><span>내 클래스</span></button></nav><div class="toast" id="toast" role="status"></div></section>
+<section class="adm"><div class="row"><div><h1>운영 대시보드</h1><div class="sub">반·기수·회원·결제·출석을 한 화면에서 관리합니다.</div></div><span class="bdg g">● 관리자 1명 접속 중</span></div><div id="adm"></div></section>
+</main>
+<script>
+var SEED={cls:[
+{id:'run3',t:'4w',sp:'러닝',name:'러닝 입문 3기',day:'화·목',time:'07:00',slot:'오전',io:'야외',place:'새별 호수공원 북문',coach:'도윤 코치',cap:10,tk:8,price:160000,open:1,done:5,cur:'3주차'},
+{id:'cir5',t:'4w',sp:'서킷 트레이닝',name:'서킷 트레이닝 5기',day:'월·수',time:'19:30',slot:'저녁',io:'실내',place:'한빛 스튜디오 2층',coach:'하린 코치',cap:12,tk:12,price:160000,open:1,done:4,cur:'2주차'},
+{id:'pil2',t:'4w',sp:'필라테스',name:'매트 필라테스 2기',day:'수·금',time:'10:00',slot:'오전',io:'실내',place:'한빛 스튜디오 3층',coach:'서윤 코치',cap:6,tk:3,price:180000,open:1,done:0,cur:'1/13 개강'},
+{id:'trail',t:'1d',sp:'러닝',name:'원데이 트레일 러닝',day:'1/9 토',time:'10:00',slot:'오전',io:'야외',place:'솔마루 숲길 입구',coach:'도윤 코치',cap:8,tk:3,price:25000,open:1,done:0,cur:'1회'},
+{id:'str',t:'1d',sp:'필라테스',name:'원데이 러너 스트레칭',day:'1/10 일',time:'11:00',slot:'오전',io:'실내',place:'한빛 스튜디오 3층',coach:'서윤 코치',cap:10,tk:8,price:20000,open:1,done:0,cur:'1회'}],
+mem:[['한지수',''],['오민재',''],['류가은','o'],['서준호',''],['임다온',''],['최예린','c'],['문태윤',''],['강소이','']],
+att:['o','o','x','o','o','','',''],
+pay:[['P-1041','한지수','run3',160000,'결제 완료','카드'],['P-1042','오민재','run3',160000,'결제 완료','간편결제'],['P-1043','류가은','run3',160000,'결제 완료','카드'],['P-1057','배서진','cir5',160000,'환불 요청','카드',120000,'개인 일정 변경'],['P-1058','노하윤','pil2',180000,'결제 완료','간편결제'],['P-1060','서준호','trail',25000,'결제 완료','카드']],
+my:[{c:'run3',st:'수강 중'}]};
+var S,V={v:'list',tab:'4w',f:'전체',d:null,pm:'카드',ag:false,at:0,last:null,fl:{}};
+function init(){S=JSON.parse(JSON.stringify(SEED));V={v:'list',tab:'4w',f:'전체',d:null,pm:'카드',ag:false,at:0,last:null,fl:{}}}
+function C(id){return S.cls.filter(function(c){return c.id==id})[0]}
+function won(n){return n.toLocaleString('ko-KR')+'원'}
+function left(c){return c.cap-c.tk}
+function status(c){var l=left(c);if(!c.open)return ['gr','− 모집 전'];if(l<=0)return ['r','× 모집 마감'];if(l<=2)return ['a','! '+l+'자리 남음'];return ['g','● 모집 중']}
+function toast(m){var t=document.getElementById('toast');t.innerHTML=m;t.className='toast on';clearTimeout(toast.t);toast.t=setTimeout(function(){t.className='toast'},3400)}
+function mine(id){return S.my.filter(function(m){return m.c==id})[0]}
+function ico(sp){var p=sp=='러닝'?'<circle cx="15" cy="5" r="2.2"/><path d="M6 21l4-5-1-5 5-2 3 4 3 1M10 11l-3 2M14 16l2 5"/>':sp=='필라테스'?'<circle cx="6" cy="8" r="2.2"/><path d="M3 19h18M8 12l5 3 7-4M13 15l-2 4"/>':'<path d="M3 9v6M7 6v12M17 6v12M21 9v6M7 12h10"/>';return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#183B32" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px">'+p+'</svg>'}
+function card(c){var s=status(c),pc=Math.round(100*c.tk/c.cap);return '<button class="card" data-open="'+c.id+'"><div class="row"><span class="bdg '+s[0]+'">'+s[1]+'</span><span class="sub">'+(c.t=='4w'?'4주 · 총 8회':'원데이 · 1회')+'</span></div><h3>'+ico(c.sp)+' '+c.name+'</h3><div class="meta">'+c.day+' '+c.time+' · '+c.place+'<br>'+c.coach+' · '+c.io+'</div><div class="meter '+(s[0]=='g'?'':s[0])+'"><i style="width:'+pc+'%"></i></div><div class="row"><span class="sub">정원 '+c.cap+'명 · '+c.tk+'명 신청</span><span class="price">'+won(c.price)+'</span></div></button>'}
+function vList(){var fs=['전체','러닝','서킷 트레이닝','필라테스','오전','저녁','실내','야외'],L=S.cls.filter(function(c){return c.t==V.tab&&c.open&&(V.f=='전체'||c.sp==V.f||c.slot==V.f||c.io==V.f)});
+return '<div class="hero"><small>4 WEEK PROGRAM · NEW SEASON</small><h1>이번 주,<br>몸을 깨워볼까요?</h1><p>나에게 맞는 반을 찾고 함께 시작해 보세요.</p><svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#C6F36A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="15" cy="5" r="2.2"/><path d="M6 21l4-5-1-5 5-2 3 4 3 1M10 11l-3 2M14 16l2 5"/></svg></div><div class="pad"><div class="seg"><button data-tab="4w" class="'+(V.tab=='4w'?'on':'')+'">4주 클래스</button><button data-tab="1d" class="'+(V.tab=='1d'?'on':'')+'">원데이 클래스</button></div><div class="chips">'+fs.map(function(f){return '<button data-f="'+f+'" class="'+(V.f==f?'on':'')+'">'+(V.f==f?'✓ ':'')+f+'</button>'}).join('')+'</div>'+(L.length?L.map(card).join(''):'<div class="card sub">조건에 맞는 반이 없어요. 필터를 바꿔 보세요.</div>')+'</div>'}
+function vDetail(){var c=C(V.d),s=status(c),m=mine(c.id),full=left(c)<=0;
+return '<div class="pad"><button class="back" data-nav="list">← 반 목록</button><div class="row"><span class="bdg '+s[0]+'">'+s[1]+'</span><span class="sub">남은 자리 '+Math.max(0,left(c))+' / '+c.cap+'</span></div><h2 style="margin:8px 0 4px;font-size:24px">'+c.name+'</h2><div class="meta">'+ico(c.sp)+' '+c.day+' '+c.time+' · '+c.coach+'<br>'+c.place+' ('+c.io+')</div>'+
+(c.t=='4w'?'<div class="card"><b>4주 일정</b><div class="tl"><div><b>1주차</b> · 기초 체력과 자세 익히기</div><div><b>2주차</b> · 호흡과 페이스 만들기</div><div><b>3주차</b> · 거리·강도 늘리기</div><div><b>4주차</b> · 기록 측정과 완주식</div></div></div>':'')+
+'<div class="card"><b>준비물·주차 안내</b><div class="meta">운동화, 물, 여벌 옷 · 주차 2시간 무료(선착순 10대)</div></div><div class="card"><b>완주자 후기</b><div class="meta">"혼자서는 일주일을 못 넘겼는데 8회를 다 채웠어요." — 2기 완주 회원<br>"시간대가 고정이라 출근 전 루틴이 됐습니다." — 2기 완주 회원</div></div><div class="card"><b>환불 규정</b><div class="meta">개강 전 전액 환불 · 개강 후에는 남은 회차 금액의 90%를 환불합니다. 환불은 관리자 승인 후 처리됩니다.</div></div>'+
+'<div style="height:12px"></div>'+(m?'<button class="btn s" data-nav="my">✓ 신청한 반이에요 · 내 클래스 보기</button>':full?'<button class="btn s" data-wait="'+c.id+'">◷ 다음 기수 대기 신청</button>':'<button class="btn l" data-pay="'+c.id+'">'+won(c.price)+' · 신청하고 결제하기</button>')+'</div>'}
+function vPay(){var c=C(V.d);return '<div class="pad"><button class="back" data-open="'+c.id+'">← '+c.name+'</button><h2 style="margin:4px 0 10px;font-size:22px">결제</h2><div class="card" style="margin-top:0"><div class="row"><b>'+c.name+'</b><span class="price">'+won(c.price)+'</span></div><div class="meta">'+c.day+' '+c.time+' · '+c.place+'</div></div><b style="display:block;margin-top:16px">결제수단</b>'+['카드','간편결제'].map(function(p){return '<label class="opt"><input type="radio" name="pm" value="'+p+'"'+(V.pm==p?' checked':'')+'>'+p+'</label>'}).join('')+
+'<label class="opt" style="margin-top:14px"><input type="checkbox" id="ag"'+(V.ag?' checked':'')+'>[필수] 이용약관·환불 규정에 동의합니다</label><label class="opt"><input type="checkbox" id="mk">[선택] 마케팅 정보 수신에 동의합니다</label><div style="height:14px"></div><button class="btn" id="doPay" '+(V.ag?'':'disabled')+'>'+won(c.price)+' 결제하기</button><p class="sub">이 화면의 결제는 PG 승인 응답을 모의로 처리합니다.</p></div>'}
+function vDone(){var c=C(V.d);return '<div class="pad"><div style="text-align:center;padding:18px 0 4px"><div style="width:64px;height:64px;border-radius:50%;background:var(--l);display:grid;place-items:center;margin:0 auto;font-size:30px;color:var(--f)">✓</div><h2 style="margin:12px 0 2px">신청이 완료됐어요</h2><div class="sub">주문번호 '+V.last+' · '+won(c.price)+' · '+V.pm+'</div></div><div class="sub" style="margin-top:14px;font-weight:600">알림톡 미리보기 · 신청 완료</div><div class="talk"><b>[달림클럽] 신청 완료 안내</b><br>한지수 님, '+c.name+' 신청이 완료되었습니다.<br>· 일정: '+c.day+' '+c.time+'<br>· 장소: '+c.place+'<br>수업 전날 저녁에 한 번 더 알려 드릴게요.</div><button class="btn" data-nav="my">내 클래스에서 확인하기</button></div>'}
+function vMy(){var lab={o:['o','✓','출석'],x:['x','×','결석'],c:['c','−','사전 취소']},h='<div class="pad"><h2 style="margin:4px 0 2px;font-size:22px">내 클래스</h2><div class="sub">신청 내역과 출석 현황</div>';
+S.my.forEach(function(m){var c=C(m.c),bd=m.st=='수강 중'?'g':m.st=='환불 요청'?'a':m.st=='환불 완료'?'gr':'b';h+='<div class="card"><div class="row"><span class="bdg '+bd+'">'+(m.st=='환불 요청'?'◷ 환불 승인 대기':m.st=='환불 완료'?'✓ 환불 완료':m.st=='수강 중'?'● 수강 중':'✓ '+m.st)+'</span><span class="sub">'+c.cur+'</span></div><h3>'+ico(c.sp)+' '+c.name+'</h3><div class="meta">'+c.day+' '+c.time+' · '+c.place+'</div>';
+if(c.id=='run3'){var n=S.att.filter(function(a){return a=='o'}).length;h+='<div class="row" style="margin-top:10px"><b>출석 현황</b><span class="sub">8회 중 <b style="color:var(--g)">'+n+'회 출석</b></span></div><div class="stamps">'+S.att.map(function(a,i){var l=lab[a];return '<div class="st '+(l?l[0]:'')+'"><span>'+(l?'<b>'+l[1]+'</b>'+l[2]:(i+1)+'회차<br>예정')+'</span></div>'}).join('')+'</div><div class="meta">다음 수업: 12/31 목 07:00 · 새별 호수공원 북문</div>';
+if(m.st=='수강 중')h+='<div style="display:grid;gap:8px;margin-top:12px">'+(mine('run4')?'<button class="btn s" disabled>✓ 4기 재등록 완료</button>':'<button class="btn l" id="rereg">다음 기수(4기) 재등록 · '+won(160000)+'</button>')+'<button class="btn d" data-refund="run3">취소·환불 요청 · 예상 환불 '+won(refund(c))+'</button></div>'}
+else if(m.st=='신청 완료'||m.st=='재등록 완료')h+='<div style="margin-top:12px"><button class="btn d" data-refund="'+c.id+'">취소·환불 요청 · 예상 환불 '+won(refund(c))+'</button></div>';
+h+='</div>'});return h+'</div>'}
+function refund(c){var tot=c.t=='4w'?8:1;return c.done?Math.round(c.price*(tot-c.done)/tot*.9/100)*100:c.price}
+function app(){var m={list:vList,detail:vDetail,pay:vPay,done:vDone,my:vMy};document.getElementById('app').innerHTML=m[V.v]();document.getElementById('app').parentNode.querySelectorAll('.nav button').forEach(function(b){b.className=(b.getAttribute('data-nav')=='my')==(V.v=='my')?'on':''})}
+function adm(){var four=S.cls.filter(function(c){return c.t=='4w'}),ap=0,paid=0;four.forEach(function(c){ap+=c.tk});S.pay.forEach(function(p){if(p[4]=='결제 완료'||p[4]=='환불 요청')paid+=p[3]});
+var h='<div class="kpis"><div class="kpi'+(V.fl.ap?' flash':'')+'"><b>'+ap+'명</b><span>4주 과정 신청 수</span></div><div class="kpi'+(V.fl.pay?' flash':'')+'"><b>'+won(paid)+'</b><span>결제액 (최근 내역 기준)</span></div><div class="kpi"><b>86%</b><span>지난 기수 완주율</span></div><div class="kpi"><b>64%</b><span>지난 기수 재등록률</span></div></div>'+
+'<div class="tabs" role="tablist">'+['오늘 수업 출석','반·기수 관리','결제·환불 관리'].map(function(t,i){var q=i==2?S.pay.filter(function(p){return p[4]=='환불 요청'}).length:0;return '<button role="tab" data-at="'+i+'" class="'+(V.at==i?'on':'')+'">'+t+(q?' <span class="bdg a">◷ '+q+'</span>':'')+'</button>'}).join('')+'</div><div class="panel">';
+if(V.at==0){h+='<div class="row" style="margin-bottom:10px"><div><b>러닝 입문 3기 · 6회차</b> <span class="sub">12/29 화 07:00 · 새별 호수공원 북문</span></div><span class="bdg g">✓ 출석 '+S.mem.filter(function(m){return m[1]=='o'}).length+' / '+S.mem.length+'</span></div><table><thead><tr><th>회원</th><th>누적 출석</th><th>오늘 출석</th></tr></thead><tbody>'+S.mem.map(function(m,i){return '<tr class="'+(i==0?'me':'')+'"><td><b>'+m[0]+'</b>'+(i==0?' <span class="bdg g">왼쪽 회원 화면</span>':'')+'</td><td class="n">'+(i==0?S.att.filter(function(a){return a=='o'}).length:[0,5,4,5,3,4,5,4][i]+(m[1]=='o'?1:0))+' / 8</td><td><div class="tg" role="group" aria-label="'+m[0]+' 출석">'+[['o','✓ 출석'],['x','× 결석'],['c','− 사전 취소']].map(function(o){return '<button data-att="'+i+'-'+o[0]+'" class="'+o[0]+(m[1]==o[0]?' on':'')+'" aria-pressed="'+(m[1]==o[0])+'">'+o[1]+'</button>'}).join('')+'</div></td></tr>'}).join('')+'</tbody></table>'}
+if(V.at==1){h+='<table><thead><tr><th>반</th><th>일정</th><th class="num">정원</th><th class="num">신청</th><th class="num">남은 자리</th><th>모집 상태</th><th></th></tr></thead><tbody>'+S.cls.map(function(c){var s=status(c);return '<tr class="'+(V.fl[c.id]?'flash':'')+'"><td><b>'+c.name+'</b></td><td>'+c.day+' '+c.time+'</td><td class="num">'+c.cap+'</td><td class="num">'+c.tk+'</td><td class="num">'+Math.max(0,left(c))+'</td><td><span class="bdg '+s[0]+'">'+s[1]+'</span></td><td>'+(c.id=='run3'&&!C('run4')?'<button class="btn sm" id="next">다음 기수 열기</button>':c.id=='run3'?'<span class="bdg g">✓ 4기 개설됨</span>':'')+'</td></tr>'}).join('')+'</tbody></table><p class="sub" style="margin:10px 0 0">다음 기수를 열면 정원·일정·수강료를 이전 기수에서 복사하고, 회원 화면의 재등록 버튼이 바로 결제로 이어집니다.</p>'}
+if(V.at==2){h+='<div class="row" style="margin-bottom:10px"><b>결제 내역 '+S.pay.length+'건</b><button class="btn sm s" id="xls">⤓ 엑셀 다운로드 (CSV)</button></div><table><thead><tr><th>주문번호</th><th>회원</th><th>클래스</th><th class="num">결제액</th><th>수단</th><th>상태</th><th>처리</th></tr></thead><tbody>'+S.pay.slice().reverse().map(function(p){var st=p[4],bd=st=='결제 완료'?'g':st=='환불 요청'?'a':st=='환불 완료'?'gr':'r';return '<tr class="'+(st=='환불 요청'?'req':'')+(V.fl[p[0]]?' flash':'')+'"><td class="n">'+p[0]+'</td><td>'+p[1]+'</td><td>'+C(p[2]).name+'</td><td class="num">'+won(p[3])+'</td><td>'+p[5]+'</td><td><span class="bdg '+bd+'">'+(st=='결제 완료'?'✓ ':st=='환불 요청'?'◷ ':st=='환불 완료'?'✓ ':'× ')+st+(p[6]&&st!='결제 완료'?' · '+won(p[6]):'')+'</span></td><td>'+(st=='환불 요청'?'<button class="btn sm" data-ok="'+p[0]+'">환불 승인</button> <button class="btn sm d" data-no="'+p[0]+'">반려</button>':'')+'</td></tr>'}).join('')+'</tbody></table>'}
+document.getElementById('adm').innerHTML=h+'</div>';V.fl={}}
+function all(){app();adm()}
+function buy(id,st){var c=C(id);c.tk++;V.last='P-'+(1061+S.pay.length-6);S.pay.push([V.last,'한지수',id,c.price,'결제 완료',V.pm]);S.my.push({c:id,st:st});V.fl={ap:1,pay:1};V.fl[id]=1;V.fl[V.last]=1}
+document.querySelector('.phone').addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;var v;
+if((v=t.getAttribute('data-nav'))){V.v=v;app()}else if((v=t.getAttribute('data-tab'))){V.tab=v;V.f='전체';app()}else if((v=t.getAttribute('data-f'))){V.f=v;app()}
+else if((v=t.getAttribute('data-open'))){V.d=v;V.v='detail';app();document.getElementById('app').scrollTop=0}
+else if((v=t.getAttribute('data-pay'))){V.d=v;V.ag=false;V.v='pay';app()}
+else if(t.id=='doPay'){buy(V.d,'신청 완료');V.v='done';all();toast('결제 승인 완료 · 관리자 결제 내역과 남은 자리에 반영됐어요.')}
+else if(t.id=='rereg'){if(!C('run4')){toast('아직 4기가 열리지 않았어요. 관리자 화면 <b>반·기수 관리</b>에서 "다음 기수 열기"를 눌러 보세요.');return}V.pm='카드';buy('run4','재등록 완료');V.at=2;all();toast('4기 재등록과 결제가 완료됐어요.')}
+else if((v=t.getAttribute('data-wait'))){toast('다음 기수 대기 신청이 접수됐어요. 자리가 열리면 알림톡으로 알려 드려요.')}
+else if((v=t.getAttribute('data-refund'))){var c=C(v),m=mine(v),p=S.pay.filter(function(x){return x[1]=='한지수'&&x[2]==v})[0];m.st='환불 요청';p[4]='환불 요청';p[6]=refund(c);p[7]='회원 요청';V.fl[p[0]]=1;V.at=2;all();toast('환불 요청을 보냈어요. 관리자 승인 후 '+won(p[6])+'이 환불됩니다.')}});
+document.getElementById('app').addEventListener('change',function(e){var t=e.target;if(t.id=='ag'){V.ag=t.checked;app()}if(t.name=='pm')V.pm=t.value});
+document.getElementById('adm').addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;var v;
+if((v=t.getAttribute('data-at'))!=null){V.at=+v;adm()}
+else if((v=t.getAttribute('data-att'))){var a=v.split('-');S.mem[a[0]][1]=S.mem[a[0]][1]==a[1]?'':a[1];if(a[0]==0){S.att[5]=S.mem[0][1];if(V.v!='my'){V.v='my'}toast('관리자가 6회차 출석을 <b>'+({o:'출석',x:'결석',c:'사전 취소'}[S.att[5]]||'미입력')+'</b>으로 바꿨어요.')}all()}
+else if(t.id=='next'){var c=JSON.parse(JSON.stringify(C('run3')));c.id='run4';c.name='러닝 입문 4기';c.tk=0;c.done=0;c.cur='1/19 개강';S.cls.splice(1,0,c);V.fl={run4:1};all();toast('러닝 입문 4기가 열렸어요. 이제 재등록 버튼이 결제로 이어집니다.')}
+else if((v=t.getAttribute('data-ok'))||(v=t.getAttribute('data-no'))){var ok=t.hasAttribute('data-ok'),p=S.pay.filter(function(x){return x[0]==v})[0];p[4]=ok?'환불 완료':'결제 완료';if(!ok)p[6]=0;if(ok)C(p[2]).tk--;if(p[1]=='한지수'){mine(p[2]).st=ok?'환불 완료':(p[2]=='run3'?'수강 중':'신청 완료');V.v='my'}V.fl={pay:1,ap:1};V.fl[v]=1;all();toast(ok?'환불 승인 · '+p[1]+' 님 '+won(p[6])+' 환불 처리(모의) · 남은 자리 +1':'환불 요청을 반려했어요.')}
+else if(t.id=='xls'){var rows=[['주문번호','회원','클래스','결제액','수단','상태']].concat(S.pay.map(function(p){return [p[0],p[1],C(p[2]).name,p[3],p[5],p[4]]})),csv='\ufeff'+rows.map(function(r){return r.join(',')}).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='payments.csv';a.click();toast('결제 내역 '+S.pay.length+'건을 CSV로 내려받았어요.')}});
+document.getElementById('reset').onclick=function(){init();all()};
+document.getElementById('va').onclick=function(){document.getElementById('wrap').className='wrap vb';this.className='on';document.getElementById('vb').className=''};
+document.getElementById('vb').onclick=function(){document.getElementById('wrap').className='wrap va';this.className='on';document.getElementById('va').className=''};
+init();all();
+</script>
+</body>
+</html>
