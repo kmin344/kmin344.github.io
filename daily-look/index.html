@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>하루결 — 퍼스널컬러·체형 진단과 날씨 기반 데일리 코디</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--p:#8976A8;--pd:#62517F;--pl:#EEE9F5;--ww:#FAF9F6;--paper:#F1EFEB;--ink:#292A32;--sl:#62646D;--bd:#E5E2DD;--ok:#26734D;--okb:#E8F3EC;--wa:#946000;--wab:#FFF3D9;--er:#B43B42;--erb:#FBEAEC;--in:#365E91;--inb:#EAF1FA}
+*{box-sizing:border-box}body{margin:0;word-break:keep-all;background:var(--paper);color:var(--ink);font:14px/1.65 'Noto Sans KR',sans-serif}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+.num{font-family:'DM Sans','Noto Sans KR',sans-serif}.serif{font-family:'Noto Serif KR',serif}
+.lab{font:600 12px/1.4 'DM Sans',sans-serif;letter-spacing:1.4px;color:var(--sl);text-transform:uppercase}
+.gb{height:64px;display:flex;align-items:center;gap:14px;padding:0 28px;background:#fff;border-bottom:1px solid var(--bd)}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--pd);color:#fff;display:grid;place-items:center;font:700 17px 'Noto Serif KR',serif}
+.gb b{font:700 18px 'Noto Serif KR',serif}.gb .sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:6px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill.ok{background:var(--okb);color:var(--ok)}.pill.wa{background:var(--wab);color:var(--wa)}.pill.in{background:var(--inb);color:var(--in)}.pill.pl{background:var(--pl);color:var(--pd)}.pill.gr{background:#EFEDE8;color:#55565E}
+.vt{display:none;gap:6px}.vt button{height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--bd);background:#fff;font-weight:600}.vt button.on{background:var(--pd);color:#fff;border-color:var(--pd)}
+.wrap{display:flex;gap:32px;justify-content:center;align-items:flex-start;padding:24px 28px 40px;max-width:1440px;margin:0 auto}
+.col h2{margin:0 0 10px}
+.phone{width:390px;height:820px;flex:none;background:#252630;border-radius:38px;padding:14px;box-shadow:0 12px 40px rgba(30,30,40,.14)}
+.scr{height:100%;background:var(--ww);border-radius:29px;overflow:hidden;display:flex;flex-direction:column}
+.sb{height:30px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font:600 12px 'DM Sans',sans-serif}
+.body{flex:1;overflow-y:auto;padding:6px 22px 20px}
+.h1{font:600 26px/1.35 'Noto Serif KR',serif;margin:4px 0 2px}.sub{color:var(--sl);font-size:13px}
+.btn{height:52px;border:0;border-radius:14px;background:var(--pd);color:#fff;font-weight:600;width:100%;padding:0 16px}
+.btn:active{transform:translateY(1px)}.btn:disabled{background:var(--bd);color:#6f6f6f;cursor:not-allowed}
+.btn.s{height:44px;border-radius:12px;background:var(--pl);color:var(--pd)}.btn.t{height:40px;border-radius:10px;background:#fff;border:1px solid var(--bd);color:var(--ink);width:auto}
+.wx{background:#ECE8F3;border-radius:20px;padding:14px 16px;display:flex;align-items:center;gap:14px;margin:12px 0}
+.wx .big{font:500 36px/1.1 'DM Sans',sans-serif}.wx dl{margin:0;display:grid;grid-template-columns:auto auto;gap:0 10px;font-size:12.5px}.wx dt{color:var(--sl)}.wx dd{margin:0;font-weight:600}
+.car{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -22px;padding:4px 22px 10px}
+.look{flex:none;width:292px;scroll-snap-align:center;background:#fff;border:1px solid var(--bd);border-radius:22px;padding:16px;box-shadow:0 4px 24px rgba(40,35,50,.06)}
+.look .top{display:flex;justify-content:space-between;align-items:flex-end}.look .sc{font:600 28px/1.2 'DM Sans',sans-serif;color:var(--pd)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.it{background:var(--ww);border:1px solid var(--bd);border-radius:14px;padding:8px 6px;display:flex;gap:5px;align-items:center;min-height:64px}
+.it small{display:block;font:600 12px 'DM Sans',sans-serif;letter-spacing:1px;color:var(--sl)}.it span{font-size:12.5px;line-height:1.35;font-weight:500}
+.why{font-size:12.5px;background:var(--pl);border-radius:12px;padding:9px 11px;color:#3d3353;line-height:1.55}
+.fb{display:flex;gap:8px;margin-top:10px}.fb button{flex:1;height:44px;border-radius:12px;border:1px solid var(--bd);background:#fff;font-weight:600;font-size:13px}
+.fb button.on{background:var(--pd);color:#fff;border-color:var(--pd)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.tags button{min-height:36px;padding:0 11px;border-radius:10px;border:1px solid var(--bd);background:#fff;font-size:12.5px}
+.tags button:hover{border-color:var(--p);background:var(--pl)}
+.card{background:#fff;border:1px solid var(--bd);border-radius:20px;padding:16px;margin-top:12px}
+.push{background:#2f3040;color:#fff;border-radius:16px;padding:12px 14px;margin:10px 0;font-size:13px}.push small{color:#c9c6d6}
+.toast{position:absolute;left:36px;right:36px;bottom:34px;background:#292A32;color:#fff;border-radius:14px;padding:12px 14px;font-size:13px;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none}.toast.on{opacity:1;transform:none}
+.pw{position:relative}
+.opt{display:block;width:100%;text-align:left;min-height:56px;padding:9px 14px;margin-top:8px;border-radius:14px;border:1px solid var(--bd);background:#fff}
+.opt b{display:block}.opt small{color:var(--sl)}.opt.on{border:2px solid var(--pd);background:var(--pl)}
+.bar{height:4px;background:var(--bd);border-radius:4px;margin:8px 0 14px}.bar i{display:block;height:100%;background:var(--pd);border-radius:4px}
+.up{border:1.5px dashed #b9b2c9;border-radius:18px;padding:22px 14px;text-align:center;margin:12px 0;background:#fff}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:13px;margin:10px 0;min-height:48px}.chk input{width:22px;height:22px;accent-color:var(--pd);flex:none;margin-top:1px}
+.step{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--bd);font-size:13px}.step i{width:22px;height:22px;border-radius:50%;border:2px solid var(--bd);flex:none;display:grid;place-items:center;font-style:normal;font-size:12px}.step.done i{background:var(--ok);border-color:var(--ok);color:#fff}
+.rep{flex:none;width:292px;scroll-snap-align:center;background:#fff;border-radius:24px;padding:20px;box-shadow:0 4px 24px rgba(40,35,50,.06);min-height:330px}
+.chips{display:flex;gap:8px;margin:14px 0}.chips i{flex:1;height:54px;border-radius:12px;border:1px solid rgba(0,0,0,.08)}
+.adm{flex:1;min-width:0;max-width:940px;background:#fff;border:1px solid var(--bd);border-radius:16px;overflow:hidden}
+.ah{height:64px;display:flex;align-items:center;gap:12px;padding:0 24px;border-bottom:1px solid var(--bd)}.ah h1{font-size:20px;margin:0}
+.ac{padding:20px 24px 26px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.kpi{border:1px solid var(--bd);border-radius:12px;padding:12px}.kpi b{display:block;font:600 24px/1.2 'DM Sans',sans-serif}.kpi span{font-size:12.5px;color:var(--sl)}
+.sec{display:flex;justify-content:space-between;align-items:center;margin:20px 0 8px}.sec h3{margin:0;font-size:16px}
+.pv{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pvc{border:1px solid var(--bd);border-radius:12px;padding:12px;background:var(--ww)}
+.pvc .r{display:flex;justify-content:space-between;align-items:center}.pvc .sc{font:600 22px 'DM Sans',sans-serif;color:var(--pd)}.pvc ul{margin:6px 0 0;padding:0;list-style:none;font-size:12.5px;line-height:1.6}.pvc .g{display:flex;gap:2px;margin-top:6px}
+.brk{display:flex;height:6px;border-radius:4px;overflow:hidden;margin-top:8px}.brk i{display:block}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--bd);margin-top:20px}.tabs button{height:44px;padding:0 16px;border:0;background:none;font-weight:600;color:var(--sl);border-bottom:3px solid transparent}.tabs button.on{color:var(--pd);border-color:var(--pd)}
+.two{display:grid;grid-template-columns:300px 1fr;gap:18px;margin-top:16px}
+.box{border:1px solid var(--bd);border-radius:12px;padding:16px}.box h4{margin:0 0 4px;font-size:14px}.box p{margin:0 0 10px;font-size:12.5px;color:var(--sl)}
+.sl{display:grid;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center;margin:8px 0;font-size:13px}.sl output{text-align:right;font:600 14px 'DM Sans',sans-serif}
+input[type=range]{accent-color:var(--pd);width:100%;height:24px}
+table{border-collapse:collapse;width:100%;font-size:13px}th{background:#F7F6F3;height:42px;padding:0 10px;text-align:left;font-weight:600;font-size:12.5px;white-space:nowrap}td{height:48px;padding:4px 10px;border-top:1px solid var(--bd);vertical-align:middle}
+tr.cur td{background:var(--pl)}tbody tr.row:hover td{background:#F8F6FA;cursor:pointer}
+td input[type=number]{width:48px;height:36px;border:1px solid #DCD9D4;border-radius:9px;text-align:center}
+select{height:40px;border:1px solid #DCD9D4;border-radius:9px;padding:0 8px;background:#fff;max-width:100%}
+select:focus,input:focus,button:focus-visible{outline:2px solid var(--p);outline-offset:1px}
+.ed{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:10px 0 14px}.ed label{font-size:12px;font-weight:600;color:var(--sl);display:grid;gap:3px}
+.seg{display:inline-flex;border:1px solid var(--bd);border-radius:10px;overflow:hidden}.seg button{height:44px;min-width:92px;border:0;background:#fff;font-weight:600}.seg button.on{background:var(--pd);color:#fff}
+.log{font:12.5px/1.7 'DM Sans','Noto Sans KR',sans-serif;background:var(--ww);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;max-height:150px;overflow:auto}
+.tscroll{max-height:420px;overflow:auto;border:1px solid var(--bd);border-radius:12px}
+@media(max-width:1180px){.wrap{flex-direction:column;align-items:center}.adm{max-width:100%;width:100%}}
+@media(max-width:767px){.vt{display:flex}.gb .hide{display:none}.wrap{padding:14px 10px}.wrap.va .phone,.wrap.vb .adm{display:none}.kpis{grid-template-columns:repeat(2,1fr)}.pv,.two{grid-template-columns:1fr}.ed{grid-template-columns:repeat(2,1fr)}.phone{width:100%;max-width:390px}}
+</style>
+</head>
+<body>
+<header class="gb"><div class="logo">결</div><b>하루결</b><span class="lab hide">Personal Styling Platform</span><span class="sp"></span>
+<span class="pill ok hide" id="syncp">✓ 룰 변경이 앱 추천에 바로 반영됩니다</span>
+<div class="vt"><button id="va" class="on">사용자 앱</button><button id="vb">관리자</button></div></header>
+<main class="wrap vb" id="wrap">
+<div class="col"><div class="lab" style="margin:0 0 8px 6px">01 / User App</div>
+<section class="phone pw"><div class="scr"><div class="sb"><span>7:02</span><span>하루결</span></div><div class="body" id="app"></div></div><div class="toast" id="toast" role="status"></div></section></div>
+<section class="adm"><div class="ah"><span class="lab">02 / Admin Console</span><h1>운영 콘솔</h1><span class="sp" style="flex:1"></span><span class="pill pl" id="modep"></span><span class="pill ok">● 정상 운영</span></div>
+<div class="ac" id="adm"></div></section>
+</main>
+<script>
+var VOC={cat:['상의','하의','아우터','신발'],tone:['쿨 라이트','쿨 딥','웜 라이트','웜 딥','뉴트럴'],sil:['핏앤플레어','스트레이트','와이드','슬림','오버사이즈'],thick:['얇음','보통','두꺼움'],style:['미니멀','로맨틱','캐주얼','시크'],season:['봄가을','여름','겨울','사계절']};
+var FIELDS=[['cat','카테고리'],['tone','색상 톤'],['sil','실루엣'],['thick','소재 두께'],['style','스타일'],['season','계절']];
+var ENG=['TOP','BOTTOM','OUTER','SHOES'];
+function mk(a){return a.map(function(r,i){return {id:i,name:r[0],cat:r[1],hex:r[2],tone:r[3],sil:r[4],thick:r[5],style:r[6],season:r[7]}})}
+var DATA={W:{label:'여성',bodies:['스트레이트형','웨이브형','내추럴형','모래시계형','역삼각형','삼각형','직사각형'],
+rules:[[3,5,3,4,2],[5,3,2,4,2],[2,4,5,2,5],[5,4,2,4,1],[4,3,5,2,3],[5,3,2,3,3],[4,3,3,3,4]],body:1,
+cat:mk([['아이보리 케이블 니트',0,'#EDE6D6',4,4,2,2,2],['라벤더 셔츠',0,'#C9BCE3',0,1,0,0,3],['더스티블루 모헤어 니트',0,'#9FB4CC',0,3,2,1,2],['소프트핑크 크롭 가디건',0,'#EBC6CF',0,0,1,1,0],['블랙 터틀넥',0,'#2B2B30',1,3,1,3,2],['카멜 브이넥 니트',0,'#C19A6B',3,1,2,0,2],['화이트 코튼 티셔츠',0,'#F7F7F4',4,1,0,2,1],
+['스트레이트 데님',1,'#5E7FA6',0,1,1,2,3],['플리츠 미디스커트',1,'#B9B4C7',0,0,1,1,3],['차콜 와이드 슬랙스',1,'#4A4B55',1,2,1,3,3],['아이보리 하이웨이스트 팬츠',1,'#E8E1D2',4,0,1,0,3],['브라운 코듀로이 팬츠',1,'#7A5A44',3,2,2,2,2],['네이비 울 미니스커트',1,'#2F3A56',1,0,2,3,2],
+['차콜 울 코트',2,'#4B4C54',1,1,2,0,2],['라이트그레이 핸드메이드 코트',2,'#C9CBD2',0,0,2,0,2],['아이보리 숏패딩',2,'#EFEADF',4,4,2,2,2],['베이지 트렌치코트',2,'#CDB896',2,1,1,0,0],['네이비 블레이저',2,'#2D3654',1,3,1,3,0],['카키 야상 점퍼',2,'#6F7250',3,4,1,2,0],
+['첼시 부츠',3,'#2E2A2A',1,3,2,3,2],['화이트 스니커즈',3,'#F4F4F1',4,1,1,2,3],['그레이 스웨이드 로퍼',3,'#8E8E96',0,1,1,0,0],['아이보리 어그 부츠',3,'#E6DCC8',4,4,2,2,2],['버건디 메리제인',3,'#6B2737',1,0,0,1,0]])},
+M:{label:'남성',bodies:['역삼각형','직사각형','타원형','삼각형'],rules:[[2,5,3,4,3],[2,4,4,3,4],[1,4,4,2,5],[2,4,3,3,4]],body:1,
+cat:mk([['차콜 크루넥 니트',0,'#4A4B55',1,1,2,0,2],['스카이 옥스퍼드 셔츠',0,'#B7CDE6',0,1,0,0,3],['그레이 후드 스웨트',0,'#9A9CA5',0,4,1,2,3],['인디고 스트레이트 데님',1,'#3D4F73',1,1,1,2,3],['블랙 테이퍼드 슬랙스',1,'#26262B',1,3,1,3,3],['베이지 와이드 치노',1,'#CBB994',2,2,1,2,0],['네이비 발마칸 코트',2,'#2D3654',1,4,2,0,2],['블랙 숏패딩',2,'#222226',1,4,2,2,2],['올리브 필드 재킷',2,'#6C6F4E',3,1,1,2,0],['블랙 더비 슈즈',3,'#1F1F22',1,3,1,3,3],['화이트 레더 스니커즈',3,'#F4F4F1',4,1,1,2,3],['브라운 워커 부츠',3,'#6B4A35',3,1,2,2,2]])}};
+var BASES=[['여름 쿨',[1,.6,.4,.2,.8],['#C9BCE3','#9FB4CC','#EBC6CF','#C9CBD2','#CFE6DC'],'맑고 부드러운 쿨톤 컬러가 자연스럽게 어울려요.'],['겨울 쿨',[.6,1,.2,.4,.8],['#2D3654','#6B2737','#DCE8F5','#2B2B30','#F7F7F4'],'선명하고 깊은 쿨톤 컬러가 또렷하게 어울려요.'],['봄 웜',[.4,.2,1,.6,.8],['#F4C7A8','#F0A58E','#F3E3A3','#B9D49B','#CDB896'],'밝고 따뜻한 컬러가 생기 있게 어울려요.'],['가을 웜',[.2,.4,.6,1,.8],['#B5653E','#6F7250','#7A5A44','#C19A6B','#8C3B2E'],'깊고 차분한 웜톤 컬러가 편안하게 어울려요.']];
+var SUBS=[['라이트','뮤트','트루'],['브라이트','딥','트루'],['라이트','브라이트','트루'],['뮤트','딥','트루']];
+var QUIZ=[['평소 어떤 분위기의 옷을 좋아하나요?',[['미니멀 & 클래식','깔끔하고 정돈된 스타일'],['러블리 & 로맨틱','부드럽고 여성스러운 스타일'],['캐주얼 & 스포티','편안하고 활동적인 스타일'],['모던 & 시크','구조적이고 세련된 스타일']]],
+['손목 안쪽 혈관은 어떤 색에 가까운가요?',[['푸른빛·보랏빛','실버 액세서리가 잘 어울려요'],['초록빛·올리브빛','골드 액세서리가 잘 어울려요']]],
+['어울린다는 말을 자주 듣는 색은?',[['밝고 연한 색','파스텔·아이보리 계열'],['차분하거나 깊은 색','그레이시·딥 계열'],['또렷하고 선명한 색','원색에 가까운 계열']]],
+['어깨와 골반의 균형은 어떤가요?',[['어깨·골반이 비슷하고 직선적','스트레이트형'],['어깨가 좁고 곡선이 부드러움','웨이브형'],['골격이 뚜렷하고 프레임이 큼','내추럴형'],['허리가 잘록하고 상하 균형','모래시계형'],['어깨가 골반보다 넓음','역삼각형'],['골반이 어깨보다 넓음','삼각형'],['허리선이 일자에 가까움','직사각형']]],
+['가장 편하게 느끼는 핏은?',[['허리선이 잡히는 핏','핏앤플레어'],['몸을 따라 곧게 떨어지는 핏','스트레이트'],['여유 있게 넓은 핏','와이드'],['몸에 붙는 핏','슬림'],['크게 걸치는 핏','오버사이즈']]]];
+var S={g:'W',base:0,sub:0,taste:[.8,.5,.5,.5],silP:[0,0,0,0,0],toneP:[0,0,0,0,0],bias:0,W:{c:35,b:30,w:25,t:10},bands:[2,1,0],wx:{lo:-2,hi:6,feel:2,rain:20},regen:3,seen:{},scr:'today',q:0,ans:[],fb:{},open:-1,push:'07:00',tab:0,sel:0,logs:['07:00:02 아침 코디 푸시 발송 1,284건 · 성공 1,279건(99.6%)','07:00:41 발송 실패 5건 재시도 → 4건 성공 · 1건 인앱 배너로 대체 안내'],consent:false,file:''};
+function D(){return DATA[S.g]}
+function seasonName(){return BASES[S.base][0]+' '+SUBS[S.base][S.sub]}
+function need(){var f=S.wx.feel;return (f<=4?S.bands[0]:f<=16?S.bands[1]:S.bands[2])+S.bias}
+function parts(o){var d=D(),aff=BASES[S.base][1],rule=d.rules[d.body],c=0,b=0,w=0,t=0,n=need();
+o.forEach(function(x){c+=Math.max(0,aff[x.tone]-S.toneP[x.tone]);t+=Math.max(0,Math.min(1,S.taste[x.style]-S.silP[x.sil]))});
+[o[0],o[1],o[2]].forEach(function(x){b+=rule[x.sil]/5});[o[0],o[2]].forEach(function(x){w+=Math.max(0,1-Math.abs(x.thick-n)/2)});
+return {c:c/4,b:b/3,w:w/2,t:t/4}}
+function score(o){var p=parts(o),W=S.W,sum=W.c+W.b+W.w+W.t||1;return Math.round(100*(W.c*p.c+W.b*p.b+W.w*p.w+W.t*p.t)/sum)}
+function looks(){var c=D().cat,by=[0,1,2,3].map(function(k){return c.filter(function(x){return x.cat==k})}),all=[];
+by[0].forEach(function(a){by[1].forEach(function(b){by[2].forEach(function(o){by[3].forEach(function(s){var L=[a,b,o,s];all.push({o:L,s:score(L),k:[a.id,b.id,o.id,s.id].join('-')})})})})});
+all.sort(function(x,y){return y.s-x.s||(x.k<y.k?-1:1)});var out=[],ut={},ub={};
+for(var i=0;i<all.length&&out.length<3;i++){var L=all[i];if(S.seen[L.k]||ut[L.o[0].id]||ub[L.o[1].id])continue;ut[L.o[0].id]=ub[L.o[1].id]=1;out.push(L)}return out}
+function dark(h){var n=parseInt(h.slice(1),16),r=(n>>16)*.72|0,g=((n>>8)&255)*.72|0,b=(n&255)*.72|0;return 'rgb('+r+','+g+','+b+')'}
+function gar(x,z){var p,e='';if(x.cat==0)p='M18 12 L26 8 Q30 13 34 8 L42 12 L53 22 L46 29 L42 25 V52 H18 V25 L14 29 L7 22 Z';
+else if(x.cat==1)p=x.sil==0?'M22 8 H38 L51 52 H9 Z':x.sil==2?'M17 6 H43 L50 54 H33 L30 22 L27 54 H10 Z':'M20 6 H40 L43 54 H33 L30 22 L27 54 H17 Z';
+else if(x.cat==2){p='M17 8 L26 5 L30 15 L34 5 L43 8 L54 21 L47 27 L43 23 V57 H17 V23 L13 27 L6 21 Z';e='<path d="M30 15 V57" stroke="'+dark(x.hex)+'" stroke-width="1.6"/>'}
+else p='M13 12 H27 V33 L47 40 Q52 42 52 49 H13 Z';
+return '<svg width="'+z+'" height="'+z+'" viewBox="0 0 60 60" aria-hidden="true"><path d="'+p+'" fill="'+x.hex+'" stroke="'+dark(x.hex)+'" stroke-width="1.8" stroke-linejoin="round"/>'+e+'</svg>'}
+function why(L){var o=L.o,d=D();return '상의 톤 <b>'+VOC.tone[o[0].tone]+'</b> → '+seasonName()+' 팔레트 적합 · 하의 <b>'+VOC.sil[o[1].sil]+'</b> → '+d.bodies[d.body]+' 매칭 '+d.rules[d.body][o[1].sil]+'점 · 아우터 <b>'+VOC.thick[o[2].thick]+'</b> → 체감 '+S.wx.feel+'° 기준'}
+var REASONS=['색이 안 맞아요','너무 더워요','너무 추워요','실루엣이 별로예요','스타일이 취향이 아니에요'];
+function toast(m){var t=document.getElementById('toast');t.innerHTML=m;t.className='toast on';clearTimeout(toast.t);toast.t=setTimeout(function(){t.className='toast'},3600)}
+function today(){var L=looks(),h='<div class="sub">12월 29일 화요일 · 좋은 아침이에요.</div><div class="h1">오늘은 이렇게 입어봐요.</div>'+
+'<div class="wx"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#62517F" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 2v1M2 8h1M3.8 3.8l.7.7M12.2 3.8l-.7.7"/><path d="M8 19h9a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.4 1.6A3.3 3.3 0 0 0 8 19z"/></svg><div class="big num">'+S.wx.hi+'°</div><dl><dt>최저 / 최고</dt><dd>'+S.wx.lo+'° / '+S.wx.hi+'°</dd><dt>체감</dt><dd>'+S.wx.feel+'°</dd><dt>강수확률</dt><dd>'+S.wx.rain+'%</dd></dl></div>'+
+'<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">오늘의 스타일링 3가지</b><span class="pill pl">'+seasonName()+' · '+D().bodies[D().body]+'</span></div><div class="car">';
+L.forEach(function(k,i){var f=S.fb[k.k];h+='<article class="look"><div class="top"><div><div class="lab">Today Look 0'+(i+1)+' · '+(i+1)+' / 3</div><b style="font-size:17px">'+VOC.style[k.o[0].style]+' 무드</b></div><div><span class="sc">'+k.s+'</span><span class="sub"> / 100</span></div></div><div class="grid">'+
+k.o.map(function(x){return '<div class="it">'+gar(x,40)+'<div><small>'+ENG[x.cat]+'</small><span>'+x.name+'</span></div></div>'}).join('')+'</div><div class="why">'+why(k)+'</div>'+
+'<div class="fb"><button data-like="'+i+'" class="'+(f=='like'?'on':'')+'">♥ 내 취향이에요</button><button data-dis="'+i+'" class="'+(S.open==i?'on':'')+'">✕ 별로예요</button></div>'+
+(S.open==i?'<div class="tags" role="group" aria-label="아쉬운 이유">'+REASONS.map(function(r,j){return '<button data-why="'+i+'-'+j+'">'+r+'</button>'}).join('')+'</div>':'')+'</article>'});
+h+='</div><button class="btn s" id="regen" '+(S.regen?'':'disabled')+'>↻ 새로운 코디 추천받기 · 오늘 남은 횟수 '+S.regen+' / 3</button>'+
+'<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>아침 코디 알림</b><span class="pill ok">✓ 켜짐</span></div><div class="push"><small>하루결 · '+S.push+'</small><br><b>오늘의 코디가 도착했어요.</b><br>체감 '+S.wx.feel+'°, '+L[0].o[0].name+'에 '+L[0].o[2].name+'를 추천해요.</div><label class="sub" for="pt">발송 시각 (07:00~09:00)</label> <select id="pt">'+['07:00','07:30','08:00','08:30','09:00'].map(function(t){return '<option'+(t==S.push?' selected':'')+'>'+t+'</option>'}).join('')+'</select></div>'+
+'<button class="btn t" id="redo" style="margin-top:12px;width:100%">진단 다시 해보기 (퀴즈 5문항 + 셀피)</button>';return h}
+function quiz(){var q=QUIZ[S.q],a=S.ans[S.q];return '<div class="lab" style="margin-top:8px">Style Quiz · 0'+(S.q+1)+' / 05</div><div class="bar"><i style="width:'+((S.q+1)*20)+'%"></i></div><div class="h1" style="font-size:22px">'+q[0]+'</div><div class="sub">가장 가까운 답을 선택해 주세요.</div>'+
+q[1].map(function(o,i){return '<button class="opt'+(a===i?' on':'')+'" data-opt="'+i+'"><b>'+(a===i?'✓ ':'')+o[0]+'</b><small>'+o[1]+'</small></button>'}).join('')+'<button class="btn" id="next" style="margin-top:16px" '+(a==null?'disabled':'')+'>'+(S.q<4?'다음 질문':'셀피 단계로')+'</button>'}
+function selfie(){return '<div class="lab" style="margin-top:8px">Selfie · 1장</div><div class="h1" style="font-size:22px">나의 컬러를 분석할게요.</div><div class="sub">자연광 아래에서 얼굴이 잘 보이는 사진 한 장을 선택해 주세요.</div><div class="up"><div style="font-size:28px" aria-hidden="true">◎</div><b>'+(S.file?'선택됨: '+S.file:'사진을 선택해 주세요')+'</b><div class="sub">JPG, PNG · 최대 10MB</div><label class="btn t" style="display:inline-flex;align-items:center;margin-top:10px;padding:0 16px;cursor:pointer">사진 선택<input type="file" id="file" accept="image/*" style="position:absolute;opacity:0;width:1px"></label></div>'+
+'<label class="chk"><input type="checkbox" id="cs" '+(S.consent?'checked':'')+'><span><b>[필수] 얼굴 이미지 분석을 위한 민감정보 처리에 동의합니다.</b><br><span class="sub">분석 후 원본 이미지는 즉시 파기하고, 파생 지표만 암호화해 저장합니다.</span></span></label><button class="btn" id="ana" '+(S.consent&&S.file?'':'disabled')+'>분석 시작</button><p class="sub">이 화면에서는 사진을 서버로 보내지 않고, 분석 단계와 파기 기록의 흐름만 재현합니다.</p>'}
+function loading(){var st=S.ld||0,n=['퍼스널컬러 분석 · 톤과 명도 지표 추출','체형 실루엣 분석 · 퀴즈 응답 룰 매칭','원본 이미지 파기 · 파생 지표만 암호화 저장'];return '<div class="h1" style="margin-top:30px">어울리는 색과 실루엣을 찾고 있어요.</div><div class="sub" style="margin-bottom:14px">잠시만 기다려 주세요.</div>'+n.map(function(t,i){return '<div class="step'+(i<st?' done':'')+'"><i>'+(i<st?'✓':i+1)+'</i>'+t+'</div>'}).join('')}
+function report(){var b=BASES[S.base],d=D(),r=d.rules[d.body],best=[0,1,2,3,4].sort(function(x,y){return r[y]-r[x]});
+return '<div class="lab" style="margin-top:8px">Style Report</div><div class="h1" style="font-size:22px">스타일 프로필이 완성됐어요.</div><div class="car">'+
+'<div class="rep"><div class="lab">Your Color · 1 / 3</div><div class="h1">'+seasonName()+'</div><p class="sub">'+b[3]+'</p><div class="chips">'+b[2].map(function(c){return '<i style="background:'+c+'"></i>'}).join('')+'</div><span class="pill pl">12계절 중 '+seasonName()+'</span></div>'+
+'<div class="rep"><div class="lab">Your Body Type · 2 / 3</div><div class="h1">'+d.bodies[d.body]+'</div><svg width="120" height="150" viewBox="0 0 120 150" aria-hidden="true"><path d="M44 14 Q60 4 76 14 Q88 40 74 70 Q92 100 84 140 H36 Q28 100 46 70 Q32 40 44 14Z" fill="#EEE9F5" stroke="#62517F" stroke-width="2"/></svg><p class="sub">스타일링 참고 정보예요. 실루엣 매칭 점수는 운영 룰 테이블에서 관리됩니다.</p></div>'+
+'<div class="rep"><div class="lab">Your Style Profile · 3 / 3</div><div class="h1" style="font-size:22px">어울리는 실루엣</div>'+best.slice(0,3).map(function(i){return '<div class="step done"><i>'+r[i]+'</i>'+VOC.sil[i]+' <span class="sub">매칭 '+r[i]+' / 5</span></div>'}).join('')+'<p class="sub" style="margin-top:10px">취향 시작값: '+VOC.style[S.ans[0]||0]+' 무드</p></div></div><button class="btn" id="go">오늘의 코디 만나보기</button>'}
+function app(){var m={today:today,quiz:quiz,selfie:selfie,loading:loading,report:report};document.getElementById('app').innerHTML=m[S.scr]()}
+function mini(k,i){var p=parts(k.o),W=S.W,cs=['#62517F','#365E91','#946000','#26734D'],ks=['c','b','w','t'],sum=0;ks.forEach(function(q){sum+=W[q]*p[q]});
+return '<div class="pvc"><div class="r"><b>LOOK 0'+(i+1)+'</b><span><span class="sc">'+k.s+'</span><span class="sub"> 점</span></span></div><div class="g">'+k.o.map(function(x){return gar(x,34)}).join('')+'</div><ul>'+k.o.map(function(x){return '<li>'+x.name+'</li>'}).join('')+'</ul><div class="brk" title="컬러·체형·날씨·취향 기여">'+ks.map(function(q,j){return '<i style="background:'+cs[j]+';width:'+(sum?100*W[q]*p[q]/sum:25)+'%"></i>'}).join('')+'</div></div>'}
+function adm(){var d=D(),L=looks(),h='<div class="kpis">'+[['72%','온보딩 완료율'],['41%','30일 푸시 열람률'],['28%','피드백율'],['6.4%','제휴몰 전환율'],['33%','4주 리텐션']].map(function(k){return '<div class="kpi"><b>'+k[0]+'</b><span>'+k[1]+'</span></div>'}).join('')+'</div>'+
+'<div class="sec"><h3>코디 프리뷰 <span class="sub" style="font-weight:400">· 지금 앱에 나가는 3안</span></h3><span class="sub"><span style="color:#62517F">■</span> 컬러 <span style="color:#365E91">■</span> 체형 <span style="color:#946000">■</span> 날씨 <span style="color:#26734D">■</span> 취향</span></div><div class="pv">'+L.map(mini).join('')+'</div>'+
+'<div class="tabs" role="tablist">'+['스타일링 추천 규칙','의류 카탈로그 태깅','서버 설정·처리 기록'].map(function(t,i){return '<button role="tab" data-tab="'+i+'" class="'+(S.tab==i?'on':'')+'">'+t+'</button>'}).join('')+'</div>';
+if(S.tab==0){h+='<div class="two"><div><div class="box"><h4>추천 가중치</h4><p>합계 '+(S.W.c+S.W.b+S.W.w+S.W.t)+' · 비율로 환산해 점수에 반영</p>'+[['c','컬러'],['b','체형'],['w','날씨'],['t','취향']].map(function(w){return '<div class="sl"><label for="w'+w[0]+'">'+w[1]+'</label><input type="range" id="w'+w[0]+'" data-w="'+w[0]+'" min="0" max="60" value="'+S.W[w[0]]+'"><output>'+S.W[w[0]]+'</output></div>'}).join('')+'</div>'+
+'<div class="box" style="margin-top:12px"><h4>기온 구간별 소재 두께</h4><p>체감 온도 기준 · 현재 체감 '+S.wx.feel+'°</p>'+['4° 이하','5° ~ 16°','17° 이상'].map(function(b,i){return '<div class="sl" style="grid-template-columns:84px 1fr"><label for="bd'+i+'">'+b+'</label><select id="bd'+i+'" data-band="'+i+'">'+VOC.thick.map(function(t,j){return '<option value="'+j+'"'+(S.bands[i]==j?' selected':'')+'>'+t+'</option>'}).join('')+'</select></div>'}).join('')+'</div></div>'+
+'<div class="box"><h4>체형 유형 × 실루엣 매칭 점수 (룰 테이블)</h4><p>1~5점 · 표의 값만 바꾸면 추천이 바뀝니다. 강조된 행이 현재 앱 사용자의 체형입니다.</p><table><thead><tr><th>체형 유형</th>'+VOC.sil.map(function(s){return '<th>'+s+'</th>'}).join('')+'</tr></thead><tbody>'+d.bodies.map(function(b,i){return '<tr class="'+(i==d.body?'cur':'')+'"><td><b>'+b+'</b>'+(i==d.body?' <span class="pill pl">현재</span>':'')+'</td>'+d.rules[i].map(function(v,j){return '<td><input type="number" min="1" max="5" value="'+v+'" data-rule="'+i+'-'+j+'" aria-label="'+b+' '+VOC.sil[j]+' 점수"></td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div></div>'}
+if(S.tab==1){var x=d.cat[S.sel]||d.cat[0];h+='<div class="sec"><h3>'+gar(x,30)+' '+x.name+'</h3><span class="pill ok">✓ 태깅 완료 '+d.cat.length+' / '+d.cat.length+'</span></div><div class="ed">'+FIELDS.map(function(f){return '<label>'+f[1]+'<select data-tag="'+f[0]+'">'+VOC[f[0]].map(function(v,j){return '<option value="'+j+'"'+(x[f[0]]==j?' selected':'')+'>'+v+'</option>'}).join('')+'</select></label>'}).join('')+'</div>'+
+'<div class="tscroll"><table><thead><tr><th>의류</th>'+FIELDS.map(function(f){return '<th>'+f[1]+'</th>'}).join('')+'</tr></thead><tbody>'+d.cat.map(function(c){return '<tr class="row'+(c.id==x.id?' cur':'')+'" data-row="'+c.id+'" tabindex="0"><td style="white-space:nowrap">'+gar(c,26)+' '+c.name+'</td>'+FIELDS.map(function(f){return '<td>'+VOC[f[0]][c[f[0]]]+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>'}
+if(S.tab==2){h+='<div class="two" style="grid-template-columns:1fr 1fr"><div class="box"><h4>성별 모드 (서버 설정값)</h4><p>GENDER_MODE 값 하나로 룰 테이블·카탈로그·체형 유형이 함께 전환됩니다. 앱에는 성별 선택 화면이 없습니다.</p><div class="seg" role="group" aria-label="성별 모드">'+['W','M'].map(function(g){return '<button data-g="'+g+'" class="'+(S.g==g?'on':'')+'">'+(S.g==g?'✓ ':'')+DATA[g].label+' 모드</button>'}).join('')+'</div><p style="margin-top:12px">현재: 체형 유형 '+d.bodies.length+'종 · 카탈로그 '+d.cat.length+'벌 · 룰 '+(d.bodies.length*5)+'칸</p></div>'+
+'<div class="box"><h4>처리 기록</h4><p>푸시 발송과 셀피 파기 증적</p><div class="log">'+S.logs.slice().reverse().map(function(l){return '<div>'+l+'</div>'}).join('')+'</div></div></div>'}
+document.getElementById('adm').innerHTML=h;document.getElementById('modep').textContent=d.label+' 모드 · '+seasonName()}
+function all(){app();adm()}
+function hhmm(){var d=new Date();function z(n){return (n<10?'0':'')+n}return z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds())}
+document.getElementById('app').addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;var L=looks(),v;
+if((v=t.getAttribute('data-like'))!=null){var k=L[v];S.fb[k.k]='like';k.o.forEach(function(x){S.taste[x.style]=Math.min(1,S.taste[x.style]+.15)});S.open=-1;all();toast('마음에 드는 스타일을 기억해 둘게요. <b>'+VOC.style[k.o[0].style]+'</b> 취향 가중치 +0.15')}
+else if((v=t.getAttribute('data-dis'))!=null){S.open=S.open==v?-1:+v;app();var c=document.querySelector('.car');if(c)c.scrollLeft=v*304}
+else if((v=t.getAttribute('data-why'))!=null){var a=v.split('-'),k2=L[a[0]],o=k2.o,m='';S.seen[k2.k]=1;
+if(a[1]==0){S.toneP[o[0].tone]+=.3;m='상의 톤 <b>'+VOC.tone[o[0].tone]+'</b> 감점 0.3'}
+if(a[1]==1){S.bias-=.5;m='소재 두께 기준을 한 단계 얇게'}if(a[1]==2){S.bias+=.5;m='소재 두께 기준을 한 단계 두껍게'}
+if(a[1]==3){S.silP[o[1].sil]+=.3;m='하의 실루엣 <b>'+VOC.sil[o[1].sil]+'</b> 감점 0.3'}
+if(a[1]==4){S.taste[o[0].style]=Math.max(0,S.taste[o[0].style]-.15);m='<b>'+VOC.style[o[0].style]+'</b> 취향 가중치 −0.15'}
+S.open=-1;all();toast('취향을 반영해 순위를 다시 계산했어요. '+m)}
+else if(t.id=='regen'){L.forEach(function(k){S.seen[k.k]=1});S.regen--;S.open=-1;all();toast('새 조합으로 바꿨어요. 오늘 남은 횟수 '+S.regen+'회')}
+else if(t.id=='redo'){S.scr='quiz';S.q=0;S.ans=[];S.file='';S.consent=false;app()}
+else if((v=t.getAttribute('data-opt'))!=null){S.ans[S.q]=+v;app()}
+else if(t.id=='next'){if(S.q<4){S.q++;app()}else{S.scr='selfie';app()}}
+else if(t.id=='ana'){S.scr='loading';S.ld=0;app();var iv=setInterval(function(){S.ld++;app();if(S.ld>=3){clearInterval(iv);var A=S.ans;S.base=A[1]==0?(A[2]==0?0:1):(A[2]==0?2:3);S.sub=A[2]==2?2:(A[2]==1&&(S.base==0||S.base==3)?0:A[2]==1?1:0);if(S.g=='W')D().body=A[3];S.taste=[.5,.5,.5,.5];S.taste[A[0]]=.8;S.silP=[0,0,0,0,0];S.toneP=[0,0,0,0,0];S.bias=0;S.seen={};S.fb={};S.regen=3;
+S.logs.push(hhmm()+' 셀피 분석 완료 · 원본 파기 · 파생 지표 2종 암호화 저장 (파일명 미보관)');setTimeout(function(){S.scr='report';all()},500)}},650)}
+else if(t.id=='go'){S.scr='today';all()}});
+document.getElementById('app').addEventListener('change',function(e){var t=e.target;if(t.id=='cs'){S.consent=t.checked;app()}if(t.id=='file'){S.file=t.files[0]?t.files[0].name:'';app()}if(t.id=='pt'){S.push=t.value;app();toast('발송 시각을 '+S.push+'로 바꿨어요.')}});
+var A=document.getElementById('adm');
+A.addEventListener('click',function(e){var t=e.target.closest('[data-tab],[data-row],[data-g]');if(!t)return;var v;
+if((v=t.getAttribute('data-tab'))!=null){S.tab=+v;adm()}else if((v=t.getAttribute('data-row'))!=null){S.sel=+v;adm()}
+else if((v=t.getAttribute('data-g'))!=null){S.g=v;S.sel=0;S.seen={};S.fb={};S.open=-1;S.scr='today';all();toast('서버 설정이 <b>'+DATA[v].label+' 모드</b>로 바뀌어 추천이 전환됐어요.')}});
+A.addEventListener('input',function(e){var t=e.target,v;if((v=t.getAttribute('data-w'))!=null){S.W[v]=+t.value;t.nextElementSibling.textContent=t.value;app();var L=looks();document.querySelector('.pv').innerHTML=L.map(mini).join('')}});
+A.addEventListener('change',function(e){var t=e.target,v;
+if((v=t.getAttribute('data-rule'))!=null){var a=v.split('-'),n=Math.max(1,Math.min(5,+t.value||1));D().rules[a[0]][a[1]]=n;all();toast('룰 테이블 <b>'+D().bodies[a[0]]+' × '+VOC.sil[a[1]]+'</b> = '+n+'점 적용')}
+else if((v=t.getAttribute('data-band'))!=null){S.bands[v]=+t.value;all()}
+else if((v=t.getAttribute('data-tag'))!=null){var x=D().cat[S.sel];x[v]=+t.value;all();toast('<b>'+x.name+'</b> 태그 변경이 추천에 반영됐어요.')}
+else if(t.getAttribute('data-w')!=null){adm()}});
+document.getElementById('va').onclick=function(){document.getElementById('wrap').className='wrap vb';this.className='on';document.getElementById('vb').className=''};
+document.getElementById('vb').onclick=function(){document.getElementById('wrap').className='wrap va';this.className='on';document.getElementById('va').className=''};
+all();
+</script>
+</body>
+</html>
